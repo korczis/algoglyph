@@ -8,7 +8,8 @@
 //   ... [--shots <dir>]                                   screenshots of the 404 page
 //
 // It refuses a build that lacks one of the files, whose files are not what scripts/lib/site-files.mjs
-// derives from that build, or that names an address which does not resolve. In a real browser it then
+// derives from that build, or that names an address which does not resolve. On a deployed site only a
+// 404 or 410 means that; an address the host did not answer for is a finding that names its status. In a real browser it then
 // opens wrong addresses at 390 and 1440 px in both themes: the site's own page answers with status 404,
 // styled, without overflow or an axe WCAG 2.2 A/AA violation, and leads home; a route typed as a path is
 // forwarded once. The built site is served as Pages serves it, under the project's path.
@@ -18,7 +19,8 @@ import { createServer } from 'node:http';
 import { extname, join, resolve } from 'node:path';
 import { SITE } from '../src/core/site.ts';
 import { loadCatalogue } from './lib/catalogue.mjs';
-import { addresses, addressFile, controls, judge, NOT_FOUND, SITE_FILES, siteFiles } from './lib/site-files.mjs';
+import { productionReader } from './lib/production-fetch.mjs';
+import { controls, judge, judgeServed, NOT_FOUND, SITE_FILES, siteFiles } from './lib/site-files.mjs';
 import { distFiles } from './lib/vite-offline.mjs';
 
 const args = process.argv.slice(2);
@@ -40,13 +42,9 @@ const failures = [];
 const base = URL_ARG && (URL_ARG.endsWith('/') ? URL_ARG : `${URL_ARG}/`);
 
 if (base) {
-  const get = async (path) => { const r = await fetch(base + path); return r.ok ? r.text() : undefined; };
-  const texts = Object.fromEntries(await Promise.all(SITE_FILES.map(async (n) => [n, await get(n)])));
-  const named = new Set(SITE_FILES.flatMap((n) => addresses(n, texts[n] ?? '')).filter((a) => a.startsWith(SITE)).map((a) => addressFile(a)));
-  const files = [];
-  for (const f of named) if ((await fetch(base + f.replace(/(^|\/)index\.html$/, '$1'), { method: 'HEAD' })).ok) files.push(f);
-  failures.push(...judge({ texts, files, model, complete: false }));
-  log(`${named.size} files of ${base} asked for`);
+  const { asked, findings } = await judgeServed({ base, model, read: productionReader({ log }) });
+  failures.push(...findings);
+  log(`${asked} files of ${base} asked for`);
 } else {
   if (!existsSync(join(DIST, 'index.html'))) {
     console.error(`site-files-check: ${DIST}/index.html missing; run npx vite build first, or pass --url`);

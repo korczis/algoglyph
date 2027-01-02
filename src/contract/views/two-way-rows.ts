@@ -24,7 +24,7 @@ export const view: ContractView = {
       const y = 4 + i * ROW;
       // the block holds f.step keys before the insertion; the shifted side lies left or right of the slot
       const from = f.side === 'left' ? f.slot - f.shifted : f.slot;
-      return `<rect class="fill-gray-300 dark:fill-gray-600" x="0" y="${y}" width="${n(Math.max(2, x(f.step + 1)))}" height="12" data-insertion="${n(f.step)}" data-side="${f.side === 'left' ? 'left' : 'right'}"/>`
+      return `<rect class="fill-gray" x="0" y="${y}" width="${n(Math.max(2, x(f.step + 1)))}" height="12" data-insertion="${n(f.step)}" data-side="${f.side === 'left' ? 'left' : 'right'}"/>`
         + (f.shifted > 0 ? `<rect class="fill-amber-400 dark:fill-amber-500" x="${n(x(from + (f.side === 'left' ? 0 : 1)))}" y="${y}" width="${n(Math.max(2, x(f.shifted)))}" height="12"/>` : '')
         + `<rect class="fill-green-600 dark:fill-green-500" x="${n(x(f.slot))}" y="${y}" width="${n(cell)}" height="12"/>`;
     });

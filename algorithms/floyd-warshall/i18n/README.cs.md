@@ -41,6 +41,12 @@ prvním kolem, které nějakou zanechá.
 5. Po posledním smí každá cesta procházet každým vrcholem, takže hodnoty jsou nejmenší vzdálenosti.
 6. Je-li na diagonále kdykoli záporná hodnota, skončete: okruh zpět na začátek se vyplácí, takže nejkratší cesta neexistuje.
 
+```math
+d_{ij} \leftarrow \min(d_{ij}, d_{ik} + d_{kj})
+```
+
+Se zastávkou k je cesta z i do j ta kratší ze zapsané hodnoty a cesty přes k.
+
 ## Předpoklady
 
 - vertices je celé číslo od 1 do 40 a edges seznam nejvýš 1 600 celočíselných trojic [odkud, kam, váha] s oběma konci od 0 do vertices − 1 a s |váhou| ≤ 1 000 000.

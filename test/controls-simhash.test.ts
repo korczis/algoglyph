@@ -15,6 +15,7 @@ import { trace } from '../src/engines/string/trace';
 import { kernel, type SimhashResult } from '../src/kernels/string/simhash';
 import { read, type Claim } from './support/claims';
 import { installBrowserStubs } from './support/p5-stub';
+import { unmarked } from './support/string-kernels';
 
 installBrowserStubs();
 
@@ -93,7 +94,7 @@ describe('simhash at its defaults is what it was before the control', () => {
   it('records the same trace, with the default passed or absent', () => {
     const runs = (extra: Params) => [2, N, 12].flatMap((n) => [1, SEED].map((seed) => {
       const t = trace(kernel, input('documents', n, '', seed), extra);
-      return [n, seed, t.counts, hash(t.events.toArray())];
+      return [n, seed, t.counts, hash(unmarked(t.events.toArray()))];
     }));
     const absent = runs({});
     expect(hash(absent)).toBe(TRACES);

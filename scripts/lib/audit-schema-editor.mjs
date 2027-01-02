@@ -1,12 +1,13 @@
 // The browser gate's checks of the schema-driven editor (src/ui/schema-editor.ts, issue #55),
 // called by the json section on #/mcp (scripts/lib/audit-json.mjs) and by the workflow section on
-// #/workflow (scripts/lib/audit-workflow.mjs). What an editor must offer and refuse is read from the
+// #/workflow (scripts/lib/audit-workflow.mjs), and by the book section on a livebook's cells. What an editor must offer and refuse is read from the
 // tool's published file (mcp/tools/<name>.json), never typed here. `probe` drives one editor by
 // keyboard, or by touch on a phone, and returns what it found wrong; `control` runs the same probe
 // on a page whose schema, colours and keys were taken away, where every one of its checks must fail.
 // The field around it (src/ui/schema-field.ts): its code comes only when the reader is near it, what
 // was typed before stays, a finger and a phone's eye can use it (`sizes`), and where its code does
 // not load a textarea does the same work and says so (`plain`).
+import { globalJsonMode } from './audit-hands.mjs';
 import { readFileSync } from 'node:fs';
 
 /** The findings `probe` can return: the control must return each. */
@@ -126,7 +127,7 @@ export const sizes = (p, root) => p.evaluate((r) => {
 /** `sizes` finds nothing here, and finds both kinds once the phone's rules are undone (the control). */
 async function phone(p, root, where, fail) {
   for (const x of await sizes(p, root)) fail(where, `on a phone ${x}`);
-  const style = await p.addStyleTag({ content: `${root} button { min-height: 0 !important; height: 28px !important } ${root} .cm-editor { font-size: 13px !important }` });
+  const style = await p.addStyleTag({ content: `${root} button { min-height: 0 !important; height: 28px !important } ${root} .cm-editor .cm-content { font-size: 13px !important }` });
   const undone = await sizes(p, root);
   if (!undone.some((x) => /x28 px$/.test(x)) || !undone.some((x) => /is 13px$/.test(x))) fail(where, `the control: 28 px buttons and a 13 px text pass on a phone: ${undone}`);
   await style.evaluate((e) => e.remove());
@@ -182,7 +183,7 @@ export async function auditArguments({ p, plantedPage, base, where, fail, axe, o
     await q.waitForFunction((t) => document.querySelector('[data-mcp-tool]')?.value === t && document.querySelector('[data-mcp-example]'), INTERPRET, { timeout: 60000 });
   };
   await go(p);
-  await p.selectOption('#json-mode', 'pretty');
+  await globalJsonMode(p, 'pretty');
   // the editor comes when the reader does; what was typed into the textarea before is kept, caret and all
   await p.evaluate(() => scrollTo(0, 0));
   if ((await p.locator(content).evaluate((e) => e.tagName)) !== 'TEXTAREA') fail(where, 'the editor is built while the reader is far from it');
@@ -229,11 +230,11 @@ export async function auditArguments({ p, plantedPage, base, where, fail, axe, o
   await p.waitForFunction((r) => /fm-receive/.test(document.querySelector(`${r} [data-schema-status]`)?.textContent ?? '') && document.querySelectorAll('[data-mcp-example]').length === 2, root, { timeout: 30000 });
   await type(p, content, '{"rds": {"pi": 1}}');
   const rds = await p.locator(`${root} [data-schema-problem]`).allTextContents();
-  if (JSON.stringify(rds) !== JSON.stringify(['$.rds needs "ps"'])) fail(where, `a station without its name is refused as ${rds}`);
+  if (JSON.stringify(rds) !== JSON.stringify(['$.rds lacks the field "ps"'])) fail(where, `a station without its name is refused as ${rds}`);
 
   // the views remembered as Tree, and the editor comes to a text that does not parse, the focus
   // elsewhere: it comes as a text, as typed, and the reader can finish it and then see its tree
-  await p.selectOption('#json-mode', 'tree');
+  await globalJsonMode(p, 'tree');
   await go(p);
   const broken = '{"text": ';
   await p.locator(content).evaluate((e, s) => { e.value = s; e.dispatchEvent(new Event('input', { bubbles: true })); }, broken);
@@ -250,7 +251,7 @@ export async function auditArguments({ p, plantedPage, base, where, fail, axe, o
     await p.click(`${root} [data-json-mode-btn="tree"]`);
     if ((await p.getAttribute(view, 'data-json-mode')) !== 'tree') fail(where, 'the text finished, its tree does not open');
   }
-  await p.selectOption('#json-mode', 'pretty');
+  await globalJsonMode(p, 'pretty');
 
   if (!whole) return;
   // the control: with no schema the editor is plain and says so, still calls by its button, and
@@ -472,4 +473,277 @@ export async function auditRequest({ page, base, where, fail, axe, overflow, tou
     await phase(t, 'done').catch(() => fail(where, 'Ctrl/Cmd-Enter in the textarea runs nothing'));
   }
   await t.close();
+}
+
+/** The manifest a planted livebook reads names no field of any capability. */
+const plantCards = (p) => p.addInitScript(() => {
+  const real = JSON.parse;
+  JSON.parse = (...a) => {
+    const v = real(...a);
+    if (Array.isArray(v?.capabilities)) for (const c of v.capabilities) if (c.input_schema) c.input_schema = {};
+    return v;
+  };
+});
+
+const COMPARE = 'algoglyph_pathfinding_compare';
+
+/**
+ * The cells of a livebook: a Smart Cell's request is held to its capability's schema, and a Rhai cell
+ * offers the capabilities it may call and the names of their arguments. `page()` opens a page.
+ */
+export async function auditCells({ page, base, where, fail, axe, overflow, touch, whole, shot }) {
+  const { tool } = await published(base, COMPARE);
+  const named = JSON.stringify(tool.inputSchema.properties.heuristic).match(/#\/\$defs\/(\w+)/)?.[1];
+  const values = tool.inputSchema.$defs[named].oneOf.map((m) => JSON.stringify(m.const));
+  const cell = '[data-cell="blind"]', root = `${cell} [data-schema-editor]`, content = `${root} .cm-content`;
+  const go = async (q) => {
+    await q.goto(`${base}#/book/pathfinding-laboratory`, { waitUntil: 'load' });
+    await q.locator(`${cell} summary`).first().waitFor({ timeout: 120000 });
+    await globalJsonMode(q, 'pretty');
+    await q[touch ? 'tap' : 'click'](`${cell} details:has([data-cell-source]) > summary`);
+    await q.locator(root).waitFor({ state: 'visible', timeout: 30000 });
+  };
+  const task = (q, wait) => ({
+    root, content, tool, touch, wait, bad: '"best"',
+    field: { name: 'heuristic', typed: '{"heuristic": ', values, good: values[0] },
+    doc: (v) => `{"heuristic": ${v}}`,
+    ran: async (press, ms) => { await press(); return q.waitForFunction((c) => document.querySelector(c)?.dataset.status === 'evaluated', cell, { timeout: Math.max(ms, 60000) * (wait ? 0.05 : 1) }).then(() => true, () => false); },
+  });
+  const p = await page(where);
+  await go(p);
+  const found = await probe(p, {
+    ...task(p),
+    open: async () => { await axe(p, `${where} choices`); await overflow(p, `${where} choices`); if (touch) await phone(p, root, where, fail); await shot?.(p, 'cell-choices'); },
+  });
+  for (const [k, v] of found) fail(where, `${k}: ${v}`);
+  // what another cell supplies is not asked for, and the form above and the request stay one value
+  await type(p, content, '{}');
+  const asked = await p.locator(`${root} [data-schema-problem]`).allTextContents();
+  if (asked.length) fail(where, `an empty request, its map bound to a cell, is asked for ${asked}`);
+  const other = values.at(-1);
+  await p.selectOption(`${cell} select[data-param="heuristic"]`, other);
+  if (!(await text(p, content)).includes(`"heuristic": ${other}`)) fail(where, `the form's choice is not in the request: ${await text(p, content)}`);
+
+  // one value for both: what was typed in the request moves the controls, and a control changes that
+  // request and no older one; while it does not parse a control leaves it alone, says so and is taken in after
+  const param = (name) => `${cell} select[data-param="${name}"]`;
+  const typed = { heuristic: JSON.parse(values[0]), trace: false, max_trace_events: 7 };
+  await type(p, content, JSON.stringify(typed));
+  if (await p.inputValue(param('heuristic')) !== values[0]) fail(where, `the form shows ${await p.inputValue(param('heuristic'))} for the typed ${values[0]}`);
+  const detail = await p.locator(`${param('detail')} option`).evaluateAll((o) => o.map((x) => x.value));
+  await p.selectOption(param('detail'), detail.at(-1));
+  const kept = await text(p, content);
+  const want = { ...typed, detail: JSON.parse(detail.at(-1)) };
+  const sorted = (x) => JSON.stringify(Object.entries(x).sort());
+  if (!kept.startsWith('{') || sorted(JSON.parse(kept)) !== sorted(want)) fail(where, `a control changed the typed ${JSON.stringify(typed)} into ${kept}`);
+  const unfinished = '{"heuristic": "zero", oops';
+  await type(p, content, unfinished);
+  const before = await text(p, content);
+  const stood = await p.inputValue(param('detail'));
+  const chosen = detail.find((d) => d !== stood);
+  await p.selectOption(param('detail'), chosen);
+  if (await text(p, content) !== before) fail(where, `a control wrote over unfinished JSON: ${await text(p, content)}`);
+  if (await p.inputValue(param('detail')) !== chosen || !await p.locator(`${cell} [data-control-note="detail"]`).isVisible()) fail(where, 'a choice made beside unfinished JSON is dropped, or not marked as waiting');
+  if (!(await p.locator(`${cell} [data-form-unread]`).isVisible())) fail(where, 'nothing says why the controls wait');
+  await axe(p, `${where} unfinished`);
+  await type(p, content, JSON.stringify(want));
+  if (await p.locator(`${cell} [data-form-unread]`).isVisible()) fail(where, 'the form still waits after the JSON parses');
+  await p.waitForFunction(([c, d]) => new RegExp(`"detail":\\s*${d}`).test(document.querySelector(c).innerText), [content, chosen], { timeout: 5000 }).catch(async () => fail(where, `the choice made beside unfinished JSON is not taken in: ${await text(p, content)}`));
+
+  await auditForm({ page, base, where, fail, axe, overflow, touch });
+
+  // the other kinds of control follow the request too: a tick, and a point's two numbers
+  for (const [id, name, to, shows] of [['butterworth-filter', 'highpass', true, (e) => e.checked], ['breadth-first-search', 'goal', [1, 2], (e) => [...e.querySelectorAll('input')].map((x) => Number(x.value))]]) {
+    const q = await page(`${where} ${id}`);
+    await q.goto(`${base}#/book/cell/algoglyph.${id}`, { waitUntil: 'load' });
+    await q.locator('details:has([data-cell-source]) > summary').first().click({ timeout: 120000 });
+    const source = '[data-cell-source] .cm-content';
+    await globalJsonMode(q, 'pretty');
+    const now = JSON.parse(await text(q, source));
+    const box = q.locator('[data-smart-form] [id^="p-"]').and(q.locator(`[id$="-${name}"]`)).first();
+    for (const value of [Array.isArray(to) ? [0, 0] : false, to]) {
+      await q.locator(source).fill(JSON.stringify({ ...now, [name]: value }));
+      const seen = await box.evaluate(shows);
+      if (JSON.stringify(seen) !== JSON.stringify(value)) fail(where, `${id}: the control of ${name} shows ${JSON.stringify(seen)} for the typed ${JSON.stringify(value)}`);
+    }
+    await q.close();
+  }
+
+  // a Rhai cell: a capability by its name, then its arguments, then their values, and the call runs
+  const script = '[data-cell="metrics"] .cm-content';
+  const rhai = async (q, doc, wait = 10000) => {
+    await type(q, script, doc);
+    await q.keyboard.press('Control+Space');
+    await q.waitForFunction(() => document.querySelector('.cm-tooltip-autocomplete [role=option]'), null, { timeout: wait }).catch(() => {});
+    return options(q);
+  };
+  const gcd = (await published(base, 'algoglyph_euclid-gcd')).tool.inputSchema;
+  await p.locator(script).scrollIntoViewIfNeeded();
+  if ((await rhai(p, 'euclid_g'))[0] !== 'euclid_gcd') fail(where, `after euclid_g a Rhai cell offers ${(await options(p)).slice(0, 4)}`);
+  await p.waitForTimeout(150);
+  await p.keyboard.press('Enter');
+  await p.keyboard.press('Control+Space');
+  const names = JSON.stringify(Object.keys(gcd.properties).sort());
+  await p.waitForFunction((n) => JSON.stringify([...document.querySelectorAll('.cm-tooltip-autocomplete [role=option] .cm-completionLabel')].map((o) => o.textContent).sort()) === n, names, { timeout: 10000 })
+    .catch(async () => fail(where, `inside ${await text(p, script)} it offers ${await options(p)}, not ${names}`));
+  await axe(p, `${where} call`);
+  await overflow(p, `${where} call`);
+  await shot?.(p, 'cell-call');
+  await p.keyboard.press('Escape');
+  // a comment and a quoted name are read past; inside a comment, or in a map no call takes, no value is offered
+  for (const quiet of ['pathfinding_compare(#{ heuristic: // ', 'let r = #{ heuristic: ']) {
+    const given = (await rhai(p, quiet, 1500)).filter((o) => values.includes(o));
+    if (given.length) fail(where, `after ${quiet} a Rhai cell offers ${given}`);
+    await p.keyboard.press('Escape');
+  }
+  // in a comment or a text Enter is a new line: nothing is offered there unasked
+  for (const words of ['// uses dijkstra', '// then heapsort', 'let s = "heapsort']) {
+    await type(p, script, words.slice(0, -1));
+    await p.keyboard.type(words.slice(-1));
+    await p.waitForTimeout(500);
+    await p.keyboard.press('Enter');
+    const then = await text(p, script);
+    if (then.includes('(') || !then.startsWith(words)) fail(where, `Enter after ${words} writes ${then}`);
+  }
+  // inside an argument's text its schema's values, in place of the whole of it
+  const inText = await rhai(p, 'pathfinding_compare(#{ heuristic: "ze');
+  if (!inText.length || inText.some((o) => !values.includes(o))) fail(where, `inside "ze of heuristic it offers ${inText}`);
+  await p.waitForTimeout(150);
+  await p.keyboard.press('Enter');
+  if (!/heuristic: "zero"(?!")/.test(await text(p, script))) fail(where, `the value chosen inside a text gives ${await text(p, script)}`);
+  // a field that stands after the caret is there already
+  await type(p, script, 'euclid_gcd(#{ , a: 1 })');
+  for (let i = 0; i < ', a: 1 })'.length; i++) await p.keyboard.press('ArrowLeft');
+  await p.keyboard.press('Control+Space');
+  await p.waitForFunction(() => document.querySelector('.cm-tooltip-autocomplete [role=option]'), null, { timeout: 10000 }).catch(() => {});
+  if (String(await options(p)) !== 'b') fail(where, `before "a: 1" it offers ${await options(p)}, not b`);
+  await p.keyboard.press('Escape');
+  const own = await rhai(p, 'pathfinding_compare(#{ /* the guess */ "heuristic": ');
+  if (JSON.stringify([...own].sort()) !== JSON.stringify([...values].sort())) fail(where, `a Rhai call's heuristic is offered as ${own}`);
+  await p.keyboard.press('Escape');
+  await type(p, script, 'euclid_gcd(#{ a: 12, b: 18 })');
+  await p.keyboard.press('ControlOrMeta+Enter');
+  await p.waitForFunction(() => document.querySelector('[data-cell="metrics"]')?.dataset.status === 'evaluated', null, { timeout: 60000 }).catch(() => fail(where, 'the call written from the choices does not run'));
+  await p.click('[data-revert]');
+  await p.close();
+  if (!whole) return;
+  // the control: a manifest that names no field, no colours and no run key fail every check
+  const c = await page(`${where} control`);
+  await plant(c);
+  await plantCards(c);
+  await go(c);
+  const none = missed(await probe(c, task(c, 1500)));
+  if (none.length) fail(where, `the control: ${none} passed on a page with no schema, no colours and no run key`);
+  if ((await rhai(c, 'euclid_gcd(#{ ', 1500)).includes('a')) fail(where, 'the control: an argument is offered where no schema names it');
+  await c.close();
+}
+
+/**
+ * The form of a Smart Cell and its request, driven as a reader does: text in a control is the reader's
+ * until it is taken in or changed, a control changes its own value and nothing else of the request, and
+ * one undo takes back one step.
+ */
+export async function auditForm({ page, base, where, fail, axe, overflow, touch }) {
+  const source = '[data-cell-source] .cm-content';
+  const box = (name) => `[data-smart-form] [data-param="${name}"]`;
+  const open = async (id, at) => {
+    const q = await page(`${where} ${at}`);
+    await q.goto(`${base}#/book/cell/algoglyph.${id}`, { waitUntil: 'load' });
+    await q.locator('details:has([data-cell-source]) > summary').first().click({ timeout: 120000 });
+    await globalJsonMode(q, 'pretty');
+    return q;
+  };
+  // what a control holds, its own note, and the request
+  const held = (q, name) => q.locator(box(name)).evaluate((e) => (e.matches('input') ? e.value : e.textContent));
+  const noted = (q, name) => q.locator(`[data-control-note="${name}"]`).isVisible();
+  const request = (q) => text(q, source);
+  const put = async (q, name, value) => { await q.locator(box(name)).fill(value); await q.locator(box(name)).blur(); };
+  // the view may lay the same value out anew (Compact, Pretty), which is a step of its own
+  const sameJson = (a, b) => { try { return JSON.stringify(JSON.parse(a)) === JSON.stringify(JSON.parse(b)); } catch { return false; } };
+  const START = '{"samples": [1, 2], "delay": 2, "gain": 0.5}';
+  const q = await open('allpass-filter', 'form');
+
+  // an undo before any edit takes back nothing, in the request and in a control that holds JSON
+  const first = await request(q);
+  await q.locator(source).focus();
+  await q.keyboard.press('ControlOrMeta+z');
+  if (!sameJson(await request(q), first)) fail(where, `an undo without an edit turns the request ${first} into ${JSON.stringify(await request(q))}`);
+  const list = await held(q, 'samples');
+  await q.locator(box('samples')).focus();
+  await q.keyboard.press('ControlOrMeta+z');
+  if (!sameJson(await held(q, 'samples'), list)) fail(where, `an undo without an edit turns the list ${list} into ${JSON.stringify(await held(q, 'samples'))}`);
+
+  // one undo takes back the one change a control made
+  await q.locator(source).fill(START);
+  const before = await request(q);
+  await put(q, 'gain', '0.25');
+  const changed = await request(q);
+  if (!/"gain": 0\.25/.test(changed)) fail(where, `the control's 0.25 is not in the request ${changed}`);
+  await q.locator(source).focus();
+  await q.keyboard.press('ControlOrMeta+z');
+  if (await request(q) !== before) fail(where, `one undo after a control's change gives ${JSON.stringify(await request(q))}, not ${before}`);
+
+  // a control that was entered and left changes nothing, not the layout either
+  const laid = '{"samples":[1,   2],"delay":2,  "gain":0.5}';
+  await q.locator(source).fill(laid);
+  const entered = await request(q);
+  await q.locator(box('samples')).focus();
+  await q.locator(box('gain')).focus();
+  if (await request(q) !== entered) fail(where, `entering and leaving a control turns ${entered} into ${await request(q)}`);
+  // and a change of one value leaves the others as they are written, a number past 2^53 too
+  const big = '{"samples": [9007199254740993, 2], "delay": 2, "gain": 0.5}';
+  await q.locator(source).fill(big);
+  const whole = await request(q);
+  await put(q, 'delay', '3');
+  if (await request(q) !== whole.replace('"delay": 2', '"delay": 3')) fail(where, `a change of delay turns ${whole} into ${await request(q)}`);
+
+  // unfinished and refused text stays while another control commits, each with its note
+  await q.locator(source).fill(START);
+  await put(q, 'samples', '5, 6, 7');
+  await put(q, 'delay', '9999');
+  await put(q, 'gain', '0.125');
+  if (await held(q, 'samples') !== '5, 6, 7') fail(where, `the unfinished list "5, 6, 7" became ${JSON.stringify(await held(q, 'samples'))} when another control changed`);
+  if (await held(q, 'delay') !== '9999') fail(where, `the refused 9999 became ${JSON.stringify(await held(q, 'delay'))} when another control changed`);
+  if (!/"delay": 2\b/.test(await request(q)) || !/"gain": 0\.125/.test(await request(q))) fail(where, `a refused value reached the request, or a good one did not: ${await request(q)}`);
+  for (const name of ['samples', 'delay']) if (!await noted(q, name)) fail(where, `nothing says why ${name} is not in the request`);
+  await axe(q, `${where} refused`);
+  await overflow(q, `${where} refused`);
+  await q.locator(source).fill(START.replace('"delay": 2', '"delay": 1'));
+  if (await held(q, 'delay') !== '9999' || !await noted(q, 'delay')) fail(where, `an edit of the JSON left delay at ${await held(q, 'delay')}, ${await noted(q, 'delay') ? 'with' : 'without'} its note`);
+  // the note goes with the text it is about, before the new one is committed
+  await q.locator(box('delay')).focus();
+  await q.keyboard.press('ControlOrMeta+a');
+  await q.keyboard.type('4');
+  if (await noted(q, 'delay')) fail(where, 'the note about 9999 stands beside 4');
+  await q.locator(box('delay')).blur();
+  await put(q, 'samples', '[5, 6, 7]');
+  const now = JSON.parse(await request(q));
+  if (now.delay !== 4 || String(now.samples) !== '5,6,7') fail(where, `the corrected values are not in the request ${JSON.stringify(now)}`);
+  if (await noted(q, 'samples') || await noted(q, 'delay')) fail(where, 'a note stands beside a value that was taken in');
+
+  // set while the JSON is unfinished: kept and marked, and taken in once it can be read
+  await q.locator(source).fill('{"samples": [1, 2], "gain": 0.5,');
+  await put(q, 'delay', '7');
+  if (await held(q, 'delay') !== '7' || !await noted(q, 'delay')) fail(where, `a value set beside unfinished JSON is shown as ${JSON.stringify(await held(q, 'delay'))}, ${await noted(q, 'delay') ? 'with' : 'without'} a note`);
+  await q.locator(source).fill('{"samples": [1, 2], "gain": 0.5}');
+  await q.waitForFunction((s) => /"delay": 7/.test(document.querySelector(s)?.innerText ?? ''), source, { timeout: 5000 }).catch(async () => fail(where, `the 7 set beside unfinished JSON is not taken in: ${await request(q)}`));
+  if (await noted(q, 'delay')) fail(where, 'the note stays after the value was taken in');
+  await q.close();
+
+  // a tick the request does not name shows what the tool does without it
+  const m = await open('maze.generate', 'default');
+  await m.locator(source).fill('{}');
+  if (!await m.locator(box('solution')).isChecked()) fail(where, 'a tick whose default is true shows as off while the request does not name it');
+  // the whole label is the target, a finger's height on a phone; the note about the value is no part of it
+  const label = m.locator('[data-smart-form] label:has([data-param="solution"])');
+  if (await label.count() !== 1) fail(where, 'a tick does not stand in its label');
+  else {
+    const size = await label.boundingBox();
+    if (touch && size.height < 44) fail(where, `the label of a tick is ${size.height} px high, not 44`);
+    await label[touch ? 'tap' : 'click']({ position: { x: size.width - 2, y: size.height - 2 } });
+    const after = await request(m);
+    if (await m.locator(box('solution')).isChecked() || !/"solution":\s*false/.test(after)) fail(where, `pressing the far corner of a tick's label gives ${after}`);
+    if (await label.locator('[data-control-note]').count()) fail(where, 'the note of a tick stands inside its label');
+  }
+  await m.close();
 }

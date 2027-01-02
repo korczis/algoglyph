@@ -1,5 +1,5 @@
 // Frozen for test/hot-loops: src/engines/numeric/index.ts as it was before fix/hot-loop-imports, verbatim except that
-// imports outside the frozen files point at today's modules under src/.
+// imports outside the frozen files point at today's modules under src/ and a text is cut as today's is.
 // The numeric engine: a kernel computes on seeded input and returns a run (panels and steps of
 // layers in data coordinates, with readouts measured from the run); the plate replays the steps,
 // drawing every layer through the plate context. A lab runs several kernels on the same input
@@ -8,6 +8,7 @@ import type p5 from 'p5';
 import { paletteParam, ramp, type RGB } from '../../../../../../src/core/palette';
 import { bool, type ParamDef, type Params, type PlateCode, type PlateContext, type Stat } from '../../../../../../src/core/plate';
 import { Raster } from '../../../../../../src/core/raster';
+import { cut } from '../../../../../../src/core/say';
 import type { Engine, KernelInfo } from '../../../../../../src/engines/types';
 import { building, drain, resume, type NumericKernel, type NumericRun, type Panel, type XY } from '../../../../../../src/engines/numeric/trace';
 import { HOLD_FRAMES, Pacer, paceParam } from '../../../../../../src/core/pace';
@@ -196,10 +197,7 @@ function drawRun(p: p5, ctx: PlateContext, run: NumericRun, at: number, r: Box):
 
 /** The text, shortened with an ellipsis to fit width w at the current text size. */
 function fit(p: p5, text: string, w: number): string {
-  if (p.textWidth(text) <= w) return text;
-  let t = text;
-  while (t.length > 1 && p.textWidth(`${t}…`) > w) t = t.slice(0, -1);
-  return `${t.trimEnd()}…`;
+  return cut(text, (s) => p.textWidth(s) <= w, '…');
 }
 
 /** One kernel's run as the plate replays it. */

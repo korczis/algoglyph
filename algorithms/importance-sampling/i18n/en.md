@@ -21,6 +21,13 @@ matters hardly ever happens. A computer can make it happen often, as long as it 
 4. Average weight times value over all draws.
 5. Look at the effective number of draws before you believe the result.
 
+```math
+w(x) = \frac{p(x)}{q(x)}, \qquad \hat{\mu} = \frac{1}{n} \sum_{k=1}^{n} w(x_k)\,f(x_k)
+```
+
+The weight w of an entry is its chance p in the target over its chance q in the proposal. The estimate
+is the mean of weight times value f over the n draws.
+
 ## complexity-interpretation
 
 A draw costs what the proposal costs, plus one division. The gain is in the number of draws: for a chance of

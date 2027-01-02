@@ -32,6 +32,7 @@
 //!   display's bins, its noise floor and its peaks.
 //! - [`floor`]: the noise floor as a curve along the band ([`floor::LocalFloor`]), the level noise
 //!   exceeds with a chosen probability, and [`floor::Floor`], the place to plug in another.
+//! - [`even_row`]: the steady, narrow lines of a spectrum and the evenly spaced rows among them.
 //! - [`measure`]: tone power and SINAD.
 //! - [`synth`]: test signals: tones, pre-emphasis, the FM stereo multiplex, FM and AM, and
 //!   [`synth::Transmitter`], a station streamed block by block (pilot, L-R, RDS, noise), and
@@ -49,6 +50,7 @@ pub mod burst;
 pub mod ctcss;
 pub mod dc;
 pub mod decim;
+pub mod even_row;
 pub mod fft;
 pub mod fir;
 pub mod floor;

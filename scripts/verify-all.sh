@@ -128,11 +128,12 @@ else
   AUDIT_COVERAGE=coverage/v8 node scripts/contract-cases-check.mjs --dist dist
   step "an algorithm graph code opened, checked and run in the browser (scripts/graph-route-check.mjs)"
   node scripts/graph-route-check.mjs --dist dist
+  step "papers and blog in the browser (scripts/papers.mjs)"
+  AUDIT_COVERAGE=coverage/v8 node scripts/papers.mjs --dist dist
   step "every changed line of src/ ran in the browser gate (scripts/coverage.mjs)"
   node scripts/coverage.mjs --base "$(git merge-base origin/main HEAD)"
   step "the 404 page in the browser (scripts/site-files-check.mjs)"
   node scripts/site-files-check.mjs --dist dist
-  node scripts/papers.mjs --dist dist
   step "WebMCP in the page (every tool answers as the native MCP server, byte for byte)"
   # Playwright's Chromium with --enable-features=WebMCP: Google Chrome needs the origin trial
   AUDIT_CHANNEL='' node scripts/webmcp-check.mjs --dist dist --native target/debug/algoglyph

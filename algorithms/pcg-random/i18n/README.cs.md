@@ -38,6 +38,13 @@ Celá čísla v jazyce Rhai mají znaménko a při přetečení se výpočet zas
 6. Je-li zadaná mez, slovo pod prahem `2^32 mod bound` zahoď; jinak je číslem jeho zbytek po dělení mezí.
 7. Pokračuj krokem 4, dokud není čísel dost.
 
+```math
+c = 2k + 1, \qquad s \leftarrow (a\,s + c) \bmod 2^{64}
+```
+
+Přírůstek c vychází z čísla proudu k a je vždy lichý. Krok vynásobí stav s konstantou a, přičte c a
+nechá 64 bitů.
+
 ## Předpoklady
 
 - seed, stream a skip jsou celá čísla od 0 do 2^53 - 1, bound od 0 do 2^32 - 1, kde 0 znamená celá 32bitová slova, a count od 1 do 1024.

@@ -1,0 +1,169 @@
+# The Czech of the texts the code declares (rule project.bilingual-site, ADR 0057), keyed by the English.
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+same: []
+texts:
+  "{0} key comparisons, {1}": "porovnání klíčů: {0}, {1}"
+  "CHANGED": "ZMĚNĚNO"
+  "checking": "kontroluje se"
+  "measuring": "měří se"
+  Records in the file: Záznamy v souboru
+  Records that fit in memory (M): Záznamy, které se vejdou do paměti (M)
+  Ways (P), on 2P tapes: Cest (P), na 2P páskách
+  Start again when sorted: Po seřazení začít znovu
+  input: vstup
+  memory: paměť
+  T{0} in: T{0} vstup
+  T{0} out: T{0} výstup
+  distributing sorted runs: rozdělují se seřazené běhy
+  merge pass {0}: slévací průchod {0}
+  Runs on the tapes: Běhy na páskách
+  Merge passes done: Hotové slévací průchody
+  Records written: Zapsané záznamy
+  Runs left after each pass: Zbývající běhy po každém průchodu
+  pass (0 = distribution): průchod (0 = rozdělení)
+  "prefix of {0}: last element too small, shuffle {1}": "předpona {0}: poslední prvek je moc malý, zamíchat {1}"
+  "gave up: shuffle or step limit reached": "vzdáno: dosažen limit míchání nebo kroků"
+  expected Σ m! over failing prefixes: očekávaných Σ m! přes neúspěšné předpony
+  prefix being checked: ověřovaná předpona
+  shuffles by prefix length: míchání podle délky předpony
+  shuffle {0}: míchání {0}
+  gave up after 10 000 shuffles: vzdáno po 10 000 zamícháních
+  expected n!/Πmᵢ! per unsorted input: očekávaných n!/Πmᵢ! na neseřazený vstup
+  kernel phase: fáze jádra
+  first check: první kontrola
+  "shuffles this run (log scale): {0}": "míchání v tomto běhu (logaritmicky): {0}"
+  expected {0}: očekáváno {0}
+  gave up after 100 000 random swaps: vzdáno po 100 000 náhodných výměnách
+  Swap rule: Pravidlo výměny
+  Any random pair (bozosort): Libovolná náhodná dvojice (bozosort)
+  Only an inversion (the repair): Jen inverze (oprava)
+  expected swaps (exact Markov chain): očekávané výměny (přesný Markovův řetězec)
+  inversions of the input (an upper bound): inverze vstupu (horní mez)
+  inversions now: inverze teď
+  swaps that removed / added / kept inversions: výměny, které inverze odebraly / přidaly / zachovaly
+  random pairs drawn: vylosované náhodné dvojice
+  inversions along the walk (0 = sorted, top = {0}): inverze během procházky (0 = seřazeno, vrchol = {0})
+  "flip {0}: reverse and turn over the top {1}": "obrat {0}: otočit a převrátit horních {1}"
+  random initial orientation (bit 31 of the tag = burnt side up): náhodná počáteční orientace (bit 31 značky = spálenou stranou nahoru)
+  Pancakes n: Palačinek n
+  Burnt sides at the start: Spálené strany na začátku
+  Random (the kernel draws them): Náhodně (losuje jádro)
+  All burnt side up: Všechny spálenou stranou nahoru
+  All burnt side down: Všechny spálenou stranou dolů
+  flips per stack (counted): obratů na sloupec (počítáno)
+  mean flips per stack: průměr obratů na sloupec
+  "3n: the simple method never needs more": "3n: jednoduchá metoda nikdy nepotřebuje víc"
+  "2n + 3: enough for any stack (Gates–Papadimitriou)": "2n + 3: stačí na každý sloupec (Gates–Papadimitriou)"
+  "3n/2 − 1: some stack needs this many (Gates–Papadimitriou)": "3n/2 − 1: tolik některý sloupec potřebuje (Gates–Papadimitriou)"
+  "{0} flips, {1}": "{0} {0?obrat|obraty|obratů}, {1}"
+  in order, every burnt side down (checked): seřazeno, všechny spálenou stranou dolů (ověřeno)
+  stack {0} · {1} flips{2} · sorted, burnt sides down: sloupec {0} · {1} {1?obrat|obraty|obratů}{2} · seřazeno, spálené strany dole
+  stack {0} · {1} flips{2}: sloupec {0} · {1} {1?obrat|obraty|obratů}{2}
+  · flipping the top {0}: · otáčí se horních {0}
+  · sorted, burnt sides down: · seřazeno, spálené strany dole
+  flips, this stack: obraty, tento sloupec
+  "{0} (the simple method's bound: 3n = {1})": "{0} (mez jednoduché metody: 3n = {1})"
+  burnt sides up now / at the start: spálených stran nahoře teď / na začátku
+  comparisons, swaps, turns: porovnání, výměny, otočení
+  Flips per stack against the bounds: Obraty na sloupec proti mezím
+  stacks sorted: seřazených sloupců
+  flips: obraty
+  check whether a miracle has already happened: kontroluje se, zda už se zázrak nestal
+  "not sorted: waiting for a miracle": "neseřazeno: čeká se na zázrak"
+  Wait between checks (frames): Pauza mezi kontrolami (snímky)
+  comparisons per check (counted): porovnání na kontrolu (počítáno)
+  inversions in the array (recounted): inverze v poli (přepočítáno)
+  writes to the array, all checks (counted): zápisy do pole, všechny kontroly (počítáno)
+  "check {0}: sweeping": "kontrola {0}: prochází se"
+  "sorted on check {0}: it was sorted already": "seřazeno při kontrole {0}: už seřazené bylo"
+  "check {0}: descent at {1} · waiting for a miracle": "kontrola {0}: pokles na {1} · čeká se na zázrak"
+  waiting · {0} writes so far: "čeká se · zatím zápisů: {0}"
+  checks: kontroly
+  comparisons, all checks: porovnání, všechny kontroly
+  comparisons in the last check: porovnání v poslední kontrole
+  writes and swaps to the array: zápisy a výměny v poli
+  array against its input: pole proti svému vstupu
+  unchanged (compared key by key): beze změny (porovnáno klíč po klíči)
+  inversions: inverze
+  outcome: výsledek běhu
+  sorted (the input was): seřazeno (vstup už byl)
+  "not a sort: waits for a miracle": "neřadí: čeká na zázrak"
+  Each check finds the same array: Každá kontrola najde stejné pole
+  power fitted to the small sizes (measuring): mocnina proložená malými velikostmi (měří se)
+  n^{0} fitted to n ≤ {1}: n^{0} proloženo pro n ≤ {1}
+  local exponent from n = {0} to {1} (recurrence): místní exponent od n = {0} do {1} (rekurence)
+  Bubble: Bublinkové
+  Cocktail shaker: Koktejlové
+  Insertion: Vkládáním
+  Selection: Výběrem
+  Shell (Ciura gaps): Shellovo (mezery podle Ciury)
+  Comb: Hřebenové
+  Quicksort (Lomuto): Quicksort (Lomutův)
+  Heapsort: Haldou
+  Merge (bottom-up): Sléváním (zdola nahoru)
+  Radix LSD, base 4: Radix LSD, základ 4
+  Rows: Řádky
+  Values per row: Hodnot v řádku
+  Reshuffle when sorted: Po seřazení znovu zamíchat
+  comparisons / row: porovnání / řádek
+  writes / row: zápisy / řádek
+  rows sorted: seřazených řádků
+  this run, survivors so far (counted): tento běh, dosud přeživší (počítáno)
+  "H_i: expected for a Random permutation": "H_i: očekáváno pro náhodnou permutaci"
+  "{0} survivors, {1} comparisons, {2}": přeživších {0}, porovnání {1}, {2}
+  a sorted subsequence of the input (checked): seřazená podposloupnost vstupu (ověřeno)
+  NOT a sorted subsequence: NENÍ to seřazená podposloupnost
+  "input: {0} kept, {1} eliminated": "vstup: ponecháno {0}, vyřazeno {1}"
+  "array: survivors compacted to the front{0}": "pole: přeživší sesunutí dopředu{0}"
+  ", {0} of {1} remain": ", zbývá {0} z {1}"
+  mean of finished runs (counted): průměr dokončených běhů (počítáno)
+  kept / eliminated so far: zatím ponecháno / vyřazeno
+  comparisons, reads, writes: porovnání, čtení, zápisy
+  mean survivors per run: průměr přeživších na běh
+  H_n, expected for a Random permutation: H_n, očekáváno pro náhodnou permutaci
+  not this input shape: pro tento tvar vstupu ne
+  Survivors along the sweep: Přeživší během průchodu
+  keys judged: posouzených klíčů
+  survivors: přeživší
+  keep each element that is not smaller than the last one kept: ponech každý prvek, který není menší než poslední ponechaný
+  "{0} of {1} elements eliminated": vyřazeno {0} z {1} prvků
+  ∝ n^{0} (master theorem): ∝ n^{0} (mistrovská věta)
+  growth exponent fitted to the kernel: exponent růstu proložený jádrem
+  "master theorem: log 3 / log 1.5": "mistrovská věta: log 3 / log 1,5"
+  kernel sizes measured: změřené velikosti jádra
+  f(n), the kernel's choice: f(n), volba jádra
+  "0: bubble sort": "0: bublinkové řazení"
+  "1: sort the n! permutations": "1: seřadit n! permutací"
+  "2: sort the (n!)! lists (n ≤ 3)": "2: seřadit (n!)! seznamů (n ≤ 3)"
+  "{0} lexicographic comparisons, {1} swaps, {2}": lexikografických porovnání {0}, výměn {1}, {2}
+  output sorted (checked): výstup seřazen (ověřeno)
+  output NOT sorted: výstup NENÍ seřazen
+  levels {0} · {1} · {2} key comparisons: úrovně {0} · {1} · porovnání klíčů {2}
+  "{0} items, pass {1}": položek {0}, průchod {1}
+  listing permutations: vypisují se permutace
+  "{0} = f(n) (asked {1}: a list of {2} items is beyond reach)": "{0} = f(n) (požadováno {1}: seznam o {2} {2?položce|položkách|položkách} je nedosažitelný)"
+  astronomically many: astronomicky mnoho
+  items bubble-sorted: položky seřazené bublinkově
+  key comparisons, counted live: porovnání klíčů, počítaná za běhu
+  lexicographic comparisons / exact for this list: lexikografická porovnání / přesně pro tento seznam
+  bubble swaps / inversions of the list: bublinkové výměny / inverze seznamu
+  other levels than the kernel's f(n): jiné úrovně než f(n) jádra
+  lexicographic comparisons (counted): lexikografická porovnání (počítáno)
+  swaps (counted): výměny (počítáno)
+  lexicographic comparisons, exact from the list: lexikografická porovnání, přesně podle seznamu
+  inversions of the list (the swaps it needs): inverze seznamu (výměny, které potřebuje)
+  Bubble sort of the permutation list: Bublinkové řazení seznamu permutací
+  passes: průchody
+  "badsort level {0}: all {1} permutations": "badsort, úroveň {0}: všech {1} permutací"
+  "worstsort beyond n = 5 is infeasible: not started": "worstsort nad n = 5 je neproveditelný: nespuštěno"
+  partition rows {0}..{1} on character {2}: rozdělit řádky {0}..{1} podle znaku {2}
+  remove the maximum: odebrat maximum
+  Memory M (keys held): Paměť M (držených klíčů)
+  read {0}: přečíst {0}
+  write {0}, read {1}: zapsat {0}, přečíst {1}
+  write {0}: zapsat {0}

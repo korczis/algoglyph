@@ -22,8 +22,8 @@ export const view: ContractView = {
     const x = (v: number) => (v / most) * (W - LABEL);
     const out = rows.map((f, i) => {
       const y = 4 + i * ROW;
-      return `<text class="fill-gray-700 dark:fill-gray-300" x="0" y="${y + 10}" font-size="11">h = ${n(f.gap)}</text>`
-        + `<rect class="fill-gray-300 dark:fill-gray-600" x="${LABEL}" y="${y}" width="${n(Math.max(2, x(f.comparisons)))}" height="12" data-pass="${n(f.step)}"/>`
+      return `<text class="fill-body-strong" x="0" y="${y + 10}" font-size="11">h = ${n(f.gap)}</text>`
+        + `<rect class="fill-gray" x="${LABEL}" y="${y}" width="${n(Math.max(2, x(f.comparisons)))}" height="12" data-pass="${n(f.step)}"/>`
         + (f.shifts > 0 ? `<rect class="fill-amber-400 dark:fill-amber-500" x="${LABEL}" y="${y + 3}" width="${n(Math.max(2, x(f.shifts)))}" height="6"/>` : '');
     });
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Shellsort passes, Sedgewick increments" viewBox="0 0 ${W} ${height}" class="w-full h-auto">${out.join('')}</svg>`;

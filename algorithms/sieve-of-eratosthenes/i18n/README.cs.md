@@ -66,6 +66,12 @@ a 490 složených čísel, protože složené číslo se škrtne jednou za každ
 mocniny dosáhne. Součet 1/p přes prvočísla roste jako ln ln n, a z toho plyne Θ(n log log n) škrtnutí,
 téměř lineárně pro každé n, které počítač dokáže uložit.
 
+```math
+C(n) = \sum_{p \le \sqrt{n}} \left( \left\lfloor \frac{n}{p} \right\rfloor - p + 1 \right)
+```
+
+Škrtnutí C se sčítají přes prvočísla p do odmocniny z n, každé se svými násobky od svého čtverce do n.
+
 ## Cíle učení
 
 - Přečti Primes found a Crossings pro N = 200: 46 prvočísel a 232 škrtnutí, víc než 153 složených čísel, protože složené číslo se škrtne jednou za každého prvočinitele, jehož druhé mocniny dosáhne.
@@ -86,7 +92,7 @@ téměř lineárně pro každé n, které počítač dokáže uložit.
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/sieve-of-eratosthenes), zvol **Step**
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/sieve-of-eratosthenes), zvol **Krok**
 a spusť referenční požadavek níže, pak čti každý řádek škrtání: prvočíslo a kolik jeho násobků
 škrtlo od své druhé mocniny výš. Sečti řádky a porovnej součet se `crossings` a pak se 74 složenými
 čísly od 4 do 100. Nakonec nastav n na čtverec, třeba 121, a sleduj, jak se objeví řádek čísla 11.
@@ -125,7 +131,7 @@ Obrázek kreslí jeden pruh na každé prvočíslo, jehož druhá mocnina je nej
 násobků, které škrtlo, vůči nejdelšímu pruhu, který patří dvojce. Nic není řečeno jen barvou, protože
 popisek pod obrázkem uvádí prvočíslo, jeho pořadí mezi škrtajícími prvočísly, počet škrtnutých
 násobků a druhou mocninu, od které začalo, slovy a čísly. `by_prime` ve výsledku drží tytéž řádky jako
-data, takže čtečka obrazovky může síto sledovat prvočíslo po prvočísle. Posuvník Step se ovládá
+data, takže čtečka obrazovky může síto sledovat prvočíslo po prvočísle. Posuvník Krok se ovládá
 šipkami.
 
 ## Spuštění

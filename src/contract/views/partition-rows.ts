@@ -19,7 +19,7 @@ export const view: ContractView = {
     const x = (i: number) => (i / span) * W;
     const out = rows.map((f, i) => {
       const y = 4 + i * ROW;
-      return `<rect class="fill-gray-300 dark:fill-gray-600" x="${n(x(f.lo))}" y="${y}" width="${n(Math.max(2, x(f.hi - f.lo + 1)))}" height="12" data-partition="${f.step}"/>`
+      return `<rect class="fill-gray" x="${n(x(f.lo))}" y="${y}" width="${n(Math.max(2, x(f.hi - f.lo + 1)))}" height="12" data-partition="${f.step}"/>`
         + `<rect class="fill-green-600 dark:fill-green-500" x="${n(x(f.at))}" y="${y}" width="${n(Math.max(2, W / span))}" height="12"/>`;
     });
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Quicksort partitions" viewBox="0 0 ${W} ${height}" class="w-full h-auto">${out.join('')}</svg>`;

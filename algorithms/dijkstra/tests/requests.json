@@ -4,7 +4,7 @@
     {"id":"start-outside-the-graph","input":{"edges":[{"cost":1,"from":"A","to":"B"}],"start":"X","target":"A"},"refused":"the graph has no vertex 'X'"},
     {"id":"target-outside-the-graph","input":{"edges":[{"cost":1,"from":"A","to":"B"}],"start":"B","target":"X"},"refused":"the graph has no vertex 'X'"},
     {"id":"negative-cost","input":{"edges":[{"cost":-7,"from":"A","to":"B"}],"start":"A","target":"B"},"refused":"an edge cost lies in 0 to 1,000,000,000: Dijkstra's algorithm needs no negative cost"},
-    {"id":"cost-written-as-text","input":{"edges":[{"cost":"7","from":"A","to":"B"}],"start":"A","target":"B"},"refused":"an edge cost is a number"},
+    {"id":"cost-written-as-text","input":{"edges":[{"cost":"7","from":"A","to":"B"}],"start":"A","target":"B"},"refused":"an edge cost is a number","schema":"expected number, got a string"},
     {"id":"vertex-without-a-name","input":{"edges":[{"cost":1,"from":"","to":"B"}],"start":"B","target":"B"},"refused":"an edge is { from, to, cost } with from and to non-empty vertex names"}
   ],
   "lies": [

@@ -5,10 +5,13 @@
 // schema offers, written where it is offered, is one the schema takes.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { parse as parseYaml } from 'yaml';
+import { Say } from '../src/core/say';
 import { CapabilityHost, McpError } from '../src/core/capability-host';
 import { prettyJson } from '../src/ui/json-model';
 import {
   caretAt, choices, describe as inWords, edit, KEYWORDS, MAX_PROBLEMS, problems, rangeOf, readDoc, resolve, usable, type Schema,
+  setIn,
 } from '../src/ui/schema-model';
 
 interface Cap { id: string; input_schema: Schema; examples: { name: string; input: unknown }[] }
@@ -122,7 +125,7 @@ describe('every published schema', () => {
     const list = caps.filter((c) => c.id === 'algoglyph.euclid-gcd');
     const blind = (re: RegExp) => (s: Schema, v: unknown) => problems(s, v).filter((p) => !re.test(p.message));
     expect(compare(list, blind(/at most/)).missed.length).toBeGreaterThan(0);
-    expect(compare(list, blind(/needs/)).missed.length).toBeGreaterThan(0);
+    expect(compare(list, blind(/lacks the field/)).missed.length).toBeGreaterThan(0);
     const strict = compare(list, () => ['refused']);
     expect(strict.falseMarks).toEqual([]);
     expect(compare(caps.filter((c) => c.id === 'algoglyph.bin-packing'), () => ['refused']).falseMarks.length).toBeGreaterThan(0);
@@ -172,7 +175,7 @@ describe('problems', () => {
       'value: $.intent.compare_expansions must be true or false, not "yes"',
     ]);
     expect(at(PLAN, { intent: { goal: 'shortest_path', start: 'A', to: 'B' }, input })).toEqual([
-      'open: $.intent needs "target"',
+      'open: $.intent lacks the field "target"',
       'key: $.intent.to is not a field here: expected one of "compare_expansions", "goal", "heuristic", "start", "target"',
     ]);
     expect(at(PLAN, { intent, input, contract_version: -1 })).toEqual(['value: $.contract_version must be at least 0, not -1']);
@@ -181,9 +184,9 @@ describe('problems', () => {
 
   it('judges a union by the constant its value names', () => {
     expect(at(PLAN, { intent, input: { kind: 'csv', id: 'x' } })).toEqual([
-      'open: $.input needs "text"', 'key: $.input.id is not a field here: expected one of "kind", "text"']);
+      'open: $.input lacks the field "text"', 'key: $.input.id is not a field here: expected one of "kind", "text"']);
     expect(at(PLAN, { intent, input: { kind: 'file' } })).toEqual(['value: $.input.kind must be one of "fixture", "csv", "graph", not "file"']);
-    expect(at(PLAN, { intent, input: { id: 'x' } })).toEqual(['open: $.input needs "kind": one of "fixture", "csv", "graph"']);
+    expect(at(PLAN, { intent, input: { id: 'x' } })).toEqual(['open: $.input lacks the field "kind": one of "fixture", "csv", "graph"']);
     expect(at(PLAN, { intent, input: 3 })).toEqual(['value: $.input must be an object, not 3']);
     const graph = { edges: [{ from: 'A', to: 'B', cost: 'far' }], coordinates: { A: [1, 2, 3], B: [1], C: ['x', 0] } };
     expect(at(PLAN, { intent, input: { kind: 'graph', graph } })).toEqual([
@@ -202,7 +205,20 @@ describe('problems', () => {
     expect(at(s, { mode: 'c', one: 2, pair: [1, 'x'], any: { n: 1 }, name: 4 })).toEqual([
       'value: $.mode must be one of "a", "b", not "c"', 'value: $.one must be 1, not 2',
       'value: $.pair[0] must be text, not 1', 'value: $.pair[1] must be an integer, not "x"',
-      'open: $.any needs "m"', 'value: $.name must be text or null, not 4']);
+      'open: $.any lacks the field "m"', 'value: $.name must be text or null, not 4']);
+  });
+
+  it('every line it can write has a Czech sentence, whatever the values in it', () => {
+    const czech = new Say(parseYaml(readFileSync('catalogue/i18n/cs/texts/shared.yaml', 'utf8')).texts);
+    const types = ['integer', 'object', 'array', 'string', 'number', 'boolean'];
+    const lines = new Set<string>([
+      ...types.flatMap((type) => [{ type }, { type: [type, 'null'] }].flatMap((s) => problems({ properties: { a: s } } as Schema, { a: type === 'object' ? 1 : {} }))).map((p) => p.message),
+      ...[{ type: 'null' }, { type: ['string', 'number'] }].flatMap((s) => problems(s as Schema, {})).map((p) => p.message),
+      ...problems({ properties: { b: {} }, additionalProperties: false }, { a: 1 }).map((p) => p.message),
+      ...problems({ properties: { b: {}, c: {} }, additionalProperties: false }, { a: 1 }).map((p) => p.message)]);
+    for (const c of caps) for (const e of c.examples.slice(0, 1)) for (const [, v] of [...changed(e.input), ...beyond(c.input_schema, c.input_schema, e.input)]) for (const p of problems(c.input_schema, v)) lines.add(p.message);
+    expect(lines.size).toBeGreaterThan(200);
+    expect([...lines].filter((l) => { const to = czech.say(l); return !to || /\b(?:must|lacks|field|expected|one of|items)\b/.test(to.replace(/"[^"]*"/g, '')); }).slice(0, 5)).toEqual([]);
   });
 
   it('stops at its limit and shortens a long value', () => {
@@ -304,5 +320,17 @@ describe('completion while the text does not parse', () => {
     for (const doc of ['{}|', '"x|"', '{"intent" |}', '{"intent": {}| }', '{"a": [1 |]}', ', |', '} |']) expect(type(doc), doc).toBeNull();
     expect(type('{"unknown": |}')).toEqual([]);
     expect(type('{"unknown": {|}}')).toEqual([]);
+  });
+});
+
+describe('a value set in a document', () => {
+  it('leaves every other character as it was', () => {
+    const big = '{"n":9007199254740993,  "a": {"b": [1,2]}}';
+    expect(setIn(big, 'a.b', 3)).toBe('{"n":9007199254740993,  "a": {"b": 3}}');
+    expect(setIn(big, 'a.c', [1])).toBe('{"n":9007199254740993,  "a": {"b": [1,2], "c": [1]}}');
+    expect(setIn('{\n  "a": 1\n}\n', 'b.c', true)).toBe('{\n  "a": 1,\n  "b": {"c": true}\n}\n');
+    expect(setIn('{"a": 1, "a": 2}', 'a', 3)).toBe('{"a": 1, "a": 3}'); // the last one counts, as in JSON.parse
+    expect(setIn('{"a": null}', 'a.b', 1)).toBe('{"a": {"b": 1}}');
+    for (const empty of ['', ' ', '{}', '{ }']) expect(JSON.parse(setIn(empty, 'a.b', 'x')), empty).toEqual({ a: { b: 'x' } });
   });
 });

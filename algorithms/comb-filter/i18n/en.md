@@ -20,6 +20,13 @@ echo again.
 2. Feed in the sample and the back gain times that end.
 3. Give out what was fed in and the forward gain times the same end.
 
+```math
+u_n = x_n + b\,u_{n-D}, \qquad y_n = u_n + f\,u_{n-D}
+```
+
+What is fed in, u, is the sample plus the back gain b times the end of the line, which was fed in D
+samples ago. What goes out, y, is u plus the forward gain f times the same end.
+
 ## complexity-interpretation
 
 Two products and two sums for each sample, whatever the length of the line. Only the memory grows with the

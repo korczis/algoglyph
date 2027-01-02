@@ -27,7 +27,7 @@ translates:
   param.max_iterations: "sha256:8b8bd92b745aef0b"
   param.tol: "sha256:d2a09edb316b894e"
   motivation: "sha256:7c7601d47d23d06f"
-  steps: "sha256:3b75a05738637781"
+  steps: "sha256:b37d3a9bfe7b54c6"
   complexity-interpretation: "sha256:b02ed6804853d3f1"
   experiment: "sha256:7722ab11ad0d96cf"
   teaching: "sha256:5d565d82156ee5ce"
@@ -128,10 +128,17 @@ takže stojí za to vědět, kdy jeho reziduu věřit.
 ## steps
 
 1. Vzorkuj jednotkovou krabici v `(cells + 1)²` uzlech; drž okraj na 0 a každý uzel elektrody na jejím potenciálu.
-2. Polož každý náboj `q` do jeho uzlu jako hustotu `q / h²`.
+2. Polož každý náboj `q` do jeho uzlu jako hustotu.
 3. Začni od nuly ve volných uzlech; počáteční reziduum `b` je náboj plus tah držených sousedů.
 4. Spusť sdružené gradienty s Jacobiho předpodmíněním: směr hledání, krok `α` podél něj, nové reziduum, další směr.
-5. Zastav, když relativní reziduum `‖ρ − Aφ‖ / ‖b‖` je nejvýše `tol`, nebo po `max_iterations`.
+5. Zastav, když relativní reziduum je nejvýše `tol`, nebo po `max_iterations`.
+
+```math
+\rho = \frac{q}{h^2}, \qquad \frac{\lVert \rho - A \varphi \rVert}{\lVert b \rVert} \le \mathrm{tol}
+```
+
+Náboj q v uzlu platí jako hustota ρ na čtverci o straně h. Běh končí, když je to, co operátor A při
+potenciálu φ z ρ ponechá, malé proti počátečnímu reziduu b.
 
 ## complexity-interpretation
 
@@ -164,7 +171,7 @@ dokazuje, co malé reziduum znamená, ne že ho řešení dosáhne; certifikáte
 IDE ukazuje stopu jako tabulku, jeden řádek na iteraci s jejím relativním reziduem, takže konvergence
 se čte jako čísla, nikdy jen jako křivka. `phi` ve výsledku je mřížka obyčejných čísel, řádek po
 řádku, a `iterations`, `residual` a `converged` jsou jednotlivé hodnoty, které čtečka obrazovky
-oznámí. Posuvník Step prochází iteracemi pomocí šipek.
+oznámí. Posuvník Krok prochází iteracemi pomocí šipek.
 
 ## objective.series-check
 

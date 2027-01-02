@@ -30,10 +30,17 @@ Symbol vezme 2·`bits_per_axis` bitů, první polovinu na místo vodorovně a dr
 
 1. Vezmi na symbol `2 · bits_per_axis` bitů: první polovinu na místo vodorovně, druhou na výšku.
 2. Přečti každou polovinu jako Grayovo označení a převeď ji zpět; vyjde úroveň od 0 do `levels - 1`.
-3. Vyšli bod: úroveň `l` stojí na `2 · l - (levels - 1)`, takže sousedi jsou od sebe 2.
+3. Vyšli bod: každá úroveň má na ose své místo a sousedé jsou od sebe 2.
 4. Kanál přičte `push_i` a `push_q`, v setinách poloviny té vzdálenosti.
 5. Na každé ose přečti nejbližší úroveň, hodnotu za okrajem jako okraj, a její Grayovo označení zapiš jako bity.
 6. Do `bit_errors` spočítej bity, které se liší od zprávy.
+
+```math
+c_l = 2l - (L - 1)
+```
+
+Při L úrovních na osu stojí úroveň l na dvojnásobku svého čísla minus L minus jedna, takže místa leží
+souměrně kolem nuly a sousedé jsou od sebe 2.
 
 ## Předpoklady
 

@@ -92,7 +92,7 @@ každém vstupu n zápisů do pole.
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/cartesian-tree-sort), zvol **Step** a
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/cartesian-tree-sort), zvol **Krok** a
 spusť referenční požadavek níže, pak čti každý krok výstupu: uzel, který fronta vydala, jeho klíč,
 srovnání haldy v kroku a frontu, která po něm zbyla. Potom spusť `[1, 2, 3, 4, 5, 6, 7, 8]` a
 sleduj, jak fronta zůstává na jednom uzlu a srovnání se zastaví na sedmi, a spusť vstup 64 klíčů,
@@ -138,7 +138,7 @@ fronta vydala, šedé značky na pozicích už zapsaných a v pruhu vpravo janta
 velká je fronta po kroku, v měřítku nejširší fronty. Nic není řečeno jen barvou, protože popisek pod
 obrázkem uvádí číslo kroku, jeho klíč, pozici, odkud přišel, srovnání haldy a uzly, které zbyly ve
 frontě, slovy a čísly. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může
-řazení sledovat krok po kroku. Posuvník Step se ovládá šipkami.
+řazení sledovat krok po kroku. Posuvník Krok se ovládá šipkami.
 
 ## Spuštění
 

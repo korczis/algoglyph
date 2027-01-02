@@ -86,7 +86,7 @@ the draft DOI (10.1145/3140587.3062363) is the WebAssembly paper, which uses the
 
 ### glob-to-regex
 
-mapping ** with or without a following slash to .* is wrong under the gitignore rules: a/**/b would become a/.*b and match a/xb. Use (?:.*/)? for **/. The reference defines the pattern meaning, not the translation; ? and [ ] are not covered by the draft.
+mapping `**` with or without a following slash to `.*` is wrong under the gitignore rules: `a/**/b` would become `a/.*b` and match `a/xb`. Use `(?:.*/)?` for `**/`. The reference defines the pattern meaning, not the translation; `?` and `[ ]` are not covered by the draft.
 
 ## To check
 

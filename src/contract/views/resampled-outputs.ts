@@ -24,10 +24,10 @@ export const view: ContractView = {
     const places = Math.max(1, samples.length * up, all.length * down);
     const at = (place: number): string => f(((place + 0.5) / places) * W);
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The samples and the outputs over the same time, and the phase of the filter under each output" viewBox="0 0 ${W} ${H + BARS}" class="w-full h-auto">`
-      + `<line class="stroke-gray-300 dark:stroke-gray-600" x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}"/>`
-      + samples.map((v, n) => `<circle class="fill-none stroke-gray-500 dark:stroke-gray-400" cx="${at(n * up)}" cy="${f(H / 2 - (v / loud) * (H / 2 - 6))}" r="3.5"/>`).join('')
+      + `<line class="stroke-gray" x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}"/>`
+      + samples.map((v, n) => `<circle class="fill-none stroke-body-subtle" cx="${at(n * up)}" cy="${f(H / 2 - (v / loud) * (H / 2 - 6))}" r="3.5"/>`).join('')
       + `<polyline fill="none" class="stroke-green-600 dark:stroke-green-500" stroke-width="2" points="${shown.map((u) => `${at(u.m * down)},${f(H / 2 - (u.value / top) * (H / 2 - 6))}`).join(' ')}"/>`
-      + shown.map((u) => `<rect class="fill-gray-500 dark:fill-gray-400" data-output="${f(u.m)}" x="${at(u.m * down)}" width="2" y="${f(H + BARS - ((u.phase + 1) / up) * (BARS - 6))}" height="${f(((u.phase + 1) / up) * (BARS - 6))}"/>`).join('')
+      + shown.map((u) => `<rect class="fill-body-subtle" data-output="${f(u.m)}" x="${at(u.m * down)}" width="2" y="${f(H + BARS - ((u.phase + 1) / up) * (BARS - 6))}" height="${f(((u.phase + 1) / up) * (BARS - 6))}"/>`).join('')
       + '</svg>';
   },
   caption(frames, at, mode) {

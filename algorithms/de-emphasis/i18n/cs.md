@@ -24,7 +24,7 @@ translates:
   param.samples: "sha256:640aec9c6ae7bd69"
   param.tau: "sha256:bbcb9580e0e414f2"
   motivation: "sha256:8cee4f3e98af7268"
-  steps: "sha256:acc63261106d39c2"
+  steps: "sha256:f6a7dede7b40d2b9"
   complexity-interpretation: "sha256:804ac7846d6d4296"
   experiment: "sha256:48d3096de6c1cde7"
   teaching: "sha256:b892f785bea99229"
@@ -114,6 +114,19 @@ filtr každý FM přijímač, tehdy odpor a kondenzátor, dnes tři řádky kód
 3. Zapamatuj si ji pro další vzorek.
 4. Pro stranu stanice nastav `boost`: vzorek a d krát jeho rozdíl od posledního.
 5. Přečti `keep`, kolik z minulosti pokaždé zůstane, a zlom (`corner`) v hertzech.
+
+```math
+d = \frac{\tau f_s}{10^6}, \qquad y_n = \frac{x_n + d\,y_{n-1}}{1 + d}
+```
+
+Časová konstanta τ v mikrosekundách se převede na d vzorků. Přijímač přičte ke vzorku d krát svůj
+poslední výstup a vydělí to jedničkou plus d.
+
+```math
+y_n = x_n + d\,(x_n - x_{n-1})
+```
+
+Stanice dělá opak: ke vzorku přičte d krát jeho rozdíl od posledního.
 
 ## complexity-interpretation
 

@@ -1,7 +1,7 @@
 {
   "requests": [
     {"id":"circle-after-a-whole-period","input":{"eccentricity":0,"mean_anomaly":6.283185307179586,"tol":1e-12}},
-    {"id":"tolerance-below-zero-is-never-reached","input":{"eccentricity":0.5,"mean_anomaly":1.25,"tol":-1},"refused":"Newton's method did not reach the tolerance in 50 steps"}
+    {"id":"tolerance-below-zero-is-never-reached","input":{"eccentricity":0.5,"mean_anomaly":1.25,"tol":-1},"refused":"Newton's method did not reach the tolerance in 50 steps","schema":"-1 is below the minimum 0.000000000001"}
   ],
   "lies": [
     {"id":"mean-anomaly-for-the-eccentric","input":{"eccentricity":0.5,"mean_anomaly":1.25,"tol":1e-12},"set":{"/eccentric_anomaly":1.25}},

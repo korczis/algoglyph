@@ -24,7 +24,7 @@ translates:
   param.source: "sha256:19c485b4c95fb1cb"
   param.vertices: "sha256:f5cd4c636a15172b"
   motivation: "sha256:2ba5a135bd15b7cb"
-  steps: "sha256:e9277fb58b2a5764"
+  steps: "sha256:d353a2dc11ce40b7"
   complexity-interpretation: "sha256:807d1a279f035922"
   experiment: "sha256:03540c243bfbd44e"
   teaching: "sha256:c40b62a1dab62d3f"
@@ -74,6 +74,12 @@ nebo rozdělení řádku textu na slova je tatáž úloha v přestrojení.
 3. Zdroji dejte vzdálenost 0 a ostatní nechte bez ní.
 4. Projděte řadu zleva doprava. Má-li vrchol vzdálenost, zjistěte u každé hrany z něj, zda se přes ni dá na její konec dojít levněji, a vzdálenost tam snižte.
 5. Na konci řady jsou všechny vzdálenosti konečné.
+
+```math
+d_v \leftarrow \min(d_v, d_u + w_{uv})
+```
+
+Hrana z u do v s váhou w sníží vzdálenost svého konce, když je cesta přes ni levnější.
 
 ## complexity-interpretation
 

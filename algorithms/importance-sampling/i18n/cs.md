@@ -24,7 +24,7 @@ translates:
   param.uniforms: "sha256:2897a67830e437f7"
   param.values: "sha256:8b9a630440fb8a0c"
   motivation: "sha256:3ad99bd75ff1bac7"
-  steps: "sha256:d1337e7b6e3f912f"
+  steps: "sha256:c1847d0c1a7bb427"
   complexity-interpretation: "sha256:0727b6705c4f684c"
   experiment: "sha256:a3fe29f6245f0925"
   teaching: "sha256:841ec598b8b61ef7"
@@ -113,6 +113,13 @@ záleží, to se skoro nestává. Počítač to může nechat stávat často, kd
 3. Zvaž ji: její šance v target dělená její šancí v proposal.
 4. Zprůměruj váhu krát hodnotu přes všechna losování.
 5. Než výsledku uvěříš, podívej se na efektivní počet losování.
+
+```math
+w(x) = \frac{p(x)}{q(x)}, \qquad \hat{\mu} = \frac{1}{n} \sum_{k=1}^{n} w(x_k)\,f(x_k)
+```
+
+Váha w položky je její šance p v target lomeno její šance q v proposal. Odhad je průměr váhy krát
+hodnoty f přes n losování.
 
 ## complexity-interpretation
 

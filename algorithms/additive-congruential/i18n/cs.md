@@ -24,7 +24,7 @@ translates:
   param.count: "sha256:6d710f9569453c8f"
   param.seed: "sha256:9a854d052da46f92"
   motivation: "sha256:0ea9d3dfe2eef77e"
-  steps: "sha256:454666b20f443273"
+  steps: "sha256:1c82bdbd50f0581e"
   complexity-interpretation: "sha256:b80263a1e0028c15"
   experiment: "sha256:8a7bb3cfd58c0b47"
   teaching: "sha256:4efc72cd19740c29"
@@ -76,6 +76,12 @@ za jedno sčítání na číslo. Cenou je paměť na 55 slov a pravidla, která 
 4. Zapište ho přes nejstarší slovo a začátek posuňte o jedno místo, po 55 zpět na první.
 
 Nic se nepřesouvá, pohybuje se jen začátek, takže tabulka vždy obsahuje posledních 55 čísel.
+
+```math
+x_n = (x_{n-24} + x_{n-55}) \bmod 2^{30}
+```
+
+Každé číslo je součet čísel o 24 a o 55 míst zpět, bez 2 na třicátou, pokud jí dosáhne.
 
 ## complexity-interpretation
 

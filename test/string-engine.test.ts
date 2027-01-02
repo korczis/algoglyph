@@ -12,6 +12,7 @@ import { engine } from '../src/engines/string';
 import { input, KINDS, type InputKind } from '../src/engines/string/inputs';
 import type { ParamDef } from '../src/core/plate';
 import { EventLog, STEP_EVENTS, trace, traceSteps, type StringKernel } from '../src/engines/string/trace';
+import { twoLines } from '../src/engines/string/board';
 import { installBrowserStubs, p5Stub } from './support/p5-stub';
 import { kernelOf } from './support/string-kernels';
 
@@ -29,6 +30,15 @@ function context(aspect: number, params: Params, rows: { stats: Stat[] }): Plate
     stats(s) { rows.stats = s; }, chart() {},
   };
 }
+
+describe('a name or a note of a board', () => {
+  it('takes a second line before it is cut, and stands about the height it is given', () => {
+    const put = (text: string, room: number) => { const out: [string, number][] = []; twoLines({ text: (t: string, _x: number, y: number) => { out.push([t, y]); }, textWidth: (t: string) => t.length } as never, text, 0, 100, room, 10, 3); return out; };
+    expect(put('Pattern', 10)).toEqual([['Pattern', 100]]);
+    expect(put('Prefix function', 10)).toEqual([['Prefix', 94.25], ['function', 105.75]]);
+    expect(put('the pattern matched against itself', 14)).toEqual([['the pattern', 94.25], ['matched…', 105.75]]);
+  });
+});
 
 describe('string engine: recording off create()', () => {
   for (const e of live) {

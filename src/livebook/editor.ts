@@ -3,7 +3,7 @@
 // before it, the capability functions, Rhai's own words). Ctrl/Cmd-Enter evaluates the cell.
 // Tokens carry classes (`tok-*`), styled in app.css for light and dark, so a theme switch needs
 // no editor rebuilt. Loaded with the first document opened, never with the catalogue.
-import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap, type CompletionContext } from '@codemirror/autocomplete';
+import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap, snippet, type CompletionContext } from '@codemirror/autocomplete';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { json } from '@codemirror/lang-json';
 import { bracketMatching, indentOnInput, StreamLanguage, syntaxHighlighting, type StringStream } from '@codemirror/language';
@@ -11,6 +11,8 @@ import { highlightSelectionMatches, searchKeymap } from '@codemirror/search';
 import { EditorState, type Extension } from '@codemirror/state';
 import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers, placeholder } from '@codemirror/view';
 import { siteHighlighter } from '../ide/highlighter';
+import { reachableChoices } from '../ui/choice-list';
+import { inside } from './rhai-lex';
 
 export const RHAI_KEYWORDS = ['let', 'const', 'fn', 'if', 'else', 'switch', 'while', 'loop', 'for', 'in', 'do', 'until', 'break',
   'continue', 'return', 'throw', 'try', 'catch', 'import', 'export', 'as', 'private', 'this', 'global', 'is_def_var', 'is_def_fn'];
@@ -72,7 +74,9 @@ export interface EditorOptions {
   label: string;
   readonly?: boolean;
   /** Names a cell may read here, offered first; `apply` is what choosing one writes. */
-  names?: () => { label: string; detail?: string; apply?: string }[];
+  names?: () => { label: string; detail?: string; apply?: string; boost?: number }[];
+  /** What may stand at the caret inside a call of a known function, and the text it replaces; null where it is in none. */
+  call?: (text: string, pos: number) => { from: number; to: number; options: { label: string; detail?: string; info?: string; apply?: string }[] } | null;
   /** More of the editor: the Rhai assistance (src/ide/rhai-assist.ts), attributes. */
   extensions?: Extension[];
   placeholder?: string;
@@ -82,11 +86,24 @@ export interface EditorOptions {
 
 export interface CellEditor { el: HTMLElement; view: EditorView; set(text: string): void; destroy(): void }
 
+/** What choosing an entry writes; the caret waits inside an empty map it opens. */
+const written = (apply?: string) => (apply?.includes('#{ }') ? snippet(apply.replace('#{ }', '#\\{ ${} \\}')) : apply);
+
 export function cellEditor(o: EditorOptions): CellEditor {
   const complete = (ctx: CompletionContext) => {
+    const text = ctx.state.doc.toString();
+    // a comment and a text are the reader's own words; only a call's schema names what a text may be
+    const quoted = inside(text, ctx.pos);
     const word = ctx.matchBefore(/[\w.]*/);
-    if (!word || (word.from === word.to && !ctx.explicit)) return null;
-    const names = (o.names?.() ?? []).map((n) => ({ label: n.label, detail: n.detail ?? 'cell', apply: n.apply, type: 'variable', boost: 2 }));
+    if (!word || quoted?.kind === 'comment' || (!quoted && word.from === word.to && !ctx.explicit)) return null;
+    const call = o.call?.(text, quoted ? ctx.pos : word.from);
+    if (call?.options.length) {
+      // asked for on a finished value, its alternatives are offered, not only what begins like it
+      const whole = ctx.explicit && !!quoted && call.options.some((c) => c.label === quoted.text);
+      return { from: call.from, to: Math.max(call.to, ctx.pos), options: call.options.map((c, i) => ({ ...c, apply: written(c.apply), type: 'property', boost: -i })), ...(whole ? { filter: false } : { validFor: quoted ? /^"[^"]*$/ : /^\w*$/ }) };
+    }
+    if (quoted) return null;
+    const names = (o.names?.() ?? []).map((n) => ({ label: n.label, detail: n.detail ?? 'cell', apply: written(n.apply), type: 'variable', boost: n.boost ?? 2 }));
     return {
       from: word.from,
       options: [...names, ...RHAI_KEYWORDS.map((k) => ({ label: k, type: 'keyword' })), ...BUILTINS.map((b) => ({ label: b, type: 'function' }))],
@@ -108,11 +125,11 @@ export function cellEditor(o: EditorOptions): CellEditor {
     placeholder(o.placeholder ?? (o.lang === 'json' ? '{ }' : '// Rhai: earlier cells are variables')),
     ...(o.extensions ?? []),
   ];
-  if (o.lang === 'rhai') exts.push(autocompletion({ override: [complete] }));
+  if (o.lang === 'rhai') exts.push(autocompletion({ override: [complete], icons: false }), reachableChoices);
   if (o.readonly) exts.push(EditorState.readOnly.of(true), EditorView.editable.of(false));
   if (o.onChange) exts.push(EditorView.updateListener.of((u) => { if (u.docChanged) o.onChange!(u.state.doc.toString()); }));
   const el = document.createElement('div');
-  el.className = 'ag-editor rounded-lg border border-gray-300 dark:border-gray-600 overflow-hidden text-sm';
+  el.className = 'ag-editor rounded-lg border border-gray overflow-hidden text-sm';
   el.dataset.editor = o.lang;
   const view = new EditorView({ state: EditorState.create({ doc: o.doc, extensions: exts }), parent: el });
   return {

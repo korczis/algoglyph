@@ -29,21 +29,28 @@ capability and the gate read.
   matter of `algorithms/<id>/README.md` (ADR 0021 moved it there from `catalogue/entries/<id>.md`,
   which still holds entries without a folder); the README's derived parts stay derived;
   `algorithms/<id>/cases.json` holds reference cases written apart from the script,
-  and may list `refused` requests (`id`, `why`, `input`, `validator`): each must be refused by the
-  precondition it names, which `npm run contract` checks and the IDE shows. Each case also carries
+  and may list `refused` requests (`id`, `why`, `input`, `validator`, none left out): each must be
+  refused by the precondition it names, which `npm run contract` checks and the IDE shows, and by
+  the package itself when it is asked as a tool, with that precondition in its answer. Each case also carries
   a negative control: the oracle must refuse it with a wrong expectation (its `contradict`).
-- **A refusal names the precondition it breaks** (issue #56). Whatever refuses a request of a
-  contracted package, its inferred schema or its own `throw`, the message ends with
+- **A refusal names the precondition it breaks** (issue #56). When the inferred schema or the
+  script's own `throw` refuses a request of a contracted package, the message ends with
   `[precondition <id>: <statement>]`, from the native server and in the page alike
   (`crates/algoglyph-runtime/src/refusals.rs`, one place for every package). The link is derived,
   never typed: `npm run contract` reads each package's refused requests, judges them by its
   validators and writes `crates/algoglyph-runtime/src/refusals.json` (`scripts/lib/refusals.mjs`).
   Two ids joined by `or` mean that one `throw` guards both. A request that breaks no precondition
-  (an unknown field, the operation limit) names none. A stale row is refused, and so is a `throw`
+  (an unknown field, the operation limit) names none. A crash of the script (`script_error`) names
+  none either: the runtime cannot tell a request that breaks a precondition from a defect of the
+  script. So a crash is a defect of the package, never its refusal, and a request the package lists
+  as refused may not end in one. In `tests/requests.json`, `refused` is what the script says when it
+  is run alone; where the schema refuses first, `schema` is what the tool says, and both are checked.
+  A stale row is refused, and so is a `throw`
   of a package with several preconditions that no refused request of `tests/requests.json` reaches.
-  `config/unnamed-preconditions.txt` lists the packages that were on their way to the trunk then.
-- **A new package brings a refused request** (issue #56). `cases.json` has at least one `refused`
-  request; `config/without-refused-requests.txt` lists the packages without one and only shrinks:
+  `config/unnamed-preconditions.txt` lists the packages that were on their way to the trunk then
+  and only shrinks: `node scripts/contract.mjs --base <rev>` refuses an id that the commit did not list.
+- **A new package brings a refused request** (issue #56). `cases.json` has at least one whole
+  `refused` request; `config/without-refused-requests.txt` lists the packages without one and only shrinks:
   `node scripts/contract.mjs --base <rev>` refuses an id that the commit did not list, and
   `npm run contract` takes out a package that has one now (`scripts/lib/refused-requests.mjs`).
 - **Every id is real.** A validator, oracle, property or adapter id must exist in

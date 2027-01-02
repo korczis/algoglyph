@@ -1,6 +1,6 @@
 {
   "requests": [
-    {"id":"no-vertices","input":{"edges":[],"start":0,"vertices":0},"refused":"a graph has at least one vertex"},
+    {"id":"no-vertices","input":{"edges":[],"start":0,"vertices":0},"refused":"a graph has at least one vertex","schema":"0 is below the minimum 1"},
     {"id":"start-outside-the-graph","input":{"edges":[],"start":1,"vertices":1},"refused":"the start is one of the vertices 0 to vertices − 1"},
     {"id":"edge-outside-the-graph","input":{"edges":[[0,1]],"start":0,"vertices":1},"refused":"an edge is [from, to] with both ends in 0 to vertices − 1"},
     {"id":"edges-in-another-piece","input":{"edges":[[0,1],[1,0],[2,3],[3,2]],"start":0,"vertices":4}},

@@ -20,6 +20,13 @@ samples, each time at another place, and the filters that do it never change.
 3. Let four fixed filters give the coefficients of the cubic through them.
 4. Read the cubic at the part, by Horner's rule.
 
+```math
+y = \bigl( (c_3 p + c_2)\,p + c_1 \bigr)\,p + c_0
+```
+
+The value y is the cubic at the part p: start with the highest coefficient, and three times multiply by
+p and add the next one.
+
 ## complexity-interpretation
 
 Every sample costs the same, whether the delay stands still or races. Only the memory grows with the longest delay.

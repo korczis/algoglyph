@@ -30,10 +30,24 @@ A cell (i, j) is inside the band when |i − j·(M − 1)/(N − 1)| ≤ band, a
 ### Step by step
 
 1. Lay the two series along the sides of an M × N matrix; cell `(i, j)` pairs frame `i` of `a` with frame `j` of `b`.
-2. Keep only the cells inside the Sakoe–Chiba band, `|i − j·(M − 1)/(N − 1)| ≤ band`.
-3. Fill the matrix column by column: each cell costs `|a[i] − b[j]|` plus the least accumulated cost of its three predecessors, below, to the left and diagonally.
+2. Keep only the cells inside the Sakoe–Chiba band around the diagonal.
+3. Fill the matrix column by column: each cell costs the difference of its two frames plus the least accumulated cost of its three predecessors, below, to the left and diagonally.
 4. The last cell holds the warping distance.
 5. Trace the path back from the last cell to `(0, 0)`, always to the cheapest predecessor, preferring the diagonal on a tie.
+
+```math
+\left\lvert i - j\,\frac{M - 1}{N - 1} \right\rvert \le R
+```
+
+A cell is inside the band when its row i is at most the radius R, `band`, from the diagonal at its
+column j.
+
+```math
+x = D_{i-1,j}, \qquad y = D_{i,j-1}, \qquad z = D_{i-1,j-1}, \qquad D_{i,j} = \lvert a_i - b_j \rvert + \min(x, y, z)
+```
+
+The accumulated cost D of a cell is the difference of its two frames plus the least of its three
+predecessors x, y and z.
 
 ## Assumptions
 

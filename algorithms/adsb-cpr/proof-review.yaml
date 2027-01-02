@@ -1,8 +1,8 @@
 # An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
-proof: da10ca807cfe75851091f42267048519f985b1ff84fe8b2f18f0c71595fe353f
+proof: 1b373284f64f9d9273d74665d6bf8cebaa073da05e3089e2d7887a21eef86587
 author: anthropic/claude-opus-5-6
 reviewer: openai/gpt-6.3-astra
-reviewed: '2026-12-30'
+reviewed: '2027-01-01'
 verdict: STRONG
 says: >-
   Over any history of frames an address is believed only after a whole frame of its own within a minute,
@@ -11,10 +11,22 @@ says: >-
   under its stated bounds, the mean error of the decoded fixes are proved besides.
 open:
   - point: >-
+      The header says a repaired frame is taken when its format is 17 or 18, its length that format's and its
+      parity whole. The model also refuses format 18 with control fields 4 and 7, as the Rust reader does.
+    why: >-
+      True. The definition `Squitter` and the theorems about it exclude them; the header's sentence leaves it out.
+  - point: >-
+      The sign of an angle, the refusal past a pole and across a change of longitude zones, and the whole
+      12-bit height have no theorem, and none leads from two frames to the finished answer.
+    why: >-
+      True, and the header and the README say so. The package's tests hold the script to an oracle apart from
+      it, to the plate and to the Rust reader on these.
+  - point: >-
       The four-second theorem asks that the lost report be refused by every table. The plate loses a report
       when its repair finds no bit to turn, which is another condition.
     why: >-
-      True. A frame with one wrong bit is refused by the model before it is mended, and the plate mends it.
+      True. A frame with one wrong bit is refused by the model before it is mended, and the plate mends it when
+      the bit was doubtful. One loss is meant: after several in a row a partner can be too old at a smaller gap.
       The theorem is about a report that is lost; when the plate loses one is not in it, and the plate's
       test over forty seeds with frames dropped measures that.
   - point: >-

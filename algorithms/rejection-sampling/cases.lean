@@ -4,7 +4,8 @@ import algorithms.«rejection-sampling».algorithm
 # Rejection sampling, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/rejection-sampling/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_a_tent`: Answers (0) (4) 2 [0, 2, 1] 8 [2, 2, 1, 6, 4, 7, 6, 4, 7, 7] [1, 0, 1, 1, 0] [1, 2, 3] [1, 1, 1] [5, 8]

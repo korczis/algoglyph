@@ -99,6 +99,8 @@ export interface PartOpts {
   cols?: number;
   rowHead?: string[];
   colHead?: string[];
+  /** The items of a list, the heads of a table's rows or the label of a row are the input's own words: no text of the site, so never translated. */
+  data?: boolean;
 }
 
 export interface StringOps {
@@ -125,7 +127,8 @@ export interface StringOps {
   swapRows(id: string, r: number, q: number): void;
   link(a: string, i: number, b: string, j: number, state?: State): void;
   unlink(): void;
-  note(text: string): void;
+  /** A line under the board; `data`: it holds only the input's words, see PartOpts. */
+  note(text: string, data?: boolean): void;
   /** A readout the kernel derives from its own run (persisting by label). */
   stat(label: string, value: string): void;
   /** A chart point of a named series, computed from the run. */
@@ -221,16 +224,16 @@ export function* traceSteps<K extends InputKind, R>(kernel: StringKernel<K, R>, 
     row(id, cells, opts = {}, heat = false) {
       const align = opts.align ? pid(opts.align) : -1;
       ev(OP.part, declare(id, heat ? 'heat' : 'row', cells.length), align, opts.w ?? 1, 0,
-        JSON.stringify({ kind: heat ? 'heat' : 'row', label: opts.label ?? '' }), cells.slice());
+        JSON.stringify({ kind: heat ? 'heat' : 'row', label: opts.label ?? '', data: opts.data }), cells.slice());
     },
     table(id, rows, cols, opts = {}) {
       ev(OP.part, declare(id, 'table', cols), rows, cols, 0, JSON.stringify({
-        kind: 'table', label: opts.label ?? '', rowHead: opts.rowHead, colHead: opts.colHead,
+        kind: 'table', label: opts.label ?? '', rowHead: opts.rowHead, colHead: opts.colHead, data: opts.data,
       }));
     },
     list(id, items = [], opts = {}) {
       ev(OP.part, declare(id, 'list', 0), opts.lines ?? 2, 0, 0,
-        JSON.stringify({ kind: 'list', label: opts.label ?? '' }), items.slice());
+        JSON.stringify({ kind: 'list', label: opts.label ?? '', data: opts.data }), items.slice());
     },
     set(id, i, text) { ev(OP.set, pid(id), i, 0, 0, text); },
     put(id, r, c, text, state) {
@@ -255,7 +258,7 @@ export function* traceSteps<K extends InputKind, R>(kernel: StringKernel<K, R>, 
     swapRows(id, r, q) { ev(OP.swapRows, pid(id), r, q); },
     link(a, i, b, j, state = S.hit) { ev(OP.link, pid(a), i, j, pid(b), String(state)); },
     unlink() { ev(OP.unlink, -1); },
-    note(text) { ev(OP.note, -1, 0, 0, 0, text); },
+    note(text, data) { ev(OP.note, -1, data ? 1 : 0, 0, 0, text); },
     stat(label, value) { ev(OP.stat, -1, 0, 0, 0, label, [value]); },
     plot(series, x2, y) { ev(OP.plot, -1, 0, 0, x2, series, [String(y)]); },
     count(c) { return counts[cid(c)]; },

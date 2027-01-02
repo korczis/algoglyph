@@ -58,6 +58,25 @@ export function usable(s: unknown): Schema | null {
   return isObject(r.properties) || Array.isArray(r.oneOf) || Array.isArray(r.anyOf) ? s as Schema : null;
 }
 
+/**
+ * `schema` for a request some of whose values come from elsewhere (a livebook cell's bindings):
+ * `from` maps a dotted path to what supplies it. Such a field is not asked for, and whatever is typed
+ * in it is taken, since it is replaced; every other field stays as the schema has it.
+ */
+export function bound(schema: Schema, from: Record<string, string>): Schema {
+  const loosen = (s: Schema, [k, ...rest]: string[], ref: string): Schema => {
+    const at = resolve(schema, s);
+    const union = at.oneOf ? 'oneOf' : at.anyOf ? 'anyOf' : null;
+    if (union) return { ...at, [union]: at[union]!.map((b) => loosen(b, [k, ...rest], ref)) };
+    const own = at.properties && Object.hasOwn(at.properties, k) ? at.properties[k] : null;
+    if (!own) return at;
+    const next = rest.length ? loosen(own, rest, ref) : { description: `Comes from ${ref}: what stands here is replaced.` };
+    // an object is still asked for while the reader owes one of its fields
+    return { ...at, properties: { ...at.properties, [k]: next }, required: at.required?.filter((x) => x !== k || (rest.length > 0 && next.required?.length)) };
+  };
+  return { ...Object.entries(from).reduce((s, [path, ref]) => loosen(s, path.split('.'), ref), schema), $defs: schema.$defs };
+}
+
 /** The schemas a value may follow: a union's branches, without those its constants rule out. */
 function branches(root: Schema, s: Schema, value: unknown): Schema[] {
   const r = resolve(root, s);
@@ -82,35 +101,53 @@ export interface Problem {
 /** The most problems named at once; the rest are found when these are fixed. */
 export const MAX_PROBLEMS = 20;
 
-const A: Record<string, string> = { integer: 'an integer', object: 'an object', array: 'a list', string: 'text', number: 'a number', boolean: 'true or false', null: 'null' };
+/** A value of another type than the schema names, null allowed beside it or not. */
+const WRONG_TYPE: Record<string, (at: string, v: string, none: boolean) => string> = {
+  integer: (at, v, none) => (none ? `${at} must be an integer or null, not ${v}` : `${at} must be an integer, not ${v}`),
+  object: (at, v, none) => (none ? `${at} must be an object or null, not ${v}` : `${at} must be an object, not ${v}`),
+  array: (at, v, none) => (none ? `${at} must be a list or null, not ${v}` : `${at} must be a list, not ${v}`),
+  string: (at, v, none) => (none ? `${at} must be text or null, not ${v}` : `${at} must be text, not ${v}`),
+  number: (at, v, none) => (none ? `${at} must be a number or null, not ${v}` : `${at} must be a number, not ${v}`),
+  boolean: (at, v, none) => (none ? `${at} must be true, false or null, not ${v}` : `${at} must be true or false, not ${v}`),
+};
 const typesOf = (s: Schema): string[] => (s.type === undefined ? [] : [s.type].flat());
 const isType = (t: string, v: unknown): boolean => (t === 'integer' ? Number.isInteger(v) : kindOf(v) === t);
-const oneOf = (values: unknown[]): string => (values.length === 1 ? text(values[0]) : `one of ${values.map(text).join(', ')}`);
+const list = (values: unknown[]): string => values.map(text).join(', ');
+/** The value at `path` is none of `values`. Each message is a whole sentence of the code: that is what a translation is of. */
+const notOneOf = (path: Seg[], values: unknown[], v: unknown): string => (values.length === 1
+  ? `${formatPath(path)} must be ${text(values[0])}, not ${text(v)}` : `${formatPath(path)} must be one of ${list(values)}, not ${text(v)}`);
+const notAField = (path: Seg[], names: string[]): string => (names.length === 1
+  ? `${formatPath(path)} is not a field here: expected ${text(names[0])}` : `${formatPath(path)} is not a field here: expected one of ${list(names)}`);
 
 /** Every reason `schema` refuses `value`, in document order, at most `limit`. */
 export function problems(schema: Schema, value: unknown, limit = MAX_PROBLEMS): Problem[] {
   const out: Problem[] = [];
   const walk = (s: Schema, v: unknown, path: Seg[]): void => {
     if (out.length >= limit) return;
-    const bad = (message: string, at: Problem['at'] = 'value') => { out.push({ path, at, message: `${formatPath(path)} ${message}` }); };
+    const at = formatPath(path);
+    const bad = (message: string, mark: Problem['at'] = 'value') => { out.push({ path, at: mark, message }); };
     const r = resolve(schema, s);
     if (r.oneOf ?? r.anyOf) { union(r, v, path); return; }
-    if (r.const !== undefined && !same(r.const, v)) { bad(`must be ${text(r.const)}, not ${text(v)}`); return; }
-    if (r.enum && !r.enum.some((e) => same(e, v))) { bad(`must be ${oneOf(r.enum)}, not ${text(v)}`); return; }
+    if (r.const !== undefined && !same(r.const, v)) { bad(notOneOf(path, [r.const], v)); return; }
+    if (r.enum && !r.enum.some((e) => same(e, v))) { bad(notOneOf(path, r.enum, v)); return; }
     const types = typesOf(r);
-    if (types.length && !types.some((t) => isType(t, v))) { bad(`must be ${types.map((t) => A[t]).join(' or ')}, not ${text(v)}`); return; }
+    if (types.length && !types.some((t) => isType(t, v))) {
+      const named = types.filter((t) => t !== 'null');
+      bad(named.length === 1 ? WRONG_TYPE[named[0]](at, text(v), named.length < types.length) : notOneOf(path, named.length ? types : [null], v));
+      return;
+    }
     if (typeof v === 'number') {
-      if (r.minimum !== undefined && v < r.minimum) bad(`must be at least ${r.minimum}, not ${text(v)}`);
-      if (r.maximum !== undefined && v > r.maximum) bad(`must be at most ${r.maximum}, not ${text(v)}`);
+      if (r.minimum !== undefined && v < r.minimum) bad(`${at} must be at least ${r.minimum}, not ${text(v)}`);
+      if (r.maximum !== undefined && v > r.maximum) bad(`${at} must be at most ${r.maximum}, not ${text(v)}`);
     } else if (Array.isArray(v)) {
-      if (r.minItems !== undefined && v.length < r.minItems) bad(`must have at least ${r.minItems} items, not ${v.length}`);
-      if (r.maxItems !== undefined && v.length > r.maxItems) bad(`must have at most ${r.maxItems} items, not ${v.length}`);
+      if (r.minItems !== undefined && v.length < r.minItems) bad(`${at} must have at least ${r.minItems} items, not ${v.length}`);
+      if (r.maxItems !== undefined && v.length > r.maxItems) bad(`${at} must have at most ${r.maxItems} items, not ${v.length}`);
       v.forEach((x, i) => { const item = r.prefixItems?.[i] ?? r.items; if (item) walk(item, x, [...path, i]); });
     } else if (isObject(v)) {
-      for (const k of r.required ?? []) if (!Object.hasOwn(v, k)) bad(`needs ${text(k)}`, 'open');
+      for (const k of r.required ?? []) if (!Object.hasOwn(v, k)) bad(`${at} lacks the field ${text(k)}`, 'open');
       for (const [k, x] of Object.entries(v)) {
         const p = r.properties && Object.hasOwn(r.properties, k) ? r.properties[k] : r.additionalProperties;
-        if (p === false) out.push({ path: [...path, k], at: 'key', message: `${formatPath([...path, k])} is not a field here: expected ${oneOf(Object.keys(r.properties ?? {}))}` });
+        if (p === false) out.push({ path: [...path, k], at: 'key', message: notAField([...path, k], Object.keys(r.properties ?? {})) });
         else if (isObject(p)) walk(p, x, [...path, k]);
       }
     }
@@ -122,14 +159,14 @@ export function problems(schema: Schema, value: unknown, limit = MAX_PROBLEMS): 
     const tries = all.map((b) => problems({ ...b, $defs: schema.$defs }, v, limit));
     if (tries.some((t) => !t.length)) return;
     const consts = all.map((b) => b.const);
-    if (consts.every((c) => c !== undefined)) { out.push({ path, at: 'value', message: `${formatPath(path)} must be ${oneOf(consts)}, not ${text(v)}` }); return; }
+    if (consts.every((c) => c !== undefined)) { out.push({ path, at: 'value', message: notOneOf(path, consts, v) }); return; }
     const tag = Object.keys(all[0].properties ?? {}).find((k) => all.every((b) => b.properties?.[k]?.const !== undefined));
     if (tag && isObject(v)) {
       const names = all.map((b) => b.properties![tag].const);
       const i = names.findIndex((n) => same(n, v[tag]));
       if (i >= 0) { walk(all[i], v, path); return; }
       const where = Object.hasOwn(v, tag) ? { path: [...path, tag], at: 'value' as const } : { path, at: 'open' as const };
-      out.push({ ...where, message: where.at === 'open' ? `${formatPath(path)} needs ${text(tag)}: ${oneOf(names)}` : `${formatPath(where.path)} must be ${oneOf(names)}, not ${text(v[tag])}` });
+      out.push({ ...where, message: where.at === 'open' ? `${formatPath(path)} lacks the field ${text(tag)}: one of ${list(names)}` : notOneOf(where.path, names, v[tag]) });
       return;
     }
     // no constant tells the branches apart: the one the value comes nearest to
@@ -193,6 +230,28 @@ export function rangeOf(root: DocNode | null, p: Pick<Problem, 'path' | 'at'>): 
   }
   if (p.at === 'key' && key) return { from: key.from, to: key.to };
   return n ? { from: n.from, to: p.at === 'open' ? n.from + 1 : n.to } : { from: 0, to: 0 };
+}
+
+/**
+ * The document, JSON of an object, with the value at a dotted path set and every other character as it
+ * was: a layout, and a number JavaScript would round, are the reader's.
+ */
+export function setIn(doc: string, path: string, value: unknown): string {
+  const keys = path.split('.');
+  const nest = (rest: string[]) => rest.reduceRight((v, k) => `{${JSON.stringify(k)}: ${v}}`, JSON.stringify(value));
+  const put = (from: number, to: number, s: string) => doc.slice(0, from) + s + doc.slice(to);
+  let n = readDoc(doc);
+  if (!n) return nest(keys);
+  for (const [i, k] of keys.entries()) {
+    const at: DocNode | null | undefined = n.props.filter((p) => p.key === k).at(-1)?.value;
+    if (at && (i === keys.length - 1 || at.kind !== 'object')) return put(at.from, at.to, nest(keys.slice(i + 1)));
+    if (at) { n = at; continue; }
+    const last = n.props.at(-1);
+    if (!last) return put(n.from, n.to, nest(keys.slice(i)));
+    const gap = doc.slice(n.from + 1, n.props[0].from); // on a line of its own where the first one is
+    return put(last.value!.to, last.value!.to, `,${gap.includes('\n') ? gap : ' '}${JSON.stringify(k)}: ${nest(keys.slice(i + 1))}`);
+  }
+  return doc;
 }
 
 // ---------- completion ----------

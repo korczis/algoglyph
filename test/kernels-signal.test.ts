@@ -12,7 +12,7 @@ import { Meter, MUL, recordAll } from '../src/engines/signal/trace';
 import { cprDecode, cprEncode, crc24, fields, flip, fromHex, positionFrame, repair, syndrome } from '../src/kernels/signal/_adsb';
 import { amplitude, fft, welch, windowOf } from '../src/kernels/signal/_fft';
 import { addNoise, tones } from '../src/engines/signal/input';
-import { haversine } from '../src/kernels/signal/adsb-cpr';
+import { haversine } from '../algorithms/adsb-cpr/plate/signal';
 import { coefficient, ideal, overshoot, partialSum } from '../src/kernels/signal/additive-gibbs';
 import { design, measuredResponse, roots, type Kind } from '../src/kernels/signal/biquad-filters';
 import { dwt, FILTERS, highpass, idwt } from '../src/kernels/signal/daubechies-dwt';
@@ -22,6 +22,7 @@ import { lock } from '../algorithms/digital-pll/plate/signal';
 import { design as lowpass, resample } from '../algorithms/polyphase-resampler/plate/signal';
 import { decimate, wordLength } from '../algorithms/cic-decimator/plate/signal';
 import { bursts, encode, remainder } from '../algorithms/rds-block-sync/plate/signal';
+import { search as evenRows } from '../algorithms/evenly-spaced-lines/plate/signal';
 import { design as designFlat, filter } from '../algorithms/butterworth-filter/plate/signal';
 import { design as designRippled, filter as filterRippled } from '../algorithms/chebyshev-filter/plate/signal';
 import { median, outvoted } from '../algorithms/running-median-filter/plate/signal';
@@ -116,6 +117,15 @@ const REFERENCES: Record<string, () => void> = {
       expect(t.y[39]).toBe(-128 * (down * delay) ** stages);
       expect(t.wraps).toBeGreaterThan(0);
     }
+  },
+  'evenly-spaced-lines': () => {
+    // five lines on six places a kilohertz apart
+    const xs = [0, 1000, 2000, 3000, 5000], row = evenRows(xs, 20, []).at(-1)!;
+    expect(row).toEqual({ spacing: 1000, start: 0, at: xs });
+    expect(evenRows(xs, 20, [500])).toEqual([]);
+    expect(evenRows([...xs.slice(0, 4)], 20, [])).toEqual([]);
+    // moved by whole hertz, the row moves with them
+    expect(evenRows(xs.map((x) => x - 7777), 20, []).at(-1)).toEqual({ spacing: 1000, start: -7777, at: xs.map((x) => x - 7777) });
   },
   'rds-block-sync': () => {
     // block A of the station 232A, its check bits divided out by hand, and what the code promises of bursts

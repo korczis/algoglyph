@@ -67,7 +67,7 @@ describe('the names that have a page', () => {
     ]);
     expect(names[0]).toMatchObject({ href: '#/p/quicksort', title: 'Sort by partitioning' });
     expect(names[1].title).toBe('Heap');
-    expect(names[5].href).toBe(`${REPO}.ai/repo/adrs/0019-x.md`);
+    expect(names[5].href).toBe('./docs/adr/0019/');
   });
 
   it('links the first whole-word occurrence of each name, longest first, never the page itself', () => {
@@ -76,9 +76,14 @@ describe('the names that have a page', () => {
     expect(html).not.toContain('#/p/quicksort');
     expect(html.match(/#\/p\/heapsort/g)).toHaveLength(1);
     expect(html).toContain('<a href="#/p/binary-heap" title="Heap" data-name-link="plate">Heap</a> differ');
-    expect(html).toContain('target="_blank" rel="noopener">ADR 0019</a>');
+    expect(html).toContain('<a href="./docs/adr/0019/"');
     expect(html).toContain('Heaps &lt;no&gt;.');
     expect(linker([]).text('<a>')).toBe('&lt;a&gt;');
+    // a Czech letter is part of a word, and a shorter name inside the page's own is not linked
+    expect(linker(names).text('Heapář, řHeap')).toBe('Heapář, řHeap');
+    const own = nameIndex({ entries: [{ id: 'bst-search-insert', title: 'Binary search tree' }, { id: 'binary-search', title: 'Binary search' }], tools: ['algoglyph_bst'], adrs: [], rules: [] });
+    expect(linker(own, { self: '#/p/bst-search-insert' }).text('Binary search tree')).toBe('Binary search tree');
+    expect(linker(own, { self: toolHref('algoglyph_bst') }).code('algoglyph_bst')).toBeNull();
   });
 
   it('links a code span that is exactly a tool, a rule or a plate id', () => {
@@ -98,6 +103,9 @@ describe('the names that have a page', () => {
   it('resolves a document\'s own links: the site to its routes, relative files to GitHub', () => {
     expect(resolveDocLink(`${SITE}#/p/binary-heap`, 'a/b.md')).toEqual({ href: '#/p/binary-heap', external: false });
     expect(resolveDocLink(`${SITE}mcp`, 'a/b.md')).toEqual({ href: '#/mcp', external: false });
+    // a page that is a file of the site is opened, not looked up as a screen of the app
+    for (const page of ['docs/adr/0019/', 'docs/architecture/#offline', 'papers/heapsort/', 'blog/']) expect(resolveDocLink(`${SITE}${page}`, 'a/b.md')).toEqual({ href: `./${page}`, external: false });
+    for (const file of ['cs/docs/', 'api/index.json', 'llms.txt']) expect(resolveDocLink(`${SITE}${file}`, 'a/b.md')).toEqual({ href: `${SITE}${file}`, external: false });
     expect(resolveDocLink('https://e.org/x', 'a/b.md')).toEqual({ href: 'https://e.org/x', external: true });
     expect(resolveDocLink('mailto:x@y', 'a/b.md')).toEqual({ href: 'mailto:x@y', external: false });
     expect(resolveDocLink('#run-it', 'a/b.md')).toEqual({ href: '#run-it', external: false });
@@ -216,7 +224,7 @@ describe('Mermaid diagrams and derived figures (korczis/algoglyph#55)', () => {
     const own = renderMarkdown('![a](p.png "t") ![b](q.png) [c](x.md)', { path: 'docs/y.md' }).html;
     expect(own).toContain('<img src="p.png" alt="a" title="t">');
     expect(own).toContain('<img src="q.png" alt="b">');
-    expect(own).toContain(`href="${REPO}docs/x.md"`);
+    expect(own).toContain('href="./docs/x/"');
   });
 
   it('derives a plate\'s relations as a flowchart, each related plate a node linked to its page', () => {
@@ -242,6 +250,6 @@ describe('Mermaid diagrams and derived figures (korczis/algoglyph#55)', () => {
     const ide = nameIndex(src).filter((n) => n.text.length > 1).map((n) => ({ text: n.text, href: n.href, ...(n.kind === 'tool' || n.kind === 'rule' ? { code: true } : {}) }));
     expect(docNames(src)).toEqual(ide);
     // every check of the judge has its planted page, so none goes unproven
-    expect([...new Set(PLANTED.map((t) => t.check))].sort()).toEqual(['diagram', 'raw-markdown', 'unlinked-name']);
+    expect([...new Set(PLANTED.map((t) => t.check))].sort()).toEqual(['diagram', 'formula', 'raw-markdown', 'unlinked-name']);
   });
 });

@@ -36,6 +36,13 @@ proudů dat.
 4. Při neshodě s q > 0 posuň vzor tak, aby zůstalo shodných pi[q − 1] znaků, a porovnej tentýž znak textu znovu; při q = 0 pokračuj dalším znakem textu.
 5. Když q dosáhne m, ohlas výskyt na aktuální pozici minus m + 1 a ponech shodných pi[m − 1] znaků, aby se našly i překrývající se výskyty.
 
+```math
+u_k = p_0 \ldots p_{k-1}, \qquad v_k = p_{q-k+1} \ldots p_q, \qquad \pi_q = \max \{ k \le q : u_k = v_k \}
+```
+
+Prefixová funkce v místě q je největší k, pro které se u, prvních k znaků vzoru p, rovná v, posledním k
+znakům části končící v q.
+
 ## Předpoklady
 
 - text má nejvýše 2048 znaků a vzor 1 až 64, tedy deklarované meze balíčku.
@@ -88,7 +95,7 @@ porovnat n·m krát; KMP zůstane pod 2n + 2m na každém vstupu.
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/knuth-morris-pratt), zvol **Step** a
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/knuth-morris-pratt), zvol **Krok** a
 spusť referenční požadavek níže, pak čti každý posun: pozici neshody v textu, znaky shodné před ní a
 znaky, které zůstanou. Potom změň vzor na aabaab a porovnej pi s hranicemi, které najdeš ručně.
 Nakonec hledej aaab v řadě písmen a zakončené b a ověř, že hledání porovná méně než 2n krát.
@@ -127,7 +134,7 @@ Obrázek kreslí jeden řádek na posun: šedý úsek nad znaky shodnými před 
 částí, kterou prefixová funkce ponechá, a jantarovou značku na pozici neshody v textu. Nic není řečeno
 jen barvou, protože popisek pod obrázkem uvádí číslo posunu, pozici v textu, počet shodných a
 ponechaných znaků slovy a čísly. `slides` ve výsledku drží tytéž řádky jako data, takže čtečka
-obrazovky může hledání sledovat posun po posunu. Posuvník Step se ovládá šipkami.
+obrazovky může hledání sledovat posun po posunu. Posuvník Krok se ovládá šipkami.
 
 ## Spuštění
 

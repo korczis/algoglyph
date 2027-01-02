@@ -97,9 +97,10 @@ prostřední z těchto mediánů a rozděl podle něj pole.
 
 ## complexity-interpretation
 
-Zhruba polovina úplných skupin zaručí na každé straně alespoň tři klíče ze skupiny. Velikosti
-rekurzivních úloh proto dávají dohromady přibližně nejvýše devět desetin původní délky plus
-konstantu.
+Alespoň polovina úplných skupin na každé straně přispěje na tuto stranu třemi klíči, až na
+zaokrouhlení a jednu neúplnou skupinu. Velikosti rekurzivních úloh jsou nejvýš n/5 a 7n/10 plus
+konstanty. Jejich součet je menší než celek, takže lineární práce na každé úrovni dává
+dohromady lineární čas.
 
 ## experiment
 
@@ -113,7 +114,7 @@ krok. I když vyjde správný klíč, nezávislá kontrola odhalí neúplný zá
 
 ## accessibility
 
-V IDE vyber režim Step a šipkami posouvej záznam po jednom rozdělení. Sloupce lo a hi vymezují
+V IDE vyber režim Krok a šipkami posouvej záznam po jednom rozdělení. Sloupce lo a hi vymezují
 zpracovaný úsek, lt a gt skupinu klíčů rovných pivotu. Obě meze do intervalu patří.
 
 ## objective.strategy

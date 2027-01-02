@@ -31,6 +31,14 @@ The signal is cut into segments of `segment` samples, one starting `hop` samples
 3. Average the squared sizes of all the transforms.
 4. Divide by the rate and by the window's energy, and count the mirror image below zero.
 
+```math
+P_k = \frac{2}{f_s \sum_n w_n^2} \cdot \frac{1}{K} \sum_{j=1}^{K} \lvert X_k^{(j)} \rvert^2
+```
+
+The density at the frequency k is the mean of the squared sizes over the K segments, over the rate and
+the energy of the window w. The 2 counts the mirror image below zero, which the frequency zero and the
+last one do not have.
+
 ## Assumptions
 
 - samples holds 2 to 4096 numbers within ±1e6, at least one segment, and rate is from 0.001 to 1e10.
@@ -131,7 +139,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 2, `sha256:7f660cdd6684f11ecd5d20ed5c190f79caa3805764097d3f15ed691d337ea9cb` |
+| Contract | version 2, `sha256:29e87d0da5c37b2135adcef2403ddead198ffb6a215b86b8bed99cc02547ec1d` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/welch-psd/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

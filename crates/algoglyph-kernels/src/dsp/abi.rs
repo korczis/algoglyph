@@ -210,7 +210,13 @@
 //!   ag_dsp_burst_new(rate)                      a BurstReceiver of on-off keyed bursts anywhere in
 //!                                               the band; 0 when refused (250 kS/s to 24 MS/s).
 //!                                               run, run_i16 and run_i8 answer how many bursts the
-//!                                               samples completed
+//!                                               samples completed. A sender that stays is known as
+//!                                               noise no faster than twofold in a second, unless the
+//!                                               noise about it rises: that, as after a quiet start, is
+//!                                               known 0.2 s later where two of three frames of that time show it,
+//!                                               silent ones and those someone is heard in apart, whose
+//!                                               time comes on top. A steady signal as flat as noise
+//!                                               over 90 kHz or more is taken for noise, too
 //!   ag_dsp_burst_rows(h) -> *f64                those bursts, 7 f64 each, valid until the next run
 //!                                               on h: 0 seconds from the stream's first sample to
 //!                                               the first pulse, 1 Hz from the band's centre,

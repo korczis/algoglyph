@@ -4,7 +4,8 @@ import algorithms.«knuth-morris-pratt».algorithm
 # Knuth–Morris–Pratt, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/knuth-morris-pratt/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_reference_request`: kmpMatches "abababcabababcababcababababc".toList "ababc".toList = [2, 9, 14, 23] ∧ naiveMatches "abababcabababcababcababababc".toList "ababc".toList = [2, 9, 14, 23] ∧ kmpPi "ababc".toList = [0, 0, 1, 2, 0] ∧ piSpec "ababc".toList = [0, 0, 1, 2, 0]

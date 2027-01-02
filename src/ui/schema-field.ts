@@ -21,7 +21,7 @@ export class SchemaField {
   private given: { value: unknown } | null = null;
   private asked = false;
   private gone = false;
-  private readonly note = h('p', { class: 'mt-2 text-sm text-gray-600 dark:text-gray-400', role: 'status', 'data-schema-field-note': '' });
+  private readonly note = h('p', { class: 'mt-2 text-sm text-body-muted', role: 'status', 'data-schema-field-note': '' });
   private readonly area: HTMLTextAreaElement;
   private readonly root: HTMLElement;
   private readonly near = new IntersectionObserver((seen) => { if (seen.some((e) => e.isIntersecting)) void this.load(); }, { rootMargin: NEAR });

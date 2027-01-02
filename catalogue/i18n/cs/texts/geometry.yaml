@@ -1,0 +1,218 @@
+# The Czech of the texts the code declares (rule project.bilingual-site, ADR 0057), keyed by the English.
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+same:
+  - HHI
+  - "{0} ppm"
+  - Web Mercator
+  - Křovák
+texts:
+  "{0} of {1}: [{2}, {3}]": "{0} z {1}: [{2}, {3}]"
+  Uniform: Rovnoměrně
+  Clustered: Ve shlucích
+  Circle + noise: Kružnice + šum
+  Lattice side: Strana mřížky
+  Show circumcircles: Zobrazit opsané kružnice
+  Show Voronoi dual: Zobrazit Voroného duál
+  Area: Obsah
+  Minimum angle: Nejmenší úhel
+  points inserted: vložené body
+  duplicates skipped: přeskočené duplicity
+  edges: hrany
+  hull vertices h: vrcholy obalu h
+  visited / insertion: navštíveno / vložení
+  minimum angle: nejmenší úhel
+  mean of triangle minimum angles: průměr nejmenších úhlů trojúhelníků
+  Positions: Polohy
+  Fence: Hranice
+  Polygon: Mnohoúhelník
+  Polygon with a hole: Mnohoúhelník s dírou
+  Circle: Kružnice
+  Corridor along a path: Koridor podél cesty
+  Radius or half width (m): Poloměr nebo polovina šířky (m)
+  Hysteresis (m): Hystereze (m)
+  Accuracy of a position (m): Přesnost polohy (m)
+  "margin {0} m, band ±{1} m: inside": "odstup {0} m, pásmo ±{1} m: uvnitř"
+  "margin {0} m, band ±{1} m: outside": "odstup {0} m, pásmo ±{1} m: venku"
+  "margin {0} m, band ±{1} m: unknown": "odstup {0} m, pásmo ±{1} m: nelze určit"
+  every position judged: všechny polohy posouzeny
+  Nearest to the boundary: Nejblíž k hranici
+  Not decided: Nerozhodnuto
+  "{0} of {1} positions": "{0} z {1} poloh"
+  Signed margin to a geofence: Odstup od geografické hranice se znaménkem
+  ", largest shift {0} px": ", největší posun {0} px"
+  "settled: largest shift below ε after {0} steps{1}": "ustáleno: po {0} {0?kroku|krocích|krocích}{1} je největší posun pod ε"
+  "step budget reached: {0} steps{1}": "vyčerpán počet kroků: {0}{1}"
+  "paused: relaxation per frame is 0": "pozastaveno: relaxace na snímek je 0"
+  "not yet: {0} steps{1}": "ještě ne: kroků {0}{1}"
+  Seeds: Zárodky
+  Relaxation per frame: Relaxace na snímek
+  Stop below largest shift ε (px): Skončit pod největším posunem ε (px)
+  Step budget, then stop: Počet kroků, pak konec
+  Show seeds: Zobrazit zárodky
+  Lead between panes: Olovo mezi tabulkami
+  "a relaxation flow: each frame moves every seed part of the way to its cell's centroid, a continuous motion, not counted events": "relaxační tok: každý snímek posune každý zárodek o část cesty k těžišti jeho buňky; je to spojitý pohyb, ne počítané události"
+  seeds: zárodky
+  Lloyd iterations: Lloydovy iterace
+  Stopped: Zastaveno
+  quantisation energy, start → now: kvantizační energie, začátek → teď
+  labelled pixels: označené pixely
+  "{0}×{1}, pixel size {2}": "{0}×{1}, velikost pixelu {2}"
+  Segments: Úsečky
+  Pairs tested: Testované dvojice
+  Intersecting pairs: Protínající se dvojice
+  they intersect: protínají se
+  no intersection: neprotínají se
+  all pairs tested: všechny dvojice otestovány
+  Intersecting pairs found: Nalezené protínající se dvojice
+  Brute-force leaf size: Velikost listu pro hrubou sílu
+  ranges of at most this many points compare every pair instead of splitting: úseky s nejvýš tolika body se nedělí a porovnají každou dvojici
+  combine {0} points across the cut: spoj {0} {0?bod|body|bodů} přes řez
+  closest pair: nejbližší dvojice
+  Closest distance: Nejmenší vzdálenost
+  Brute force would compute: Hrubá síla by spočítala
+  "{0} distances": "{0} {0?vzdálenost|vzdálenosti|vzdáleností}"
+  Radius eps: Poloměr eps
+  Core size minPts: Velikost jádra minPts
+  Neighbourhood queries: Dotazy na okolí
+  Core points: Jádrové body
+  "too few neighbours: noise for now": "příliš málo sousedů: zatím šum"
+  a core point starts a cluster: jádrový bod zakládá shluk
+  "core point: its neighbours join": "jádrový bod: jeho sousedé se přidají"
+  border point: hraniční bod
+  every point labelled: každý bod je označen
+  Clusters: Shluky
+  Noise points: Šumové body
+  Event pops: Vybrané události
+  Status comparisons: Porovnání ve stavu
+  "left end: insert, test both neighbours": "levý konec: vlož, otestuj oba sousedy"
+  "right end: remove, test the pair that closes up": "pravý konec: odeber, otestuj dvojici, která se sblíží"
+  "crossing: swap, test the new neighbours": "průsečík: prohoď, otestuj nové sousedy"
+  sweep complete: zametání dokončeno
+  Crossings found: Nalezené průsečíky
+  scan for the smallest turn: hledání nejmenšího otočení
+  hull closed: obal uzavřen
+  Points per cell (target): Bodů na buňku (cíl)
+  Points tested: Testované body
+  Cells visited: Navštívené buňky
+  Points bucketed: Body v přihrádkách
+  visit an overlapping cell: navštiv překrývající se buňku
+  query answered: dotaz zodpovězen
+  Grid: Mřížka
+  "{0} × {1} cells of side {2}": "{0} × {1} {1?buňka|buňky|buněk|buňky} o straně {2}"
+  Hexagon radius: Poloměr šestiúhelníku
+  Points binned: Zařazené body
+  bin into the nearest hexagon centre: zařaď k nejbližšímu středu šestiúhelníku
+  every point binned: všechny body zařazeny
+  Occupied hexagons / squares: Obsazené šestiúhelníky / čtverce
+  Fullest hexagon / square: Nejplnější šestiúhelník / čtverec
+  Mean distance to cell centre, hexagons: Průměrná vzdálenost ke středu buňky, šestiúhelníky
+  Mean distance to cell centre, squares: Průměrná vzdálenost ke středu buňky, čtverce
+  Cells by the number of points they hold: Buňky podle počtu bodů, které drží
+  points in the cell: bodů v buňce
+  Hexagons: Šestiúhelníky
+  Squares of equal area: Čtverce stejného obsahu
+  Competitors: Konkurenti
+  Firm size spread σ: Rozptyl velikosti firem σ
+  Haversine evaluations: Výpočty haversinu
+  Ring membership tests: Testy příslušnosti k prstenci
+  r = {0} km {1} inside HHI {2}: "r = {0} km: uvnitř {1}, HHI {2}"
+  grow the radius: zvětšuj poloměr
+  HHI of every ring: HHI každého prstence
+  Within {0} km: Do {0} km
+  "{0} competitors · HHI {1} · {2} equal-size equivalents": konkurentů {0} · HHI {1} · odpovídá {2} stejně velkým firmám
+  Farthest competitor: Nejvzdálenější konkurent
+  Concentration as the radius grows: Koncentrace s rostoucím poloměrem
+  radius (km): poloměr (km)
+  Extremes: Extrémy
+  Diagonal quadrilateral (x + y, x − y): Šikmý čtyřúhelník (x + y, x − y)
+  Axis quadrilateral (x, y): Osový čtyřúhelník (x, y)
+  Octagon (both): Osmiúhelník (obojí)
+  Points eliminated: Vyřazené body
+  eliminate the interior: vyřaď vnitřek
+  Survivors scanned: Prošlé zbylé body
+  Clusters k: Počet shluků k
+  Lloyd iteration cap: Strop Lloydových iterací
+  the run stops here if points still change cluster: běh tu skončí, i když body ještě mění shluk
+  "seed: dot size is the chance of being drawn": "zárodky: velikost tečky je pravděpodobnost výběru"
+  "iteration {0}: assign to the nearest centre": "iterace {0}: přiřaď k nejbližšímu středu"
+  "iteration {0}: move each centre to its mean": "iterace {0}: posuň každý střed do průměru"
+  "converged: no point changes cluster": "konvergováno: žádný bod nemění shluk"
+  "stopped at the cap of {0} iterations: points still change cluster": "zastaveno na stropu {0} {0?iterace|iterací|iterací}: body ještě mění shluk"
+  Inertia (sum of squared distances): Inercie (součet čtverců vzdáleností)
+  Iterations to converge: Iterací ke konvergenci
+  "{0}, stopped at the cap": "{0}, zastaveno na stropu"
+  Inertia per Lloyd iteration: Inercie po Lloydových iteracích
+  sum of squared distances: součet čtverců vzdáleností
+  Inertia: Inercie
+  Range query visits: Navštíveno při dotazu na oblast
+  Nearest query visits: Navštíveno při hledání nejbližšího
+  rectangle query: dotaz na obdélník
+  nearest neighbour: nejbližší soused
+  both queries answered: oba dotazy zodpovězeny
+  Nearest neighbour distance: Vzdálenost nejbližšího souseda
+  Web Mercator, EPSG:3857 (on its sphere): Web Mercator, EPSG:3857 (na jeho kouli)
+  Southern edge (° N): Jižní okraj (° s. š.)
+  the band runs 3° north of it, over 12° to 19° E: pás sahá 3° na sever od něj, od 12° do 19° v. d.
+  Difference step H (rad): Krok diference H (rad)
+  truncation error grows as H², rounding error as 1/H: aproximační chyba roste jako H², zaokrouhlovací jako 1/H
+  Graticule step (°): Krok sítě (°)
+  the spacing of the measured nodes, in latitude and longitude: rozestup měřených uzlů v šířce i délce
+  Projection evaluations: Výpočty projekce
+  Nodes measured: Změřené uzly
+  measure the scale at {0}° N, {1}° E: změř měřítko na {0}° s. š., {1}° v. d.
+  every node measured: všechny uzly změřeny
+  Web Mercator scale k: Měřítko k ve Web Mercatoru
+  Web Mercator area scale: Plošné měřítko ve Web Mercatoru
+  Largest meridian–parallel angle error: Největší chyba úhlu poledníku a rovnoběžky
+  Scale factor along the meridian 15° E: Měřítko podél poledníku 15° v. d.
+  scale factor k: měřítko k
+  Horizontal share (%): Podíl vodorovných (%)
+  Tree node visits: Navštívené uzly stromu
+  range query for a vertical: dotaz na rozsah pro svislou úsečku
+  Intersections found: Nalezené průsečíky úseček
+  Query points: Dotazované body
+  Polygon vertices: Vrcholy mnohoúhelníku
+  Points inside: Body uvnitř
+  "{0} crossing: inside": "{0} průsečík: uvnitř"
+  "{0} crossing: outside": "{0} průsečík: vně"
+  "{0} crossings: inside": "{0} {0?průsečík|průsečíky|průsečíků}: uvnitř"
+  "{0} crossings: outside": "{0} {0?průsečík|průsečíky|průsečíků}: vně"
+  every point classified: každý bod zařazen
+  Inside / outside: Uvnitř / vně
+  farthest point splits the side: nejvzdálenější bod dělí stranu
+  Entries per node (M): Položek na uzel (M)
+  Minimum fill (fraction of M): Nejmenší zaplnění (podíl M)
+  Area computations: Výpočty obsahu
+  Rectangle tests: Testy obdélníků
+  insert where the rectangle grows least: vlož tam, kde obdélník vzroste nejméně
+  descend into overlapping rectangles: sestup do překrývajících se obdélníků
+  Tree height: Výška stromu
+  join in angular order: spojuj v pořadí úhlů
+  In-circle tests: Testy opsané kružnice
+  Edge flips: Překlopení hran
+  Sort comparisons: Porovnání při řazení
+  flip an illegal edge: překlop nepřípustnou hranu
+  first triangles: první trojúhelníky
+  insert, join to the visible hull edges: vlož a spoj s viditelnými hranami obalu
+  "the dual: Voronoi edges between circumcentres": "duál: Voroného hrany mezi středy opsaných kružnic"
+  Delaunay triangulation and Voronoi diagram: Delaunayova triangulace a Voroného diagram
+  Triangles: Trojúhelníky
+  Voronoi vertices: Voroného vrcholy
+  they meet: protínají se
+  one line: jedna přímka
+  Side products: Smíšené součiny
+  Passing pairs: Mimoběžné dvojice
+  Coplanar pairs: Dvojice v jedné rovině
+  Along the first line: Pohled podél první přímky
+  lines {0} and {1}: přímky {0} a {1}
+  Counterclockwise: Proti směru hodin
+  Clockwise: Po směru hodin
+  Meet, parallel, same: Protínají se, rovnoběžné, totožné
+  Random lines: Náhodné přímky
+  Lattice (meeting, parallel): Mřížka (protínající se, rovnoběžné)
+  Křovák, EPSG:5514 (on Bessel 1841): Křovák, EPSG:5514 (na Besselově elipsoidu 1841)

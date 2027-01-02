@@ -13,6 +13,7 @@ import { ORACLES, preconditionFailures, RELATIONS } from '../../src/contract/reg
 import { capabilityOf } from './algo.mjs';
 import { leanProved, splitFrontMatter } from './catalogue.mjs';
 import { folderEntries, REGION_BEGIN } from './folders.mjs';
+import { missingOf } from './refused-requests.mjs';
 import { check, loadSchema } from './schema.mjs';
 
 export const SCHEMA = 'algoglyph.contract/v1';
@@ -184,6 +185,8 @@ export function compile(root, id, prior = null) {
       if (doc.refused !== undefined && !Array.isArray(doc.refused)) err(`${casesPath}: refused must be a list`);
       const declared = c.preconditions.map((p) => p.id);
       for (const r of Array.isArray(doc.refused) ? doc.refused : []) {
+        const gaps = missingOf(r);
+        if (gaps.length) { err(`${casesPath}: refused ${r?.id ?? 'request'} has no ${gaps.join(', ')}`); continue; }
         if (seen.has(r.id)) err(`${casesPath}: duplicate case ${r.id}`);
         seen.add(r.id);
         if (!declared.includes(r.validator)) err(`${casesPath}: refused ${r.id} names ${r.validator}, which the contract does not declare`);
@@ -535,6 +538,17 @@ export const fill = (tpl, c) => tpl.replace(/"(\{[\w.]+\})"/g, '$1').replace(/\{
   return optional ? `(some ${term})` : term;
 });
 
+/** The theorem a case's proof goes through before it is computed, or null: `by unfold Answers; decide +kernel` goes through none. */
+export const caseLemma = (proof) => proof.replace(/\{[^}]*\}|\bunfold [^;]*;/g, '').match(/\b(?!(?:by|apply|exact|rw|decide|kernel)\b)[A-Za-z_][\w']*/)?.[0] ?? null;
+
+/** What proves the cases, as the proof template says: the kernel computes each of them, with or without a theorem of the model first. */
+export function casesProvedBy(proof) {
+  const lemma = caseLemma(proof);
+  if (!/\bdecide\b/.test(proof)) return [`Each reference case is stated to Lean and proved by \`${proof}\`.`];
+  if (!lemma) return ['Each reference case is stated to Lean and decided by computation, which the kernel checks for', 'that one input.'];
+  return [`Each reference case is stated to Lean. \`${lemma}\` of algorithm.lean reduces it to a condition that is`, 'decided by computation, which the kernel checks for that one input.'];
+}
+
 /** The text of the derived case-theorem file: one theorem per reference case, stated to Lean. */
 export function caseTheoremsSource(id, ct, cases) {
   const names = cases.map((c) => `case_${leanName(c.id)}`);
@@ -545,7 +559,7 @@ export function caseTheoremsSource(id, ct, cases) {
     `# ${ct.title}`,
     '',
     `Derived by scripts/contract.mjs (npm run contract) from algorithms/${id}/cases.json: never edited.`,
-    'Each reference case is stated to Lean and proved by the model\'s own correctness theorem.',
+    ...casesProvedBy(ct.proof),
     '',
     'Proved (by `lake build`, with no `sorry`):',
     ...cases.map((c, i) => `- \`${names[i]}\`: ${fill(ct.statement, c)}`),

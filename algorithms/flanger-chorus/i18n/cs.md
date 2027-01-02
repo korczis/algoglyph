@@ -26,7 +26,7 @@ translates:
   param.samples: "sha256:28b578b9150312f6"
   param.sweep: "sha256:855e98bf35fede92"
   motivation: "sha256:c960b5acf7f23a91"
-  steps: "sha256:02a5309bea1c790e"
+  steps: "sha256:23cf6d97c4c92af1"
   complexity-interpretation: "sha256:22d26a644723a5b1"
   experiment: "sha256:c75c0195dcef7dda"
   teaching: "sha256:6a83d746649f282c"
@@ -122,6 +122,13 @@ znějí plně. Na druhého zpěváka stačí jedno pohyblivé zpoždění.
 2. Přečti linku o tolik zpět; mezi dvěma vzorky vezmi jejich vážený průměr.
 3. Vlož vzorek a feedback krát přečtenou hodnotu.
 4. Vydej vzorek a mix krát přečtenou hodnotu.
+
+```math
+c_n = (1 - p)\,u_{n-d} + p\,u_{n-d-1}, \qquad u_n = x_n + b\,c_n, \qquad y_n = x_n + m\,c_n
+```
+
+Kopie c je vážený průměr dvou sousedů v lince, d celých vzorků zpět a ještě část p vzorku. Vkládá se
+vzorek plus feedback b krát kopie a ven jde vzorek plus mix m krát kopie.
 
 ## complexity-interpretation
 

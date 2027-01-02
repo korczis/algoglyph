@@ -1,0 +1,34 @@
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  review: draft
+same:
+  - Manifest
+texts:
+  Both found the goal, at the same cost of {0}; A* processed {1} fewer cells than Dijkstra.: Oba našly cíl za stejnou cenu {0}; A* zpracoval o {1} {1?buňku|buňky|buněk} méně než Dijkstrův algoritmus.
+  "tools/call: tabs": "tools/call: záložky"
+  "request.json: show as": "request.json: zobrazit jako"
+  "response.json: show as": "response.json: zobrazit jako"
+  Endpoint: Koncový bod
+  Methods: Metody
+  Needs: Potřebuje
+  Page: Stránka
+  "Answered by the site's service worker, running the lab module: the native server's code compiled to wasm. Reach: same-origin requests from a page the service worker controls; GitHub Pages runs no server, so a client outside the browser installs the stdio server instead.": "Odpovídá service worker webu, v němž běží modul laboratoře: kód nativního serveru přeložený do WebAssembly. Dosah: požadavky ze stejného původu ze stránky, kterou service worker řídí; GitHub Pages žádný server neprovozuje, takže klient mimo prohlížeč si místo toho nainstaluje server stdio."
+  "Every transport the server card publishes, each with what this browser shows of it now. The site runs no MCP server of its own to hold a session, so there is nothing to connect to here and no Connect button: a terminal client starts the server from the install line, this tab calls the route, and a browser agent finds the tools on the page. A tool's contract opens at #/mcp?tool=<name>.": "Každý transport, který zveřejňuje karta serveru, a co z něj tento prohlížeč právě ukazuje. Web sám neprovozuje server MCP, který by držel relaci, takže se tu není k čemu připojit a tlačítko Připojit chybí: klient v terminálu spustí server podle instalačního řádku, tato karta volá cestu a agent v prohlížeči najde nástroje na stránce. Kontrakt nástroje se otevře na #/mcp?tool=<name>."
+  absent: chybí
+  present: je k dispozici
+  empty: prázdné
+also:
+  - MCP tools
+  - one per capability, the same in Claude Code, the browser and Rust
+  - Certified MCP tools
+  - each runs its own code in your browser
+  - Labs
+  - algorithms raced side by side
+  - Test files
+  - run on every commit before anything deploys
+  - Built from commit
+  - production serves it in revision.txt, verified after each deploy
+  - Runs
+  - GitHub Pages

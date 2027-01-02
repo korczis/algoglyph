@@ -21,6 +21,13 @@ Everybody who measures or records wants to drop what lies above some frequency a
 was. Most simple filters colour what they keep. This one keeps it as level as its number of poles allows,
 which is why it is the default in so many instruments.
 
+```math
+\lvert H(f) \rvert = \frac{1}{\sqrt{1 + \left( \dfrac{\tan(\pi f / f_s)}{\tan(\pi f_c / f_s)} \right)^{2n}}}
+```
+
+The gain at the frequency f is one over the root of one plus a power. The ratio of the two tangents is
+small below the cut-off and 1 at it, so the gain there is the root of a half for every order n.
+
 ## How it works
 
 The gain at the frequency w, with the cut-off at 1, is 1/√(1 + w^(2·`order`)): level at zero, √½ at the cut-off for every order, and the steeper beyond it the higher the order. Its poles lie evenly on half a circle. Two that mirror each other make a section of second order, with the damping 2·sin(π(2k + 1)/(2·`order`)); an odd order leaves one of first order. The bilinear transform makes each an equation between samples, and bends the frequencies so that half the sample rate stands for infinity; taking tan(π·`cutoff`/`sample_rate`) as the cut-off puts it back where it was asked for. `sections` holds the coefficients, with a0 divided out, the most damped first. The signal goes through one section after another. `steps` holds, for every sample, the value after the first section and the value after the last.
@@ -31,6 +38,19 @@ The gain at the frequency w, with the cut-off at 1, is 1/√(1 + w^(2·`order`))
 2. For an odd `order` make a section with one pole.
 3. For each pair of poles take the damping from its angle on the circle and make a section with two.
 4. Send every sample through all sections, each keeping two numbers for the next sample.
+
+```math
+k = \tan \frac{\pi f_c}{f_s}, \qquad \delta_i = 2 \sin \frac{\pi (2i + 1)}{2n}
+```
+
+Here k is the tangent of the angle of the cut-off, and δ is the damping of the pair of poles number i,
+taken from its angle on the circle.
+
+```math
+y_t = b_0 x_t + b_1 x_{t-1} + b_2 x_{t-2} - a_1 y_{t-1} - a_2 y_{t-2}
+```
+
+Each output of a section is the last three inputs and the last two outputs, each times its coefficient.
 
 ## Assumptions
 

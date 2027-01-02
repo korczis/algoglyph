@@ -24,6 +24,12 @@ see.
 
 Nothing is shifted: only the head moves, so the table always holds the last 55 numbers.
 
+```math
+x_n = (x_{n-24} + x_{n-55}) \bmod 2^{30}
+```
+
+Each number is the sum of the numbers 24 and 55 places back, less 2 to the 30th if it reaches it.
+
 ## complexity-interpretation
 
 Each number costs one addition, one remainder and one write, whatever came before. The memory is 55

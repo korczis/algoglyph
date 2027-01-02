@@ -9,9 +9,10 @@
 // "try it" shell for every plate with a Rhai package) and the MCP page (#/mcp); the static
 // `codeBlock` is the same frame for the livebooks and the workflow screen. Text from a file or a
 // reply is set as text or through the highlighter's escaped HTML, never parsed as markup.
-import { h } from '../core/dom';
+import { h, LINK } from '../core/dom';
+import { BTN, BTN_PRIMARY } from '../ide/ui';
 import { rhaiDriver } from '../ide/model';
-import { renderDiagrams } from '../ide/diagrams';
+import { renderFigures } from '../ide/figures';
 import { renderMarkdown, type Rendered, type RenderOptions } from '../ide/markdown';
 import type { Lang, Provenance } from '../ide/sources';
 import { workerClient, type LabClient } from '../livebook/client';
@@ -22,10 +23,7 @@ import {
   type ShellTheme,
 } from './shell-model';
 
-const BTN = 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-gray-900 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700';
-const BTN_PRIMARY = 'inline-flex items-center px-3 py-1.5 text-xs font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 disabled:opacity-50 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800';
-const LINK = 'font-medium underline text-primary-700 hover:no-underline dark:text-primary-400';
-const MUTED = 'text-gray-600 dark:text-gray-400';
+const MUTED = 'text-body-muted';
 
 /** The terminal's tab: always there when the shell has a runner. */
 export const TERMINAL = 'terminal';
@@ -99,12 +97,8 @@ const fromHtml = (html: string): HTMLElement => {
   return t.content.firstElementChild as HTMLElement;
 };
 
-/** A static code block in the shell's frame (src/ui/shell-model.ts codeBlockHtml), with Copy. */
-export function codeBlock(text: string, lang: Lang, opts: BlockOptions = {}): HTMLElement {
-  const fig = fromHtml(codeBlockHtml(text, lang, opts));
-  addCopy(fig);
-  return fig;
-}
+/** A static code block in the shell's frame, with Copy (src/ui/shell-model.ts codeBlockHtml). */
+export const codeBlock = (text: string, lang: Lang, opts: BlockOptions = {}): HTMLElement => fromHtml(codeBlockHtml(text, lang, opts));
 
 /** Replace a block's code (a sample that changes with a choice), highlighted again. */
 export function setCode(block: HTMLElement, text: string): void {
@@ -113,24 +107,7 @@ export function setCode(block: HTMLElement, text: string): void {
   code.innerHTML = codeLinesHtml(text, (pre.dataset.codeLang ?? 'text') as Lang);
 }
 
-function addCopy(fig: Element): void {
-  const bar = fig.querySelector('.ag-shell-bar');
-  const pre = fig.querySelector<HTMLElement>('pre.ag-shell-code');
-  if (!bar || !pre) return;
-  const btn = h('button', { type: 'button', class: 'ag-shell-copy', 'data-shell-copy': '', title: 'Copy the code' }, 'Copy');
-  btn.addEventListener('click', () => void copy(pre.textContent ?? '', btn));
-  bar.append(btn);
-}
-
-/**
- * Give every static block under `root` (the rendered Markdown's fences) its Copy button, and draw
- * its Mermaid diagrams (src/ide/diagrams.ts).
- */
-export function enhanceBlocks(root: ParentNode): void {
-  for (const fig of root.querySelectorAll('[data-shell-block]')) if (!fig.querySelector('[data-shell-copy]')) addCopy(fig);
-  void renderDiagrams(root);
-}
-
+/** A file tab's Copy: the whole file, said on the button. */
 async function copy(text: string, btn: HTMLElement): Promise<void> {
   const label = btn.textContent;
   try {
@@ -206,12 +183,12 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
   const themeBtn = h('button', { type: 'button', class: BTN, 'data-shell-theme-toggle': '' });
   const maxBtn = h('button', { type: 'button', class: BTN, 'data-shell-max': '', 'aria-pressed': 'false' });
   const bar = h('div', { class: 'ag-shell-bar flex items-center gap-2 px-3 py-2' }, dots(),
-    h('span', { class: 'ag-shell-title flex-1 min-w-0 font-mono text-xs font-semibold truncate text-gray-900 dark:text-gray-100', 'data-shell-title': '' }, opts.title),
+    h('span', { class: 'ag-shell-title flex-1 min-w-0 font-mono text-xs font-semibold truncate text-heading', 'data-shell-title': '' }, opts.title),
     themeBtn, maxBtn);
-  const tablist = h('div', { role: 'tablist', 'aria-label': `${opts.title}: tabs`, class: 'ag-shell-tabs flex overflow-x-auto text-xs font-medium text-center border-b border-gray-200 dark:border-gray-700' });
+  const tablist = h('div', { role: 'tablist', 'aria-label': `${opts.title}: tabs`, class: 'ag-shell-tabs flex overflow-x-auto text-xs font-medium text-center border-b border-default-medium' });
   const body = h('div', { class: `ag-shell-body relative flex flex-col min-h-0 ${opts.height ?? 'h-80'}` });
   const root = h('section', {
-    class: 'ag-shell ag-shell-pane flex flex-col overflow-hidden border border-gray-200 rounded-lg shadow-sm dark:border-gray-700',
+    class: 'ag-shell ag-shell-pane flex flex-col overflow-hidden border border-default-medium rounded-lg shadow-sm',
     'data-shell': opts.id, 'aria-label': opts.title,
   }, bar, tablist, body);
 
@@ -221,7 +198,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
     const f = opts.files.find((x) => x.id === id);
     const btn = h('button', {
       type: 'button', role: 'tab', id: `${uid}-tab-${id}`, 'aria-controls': `${uid}-panel-${id}`, 'data-shell-tab': id,
-      class: 'inline-flex items-center gap-1.5 px-3 py-2 font-mono border-b-2 border-transparent rounded-t-lg whitespace-nowrap hover:text-gray-900 hover:border-gray-300 dark:hover:text-gray-100',
+      class: 'inline-flex items-center gap-1.5 px-3 py-2 font-mono border-b-2 touch:min-h-11 border-transparent rounded-t-lg whitespace-nowrap hover:text-heading hover:border-gray',
       onclick: () => show(id, true),
     }, id === TERMINAL ? '❯_ terminal' : f!.label, f?.provenance ? h('span', { class: `${BADGE} ${PROVENANCE[f.provenance].cls}`, 'data-provenance': f.provenance }, PROVENANCE[f.provenance].label) : null);
     tabBtn.set(id, btn);
@@ -246,14 +223,14 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
   function fileBar(f: ShellFile, code: () => string): HTMLElement {
     const copyBtn = h('button', { type: 'button', class: BTN, 'data-shell-copy-file': f.id }, 'Copy');
     copyBtn.addEventListener('click', () => void copy(code(), copyBtn));
-    return h('div', { class: 'ag-shell-filebar flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 text-xs border-b border-gray-200 dark:border-gray-700', 'data-shell-filebar': f.id },
-      h('span', { class: 'font-mono text-gray-900 break-all dark:text-gray-100' }, f.path ?? f.label),
+    return h('div', { class: 'ag-shell-filebar flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 text-xs border-b border-default-medium', 'data-shell-filebar': f.id },
+      h('span', { class: 'font-mono text-heading break-all' }, f.path ?? f.label),
       f.provenance ? h('span', { class: `${BADGE} ${PROVENANCE[f.provenance].cls}`, 'data-provenance': f.provenance, title: f.why ?? '' }, PROVENANCE[f.provenance].label) : null,
       h('span', { class: MUTED }, LANG_LABEL[f.lang]),
       h('span', { class: 'flex-1' }),
       ...(f.links ?? []).map((l) => (l.href
         ? h('a', { href: l.href, class: LINK, title: l.title, 'data-shell-link': l.kind, ...(/^https?:/.test(l.href) ? { target: '_blank', rel: 'noopener' } : {}) }, l.label)
-        : h('span', { class: `${BADGE} bg-white text-gray-700 border border-dashed border-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600`, title: l.title, 'data-shell-link': l.kind }, l.label))),
+        : h('span', { class: `${BADGE} bg-neutral-primary-medium text-body-strong border border-dashed border-gray`, title: l.title, 'data-shell-link': l.kind }, l.label))),
       copyBtn);
   }
   function renderFile(f: ShellFile): void {
@@ -268,7 +245,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
     } else if (f.render && f.lang === 'markdown') {
       const art = h('article', { class: 'ag-markdown px-4 py-3 text-sm', 'data-shell-doc': f.id });
       art.innerHTML = renderDoc(text, f.render).html;
-      enhanceBlocks(art);
+      void renderFigures(art);
       content.append(art);
     } else if (f.lang === 'json') {
       // a JSON file is the JSON view: Compact, Pretty or Tree, its paths, Maximize
@@ -276,6 +253,8 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
       jsonViews.get(f.id)?.destroy();
       jsonViews.set(f.id, mountJsonView(content, { text, title: f.path ?? f.label, fill: true, attrs: { 'data-shell-json': f.id, ...(f.attrs ?? {}) } }));
     } else {
+      // not codeBlockHtml: that block brings a bar and a Copy of its own, and a file already stands in the
+      // shell's frame, under fileBar, which names it, links it and copies it; the lines are the same ones
       const pre = h('pre', { class: 'ag-shell-code ag-shell-file', tabindex: 0, 'data-code-lang': f.lang, 'data-shell-numbers': '', 'aria-label': f.path ?? f.label, ...(f.attrs ?? {}) });
       pre.append(h('code'));
       pre.firstElementChild!.innerHTML = codeLinesHtml(text, f.lang);
@@ -303,13 +282,13 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
   // ---------- the terminal ----------
   const log = h('div', { class: 'ag-shell-log flex-1 min-h-0 overflow-auto px-3 py-2 font-mono text-xs space-y-1', role: 'log', 'aria-live': 'polite', 'aria-label': 'Terminal output', tabindex: 0, 'data-shell-log': '' });
   const input = h('input', {
-    type: 'text', id: `${uid}-input`, class: 'ag-shell-input flex-1 min-w-24 p-0 font-mono text-xs bg-transparent border-0 focus:ring-0 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400',
+    type: 'text', id: `${uid}-input`, class: 'ag-shell-input flex-1 min-w-24 p-0 font-mono text-xs bg-transparent border-0 focus:ring-0 text-heading placeholder-body-subtle',
     autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off', 'data-shell-input': '',
     placeholder: 'JSON input, example, or help',
   });
   const runBtn = h('button', { type: 'button', class: BTN_PRIMARY, 'data-shell-run': '' }, 'Run');
   const promptText = h('span', { class: 'ag-shell-prompt min-w-0 truncate font-mono text-xs font-semibold', 'aria-hidden': 'true', 'data-shell-prompt': '' });
-  const promptLine = h('div', { class: 'ag-shell-promptline flex items-center gap-2 px-3 py-2 border-t border-gray-200 dark:border-gray-700' },
+  const promptLine = h('div', { class: 'ag-shell-promptline flex items-center gap-2 px-3 py-2 border-t border-default-medium' },
     h('label', { for: input.id, class: 'sr-only' }, 'Command'), promptText, input, runBtn);
   const promptOf = () => `${opts.runner?.prompt() ?? 'shell'} ❯`;
   if (opts.runner) {
@@ -343,7 +322,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
     const cmd = parseCommand(text);
     if (cmd.kind === 'noop') return null;
     history.push(text);
-    log.append(h('div', { class: 'flex gap-2', 'data-shell-echo': '' }, h('span', { class: 'ag-shell-prompt shrink-0 font-semibold' }, promptOf()), h('span', { class: 'break-all text-gray-900 dark:text-gray-100' }, text.trim())));
+    log.append(h('div', { class: 'flex gap-2', 'data-shell-echo': '' }, h('span', { class: 'ag-shell-prompt shrink-0 font-semibold' }, promptOf()), h('span', { class: 'break-all text-heading' }, text.trim())));
     if (st.tab !== TERMINAL && opts.runner && cmd.kind !== 'open') show(TERMINAL, true);
     let out: RunOutcome | null = null;
     switch (cmd.kind) {
@@ -449,7 +428,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
   function applyMax(): void {
     root.toggleAttribute('data-max', st.max);
     maxBtn.setAttribute('aria-pressed', String(st.max));
-    maxBtn.textContent = st.max ? 'Restore' : 'Maximise';
+    maxBtn.textContent = st.max ? 'Restore' : 'Maximize';
     maxBtn.title = st.max ? 'Restore (Escape)' : 'Fill the window';
     if (st.max) window.addEventListener('keydown', onKey, true); else window.removeEventListener('keydown', onKey, true);
   }

@@ -4,7 +4,8 @@ import algorithms.«weighted-quick-union».algorithm
 # Weighted quick-union, the parents of the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/weighted-quick-union/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_one_site`: onLists 1 [] = [0]

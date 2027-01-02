@@ -19,6 +19,13 @@ parts are enough for the ear to believe in a hall. Schroeder's answer is six sho
 2. Take the mean of the combs.
 3. Send it through the allpass filters, one after another.
 
+```math
+c_n = x_n + g\,c_{n-D}, \qquad r_n = \frac{1}{K} \sum_{k=1}^{K} c_n^{(k)}
+```
+
+A comb adds to the sample its own value of D samples ago times its gain g. What goes on to the allpass
+filters, r, is the mean of the K combs.
+
 ## complexity-interpretation
 
 One product for each comb and two for each allpass filter, for every sample. The length of the hall costs

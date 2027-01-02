@@ -4,7 +4,8 @@ import algorithms.«dynamic-range-compressor».algorithm
 # Dynamic range compressor, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/dynamic-range-compressor/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_loud_then_soft`: Answers (-20) [4, 1] [1, 2] [3, 4] [-20, -20, 0, 0, 0, 0, -20, -20, -20] [0, 0, 15, 45, 105, 225, 675, 2025, 6075] [1, 1, 2, 4, 8, 16, 64, 256, 1024]

@@ -11,8 +11,8 @@ const decode = (s) => s.replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, e) => ({ amp
 const encode = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 /** Text a reader reads: it holds a word, not only a symbol, a number or a unit. */
 const worded = (s) => /\p{L}{2,}/u.test(s);
-/** A literal of an expression that is prose and not an identifier: a space, a capital or a sentence mark. */
-export const prose = (s) => worded(s) && !/^[#./]|^https?:|[{}=<>]|--|^[a-z]+-[a-z-]+$|^\$/.test(s.trim()) && (/\s/.test(s) || /^[A-Z][a-z]/.test(s));
+/** A literal of an expression that is prose and not an identifier: a space, a capital or a sentence mark; '. Space runs it' goes on after a name, './x' is a path. */
+export const prose = (s) => worded(s) && !/^[#/]|^\.\S|^https?:|[{}=<>]|--|^[a-z]+-[a-z-]+$|^\$/.test(s.trim()) && (/\s/.test(s) || /^[A-Z][a-z]/.test(s));
 
 const TOKEN = /<!--[\s\S]*?-->|<![^>]*>|<\/?[a-zA-Z](?:[^>"']|"[^"]*"|'[^']*')*>/g;
 const ATTR = /([:@\w.-]+)="([^"]*)"/g;

@@ -19,7 +19,7 @@ import type { LabClient } from '../livebook/client';
 import { paperHref } from './links';
 import { mountHooks } from './hooks-panel';
 import { BADGE } from '../ui/shell-model';
-import { BTN, BTN_PRIMARY, h, MUTED, PANEL_H } from './ui';
+import { BTN, BTN_PRIMARY, FIELD, h, MUTED, NOTE, PANEL_H } from './ui';
 import { fieldText, fieldValue, typedAsNumbers } from './input-field';
 
 export type Mode = 'run' | 'live' | 'step';
@@ -62,8 +62,7 @@ const draftKey = (c: Contract) => `algoglyph:draft:${c.id}:v${c.version}`;
 const GOOD = 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300';
 const BAD = 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300';
 const WARN = 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300';
-const NEUTRAL = 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
-const INPUT = 'block w-full p-1.5 text-xs font-mono text-gray-900 bg-gray-50 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white';
+const NEUTRAL = 'bg-neutral-tertiary-medium text-body-strong';
 
 /** A badge here can hold a sentence, so it wraps on a phone instead of running past the panel. */
 const WRAPPING = BADGE.replace('whitespace-nowrap', 'max-w-full');
@@ -96,35 +95,35 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
 
   // ---------- structure ----------
   const modeBtns = (['run', 'live', 'step'] as Mode[]).map((m) => h('button', {
-    type: 'button', class: `px-3 py-1.5 text-xs font-medium border border-gray-200 first:rounded-s-lg last:rounded-e-lg aria-pressed:bg-primary-700 aria-pressed:text-white aria-pressed:border-primary-700 bg-white text-gray-900 hover:bg-gray-100 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700`,
+    type: 'button', class: 'btn-segment btn-xs',
     'data-contract-mode-button': m, 'aria-pressed': 'false', disabled: m === 'live' && c.runtime.mode !== 'live',
     onclick: () => setMode(m),
-  }, m === 'run' ? 'Run' : m === 'live' ? 'Live' : 'Step'));
+  }, m === 'run' ? 'On demand' : m === 'live' ? 'Live' : 'Step'));
   const runBtn = h('button', { type: 'button', class: BTN_PRIMARY, 'data-contract-run': '', title: 'Run the edited Rhai (Ctrl/Cmd-Enter)', onclick: () => void run() }, '▶ Run');
-  const maxBtn = h('button', { type: 'button', class: BTN, 'data-contract-max': '', 'aria-pressed': 'false', onclick: () => setMax(!state.max) }, 'Maximise');
+  const maxBtn = h('button', { type: 'button', class: BTN, 'data-contract-max': '', 'aria-pressed': 'false', onclick: () => setMax(!state.max) }, 'Maximize');
   const freshBadge = h('span', { 'data-contract-fresh': 'none' });
   const epistemic = h('span', { 'data-epistemic': 'not-verified' });
   const controls = h('div', { class: 'grid grid-cols-2 gap-2', 'data-contract-controls': '' });
-  const pre = h('ul', { class: 'space-y-0.5 text-xs', 'data-contract-preconditions': '' });
+  const pre = h('ul', { class: 'space-y-0.5 sentence', 'data-contract-preconditions': '' });
   const verdict = h('div', { class: 'space-y-1 text-xs', 'data-contract-verdict': 'none', 'aria-live': 'polite' });
-  const own = h('p', { class: MUTED, 'data-contract-own-check': 'none' });
+  const own = h('p', { class: NOTE, 'data-contract-own-check': 'none' });
   const exercises = h('div', { class: 'flex flex-wrap gap-1.5', 'data-contract-exercises': '' });
-  const task = h('p', { class: 'p-2 text-sm text-gray-900 rounded-lg bg-primary-50 dark:bg-gray-700 dark:text-white', role: 'status', 'data-contract-exercise-task': 'none', hidden: true });
+  const task = h('p', { class: 'p-2 sentence text-heading rounded-lg bg-primary-50 dark:bg-neutral-secondary-strong', role: 'status', 'data-contract-exercise-task': 'none', hidden: true });
   const cases$ = h('div', { class: 'space-y-0.5 text-xs', 'data-contract-cases-result': '' });
-  const svgHost = h('div', { class: 'p-2 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700', 'data-contract-preview': '', 'data-contract-svg': '', 'data-fresh': 'false' });
+  const svgHost = h('div', { class: 'p-2 bg-neutral-primary-medium border border-default-medium rounded-lg', 'data-contract-preview': '', 'data-contract-svg': '', 'data-fresh': 'false' });
   const slider = h('input', { type: 'range', min: '0', max: '0', value: '0', class: 'w-full', 'data-contract-step': '', 'aria-label': 'Probe to show' }) as HTMLInputElement;
   slider.addEventListener('input', () => { setStep(Number(slider.value)); });
   const stepBack = h('button', { type: 'button', class: BTN, 'data-contract-step-back': '', onclick: () => setStep(state.step - 1) }, '◀ Back');
   const stepNext = h('button', { type: 'button', class: BTN, 'data-contract-step-next': '', onclick: () => setStep(state.step + 1) }, 'Next ▶');
   const playBtn = h('button', { type: 'button', class: BTN, 'data-contract-play': '', onclick: () => togglePlay() }, 'Replay');
   const stepRow = h('div', { class: 'flex flex-wrap items-center gap-2', 'data-contract-step-row': '' }, stepBack, slider, stepNext, playBtn);
-  const cap = h('p', { class: 'text-xs text-gray-700 dark:text-gray-300', 'data-contract-caption': '' });
+  const cap = h('p', { class: 'sentence text-body-strong', 'data-contract-caption': '' });
   const draftNote = h('span', { class: MUTED, 'data-contract-draft': 'none' });
   const discardBtn = h('button', { type: 'button', class: BTN, 'data-contract-discard': '', onclick: () => discardDraft() }, 'Discard draft');
   const resetBtn = h('button', { type: 'button', class: BTN, 'data-contract-reset': '', onclick: () => { host.setSource(host.original()); } }, 'Reset to the repository');
 
   const lean = contract.evidence.lean;
-  const evidence = h('details', { class: 'text-xs text-gray-700 dark:text-gray-300', 'data-contract-evidence': '' },
+  const evidence = h('details', { class: 'text-xs text-body-strong', 'data-contract-evidence': '' },
     h('summary', { class: 'cursor-pointer select-none' }, 'Evidence and honesty'),
     h('ul', { class: 'mt-1 space-y-1 list-disc ps-4' },
       h('li', { 'data-contract-lean': c.formal.relation_to_rhai }, lean
@@ -136,7 +135,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
       h('li', { 'data-contract-digest': contract.digest }, `Contract v${contract.version} ${contract.digest.slice(0, 19)}…, runtime crate ${contract.versions.runtime_crate ?? '?'}, entry schema ${contract.versions.entry_schema}.`),
       h('li', {}, 'Tests: ', contract.evidence.tests.join(', '), '; browser audit ', contract.evidence.e2e, '; gate ', contract.evidence.gate, '.'),
       h('li', {}, 'Your draft stays in this browser (localStorage); nothing is uploaded.')));
-  const pedagogy = h('details', { class: 'text-xs text-gray-700 dark:text-gray-300', 'data-contract-pedagogy': '' },
+  const pedagogy = h('details', { class: 'text-xs text-body-strong', 'data-contract-pedagogy': '' },
     h('summary', { class: 'cursor-pointer select-none' }, 'What to learn and what goes wrong'),
     h('p', { class: 'mt-1 font-medium' }, 'Objectives'),
     h('ul', { class: 'list-disc ps-4' }, ...decl.pedagogy.objectives.map((o) => h('li', {}, o))),
@@ -160,9 +159,9 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     pedagogy, evidence);
   const right = h('div', { class: 'min-w-0 space-y-2' }, svgHost, stepRow, cap);
   const el = h('section', {
-    class: 'ag-ide-contract min-h-0 max-h-72 overflow-y-auto bg-white border-t border-gray-200 dark:bg-gray-800 dark:border-gray-700',
+    class: 'ag-ide-contract min-h-0 max-lg:flex-1 lg:max-h-72 overflow-y-auto bg-neutral-primary-medium border-t border-default-medium',
     'aria-label': 'Algorithm contract', 'data-ide-contract': contract.id, 'data-contract-version': String(contract.version), 'data-contract-mode': state.mode,
-  }, h('div', { class: 'grid gap-3 p-3 lg:grid-cols-2' }, left, right), h('div', { class: 'p-3 border-t border-gray-200 dark:border-gray-700' }, hooks.el));
+  }, h('div', { class: 'grid gap-3 p-3 lg:grid-cols-2' }, left, right), h('div', { class: 'p-3 border-t border-default-medium' }, hooks.el));
 
   // ---------- input controls, derived from the package's own reference request ----------
   const fields: { name: string; read(): unknown; set(v: unknown): void }[] = [];
@@ -173,7 +172,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
       const isList = typedAsNumbers(v);
       const id = `contract-in-${name}`;
       const field = h('input', {
-        id, class: INPUT, 'data-contract-input': name, type: typeof v === 'number' ? 'number' : 'text',
+        id, class: FIELD, 'data-contract-input': name, type: typeof v === 'number' ? 'number' : 'text',
         'aria-label': `${name}${isList ? ' (comma separated)' : ''}`,
       }) as HTMLInputElement;
       const read = (): unknown => fieldValue(v, field.value);
@@ -181,7 +180,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
       set(v);
       field.addEventListener('input', () => { input = readInput(); onInputChanged(); });
       fields.push({ name, read, set });
-      controls.append(h('label', { class: `${Array.isArray(v) ? 'col-span-2' : ''} text-xs text-gray-600 dark:text-gray-400`, for: id }, name, field));
+      controls.append(h('label', { class: `${Array.isArray(v) ? 'col-span-2' : ''} text-xs text-body-muted`, for: id }, name, field));
     }
     input = readInput();
     inputText = JSON.stringify(input);
@@ -331,11 +330,11 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     el.classList.toggle('z-[70]', state.max);
     // open hooks need room for the editor and its report side by side; the section gives way before
     // the algorithm's own source does, which keeps its least height
-    el.classList.toggle('max-h-72', !state.max && !state.hooks);
-    el.classList.toggle('max-h-[60vh]', !state.max && Boolean(state.hooks));
+    el.classList.toggle('lg:max-h-72', !state.max && !state.hooks);
+    el.classList.toggle('lg:max-h-[60vh]', !state.max && Boolean(state.hooks));
     el.classList.toggle('max-h-none', state.max);
     maxBtn.setAttribute('aria-pressed', String(state.max));
-    maxBtn.textContent = state.max ? 'Restore (Esc)' : 'Maximise';
+    maxBtn.textContent = state.max ? 'Restore (Esc)' : 'Maximize';
     modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.contractModeButton === state.mode)));
     stepRow.classList.toggle('hidden', state.mode !== 'step');
     const isFresh = fresh();
@@ -349,7 +348,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     const failing = new Map((current?.failures ?? []).map((f) => [f.validator, f.message]));
     pre.replaceChildren(...c.preconditions.map((p) => {
       const bad = failing.get(p.id);
-      return h('li', { 'data-precondition': p.id, 'data-state': bad ? 'fail' : 'ok', class: bad ? 'text-red-700 dark:text-red-400' : 'text-gray-700 dark:text-gray-300' },
+      return h('li', { 'data-precondition': p.id, 'data-state': bad ? 'fail' : 'ok', class: bad ? 'text-red-700 dark:text-red-400' : 'text-body-strong' },
         `${bad ? '✗' : '✓'} ${p.statement}${bad ? ` Refused: ${bad}.` : ''}`);
     }));
 
@@ -358,7 +357,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     verdict.dataset.contractVerdict = !current ? 'none' : current.status === 'ok' ? (v!.ok ? 'ok' : 'violated') : current.status;
     verdict.dataset.fresh = String(isFresh);
     verdict.replaceChildren();
-    if (!current) verdict.append(h('p', { class: MUTED }, 'Run the script to be judged by the independent oracle.'));
+    if (!current) verdict.append(h('p', { class: NOTE }, 'Run the script to be judged by the independent oracle.'));
     else if (current.status !== 'ok') verdict.append(h('p', { class: 'text-red-700 dark:text-red-400', role: 'alert', 'data-contract-error': current.status }, current.status === 'precondition' ? `Not run: ${current.message}` : `The script did not run: ${current.message}`));
     else if (v!.ok) verdict.append(badgeFor(GOOD, `Oracle: all ${c.properties.length} properties hold`), h('span', { class: MUTED }, ` ${isFresh ? '' : '(for the previous run)'}`));
     else {
@@ -392,9 +391,9 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     svgHost.dataset.contractShown = String(Math.min(upto, frames.length));
     const picture = current?.status === 'ok' ? drawn(viewFor(contract.registry.adapter), current, upto, state.step, state.mode, c.walk?.stepWord) : null;
     if (!picture) {
-      svgHost.replaceChildren(h('p', { class: MUTED, 'data-contract-empty': '' }, current ? 'Nothing to draw: the run was refused.' : 'Run the script: the picture is drawn from the trace it emits.'));
+      svgHost.replaceChildren(h('p', { class: NOTE, 'data-contract-empty': '' }, current ? 'Nothing to draw: the run was refused.' : 'Run the script: the picture is drawn from the trace it emits.'));
     } else if ('error' in picture) {
-      svgHost.replaceChildren(h('p', { class: 'text-xs text-red-700 dark:text-red-400', role: 'alert', 'data-contract-trace-error': '' }, `The trace cannot be drawn: ${picture.error}`));
+      svgHost.replaceChildren(h('p', { class: 'sentence text-red-700 dark:text-red-400', role: 'alert', 'data-contract-trace-error': '' }, `The trace cannot be drawn: ${picture.error}`));
     } else {
       svgHost.innerHTML = picture.svg;
     }

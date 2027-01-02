@@ -4,7 +4,8 @@ import algorithms.«graham-scan».algorithm
 # Graham scan, the hulls of the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/graham-scan/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_square_with_a_middle`: graham (List.map pointOf [[0, 0], [2, 0], [4, 0], [4, 4], [2, 2], [0, 4]]) = List.map pointOf [[0, 0], [4, 0], [4, 4], [0, 4]]

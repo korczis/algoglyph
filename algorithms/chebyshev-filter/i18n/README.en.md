@@ -33,6 +33,13 @@ The gain at the frequency w, with the band's edge at 1, is 1/√(1 + e²·T(w)²
 4. For an even order turn the first section down by the ripple.
 5. Send every sample through all sections, each keeping two numbers for the next sample.
 
+```math
+k = \tan \frac{\pi f_c}{f_s}
+```
+
+Here k is the tangent of the angle of the band's edge, which is `cutoff` over `sample_rate` as a part of
+half a turn.
+
 ## Assumptions
 
 - samples holds 1 to 1024 numbers within ±1e6, and highpass is true or false.

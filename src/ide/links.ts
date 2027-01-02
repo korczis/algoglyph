@@ -5,8 +5,9 @@
 // facts (virtual:code-docs, scripts/lib/vite-sources.mjs) and the names file
 // (sources/names.json); nothing is listed here. Pure: test/ide-links.test.ts passes fixtures.
 import { escapeHtml } from './languages';
+import { recordHref } from './records';
 
-/** The repository on GitHub, where a document's relative link and an ADR or rule file open. */
+/** The repository on GitHub, where a document's relative link to a file without a page opens. */
 export const REPO = 'https://github.com/korczis/algoglyph/blob/main/';
 /** The published site: a link into it is followed inside the page (its hash route). */
 export const SITE = 'https://korczis.github.io/algoglyph/';
@@ -99,20 +100,23 @@ export interface NameSources {
 export function nameIndex(src: NameSources): Name[] {
   const out: Name[] = [];
   for (const e of src.entries) {
-    out.push({ text: e.title, href: `#/p/${e.id}`, title: e.summary ?? e.title, kind: 'plate' });
+    out.push({ text: e.title, href: `#/p/${e.id}`, title: e.summary || e.title, kind: 'plate' });
   }
   for (const t of src.tools) {
     out.push({ text: t, href: toolHref(t), title: `The MCP tool ${t}`, kind: 'tool' });
     out.push({ text: t.replace(/^algoglyph_/, 'algoglyph.').replaceAll('_', '.'), href: toolHref(t), title: `The capability behind the MCP tool ${t}`, kind: 'tool' });
   }
   for (const a of src.adrs) {
-    out.push({ text: `ADR ${a.n}`, href: `${REPO}${a.path}`, title: a.title, kind: 'adr' });
+    out.push({ text: `ADR ${a.n}`, href: recordHref(a.path) ?? `${REPO}${a.path}`, title: a.title, kind: 'adr' });
   }
-  for (const r of src.rules) out.push({ text: r.id, href: `${REPO}${r.path}`, title: r.title, kind: 'rule' });
+  for (const r of src.rules) out.push({ text: r.id, href: recordHref(r.path) ?? `${REPO}${r.path}`, title: r.title, kind: 'rule' });
   return out;
 }
 
 const reEscape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** What a word is made of: a name inside a longer word, Czech or not, is no name. */
+const WORD = '\\wÀ-ž';
 
 export interface Linker {
   /** Plain text as HTML, each name's first occurrence a link. */
@@ -123,14 +127,14 @@ export interface Linker {
 
 /**
  * A linker over `names` for one document: longest name first, whole words only, case kept, each
- * name linked once, and never `self` (the page the document is about).
+ * name linked once, and never `self` (the page the document is about), nor a shorter name inside its own.
  */
 export function linker(names: readonly Name[], opts: { self?: string; ids?: readonly string[] } = {}): Linker {
-  const usable = names.filter((n) => n.text.length > 1 && n.href !== opts.self);
+  const usable = names.filter((n) => n.text.length > 1);
   const byText = new Map(usable.map((n) => [n.text, n]));
   const ids = new Map((opts.ids ?? []).map((id) => [id, `#/p/${id}`]));
   const sorted = [...byText.keys()].sort((a, b) => b.length - a.length);
-  const re = sorted.length ? new RegExp(`(?<![\\w.-])(${sorted.map(reEscape).join('|')})(?![\\w-]|\\.\\w)`, 'g') : null;
+  const re = sorted.length ? new RegExp(`(?<![${WORD}.-])(${sorted.map(reEscape).join('|')})(?![${WORD}-]|\\.[${WORD}])`, 'g') : null;
   const done = new Set<string>();
   return {
     text(raw) {
@@ -139,7 +143,7 @@ export function linker(names: readonly Name[], opts: { self?: string; ids?: read
       let at = 0;
       for (const m of raw.matchAll(re)) {
         const n = byText.get(m[1])!;
-        if (done.has(n.href)) continue;
+        if (n.href === opts.self || done.has(n.href)) continue;
         done.add(n.href);
         html += escapeHtml(raw.slice(at, m.index));
         html += anchor(n, escapeHtml(m[1]));
@@ -149,7 +153,7 @@ export function linker(names: readonly Name[], opts: { self?: string; ids?: read
     },
     code(raw) {
       const n = byText.get(raw);
-      if (n && n.kind !== 'plate') return n;
+      if (n && n.kind !== 'plate') return n.href === opts.self ? null : n;
       const href = ids.get(raw);
       return href && href !== opts.self ? { text: raw, href, title: `The plate ${raw}`, kind: 'plate' } : null;
     },
@@ -164,14 +168,20 @@ export function anchor(n: Pick<Name, 'href' | 'title' | 'kind'>, inner: string):
 
 /**
  * Where a document's own link leads: a link into the published site becomes the site's hash
- * route, a relative one the file on GitHub (resolved against the document's path), an anchor
- * stays, and anything else is kept as written.
+ * route, a relative one the file's own page (src/ide/records.ts) or the file on GitHub (resolved
+ * against the document's path), an anchor stays, and anything else is kept as written.
  */
 export function resolveDocLink(href: string, docPath: string): { href: string; external: boolean } {
   if (href.startsWith(SITE)) {
     const rest = href.slice(SITE.length);
+    // a page of its own, which each language has under its root, and a file: neither is a screen of the app
+    if (/^(?:docs|papers|blog)\//.test(rest)) return { href: `./${rest}`, external: false };
+    if (/^(?:cs|api)\/|^[^#?]+\.[a-z]+$/.test(rest)) return { href, external: false };
     return { href: rest.startsWith('#') ? rest : `#/${rest}`.replace(/^#\/#/, '#'), external: false };
   }
+  // a file of the repository by its full address is the file, and may have a page here
+  const own = href.startsWith(REPO) ? recordHref(href.slice(REPO.length).split('#')[0]) : null;
+  if (own) return { href: `${own}${/#.*$/.exec(href)?.[0] ?? ''}`, external: false };
   if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return { href, external: /^https?:/i.test(href) };
   if (href.startsWith('#')) return { href, external: false };
   const dir = docPath.split('/').slice(0, -1);
@@ -179,5 +189,7 @@ export function resolveDocLink(href: string, docPath: string): { href: string; e
     if (part === '..') dir.pop();
     else if (part !== '.' && part !== '') dir.push(part);
   }
-  return { href: `${REPO}${dir.join('/')}`, external: true };
+  const [path, anchor] = dir.join('/').split('#');
+  const page = recordHref(path);
+  return page ? { href: `${page}${anchor ? `#${anchor}` : ''}`, external: false } : { href: `${REPO}${dir.join('/')}`, external: true };
 }

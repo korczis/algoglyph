@@ -22,8 +22,8 @@ export const view: ContractView = {
     const y = (v: number): number => H / 2 - (v / top) * (H / 2 - 6);
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The samples as bars, the reach of each window as a pale band and the medians as a line" viewBox="0 0 ${W} ${H}" class="w-full h-auto">`
       + shown.map((u) => `<rect class="fill-green-100 dark:fill-green-900" x="${f(u.n * slot)}" width="${f(slot)}" y="${f(y(u.high))}" height="${f(Math.max(1, y(u.low) - y(u.high)))}"/>`).join('')
-      + `<line class="stroke-gray-300 dark:stroke-gray-600" x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}"/>`
-      + samples.map((v, n) => `<line class="stroke-gray-500 dark:stroke-gray-400" stroke-width="3" x1="${x(n)}" x2="${x(n)}" y1="${H / 2}" y2="${f(y(v))}"/>`).join('')
+      + `<line class="stroke-gray" x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}"/>`
+      + samples.map((v, n) => `<line class="stroke-body-subtle" stroke-width="3" x1="${x(n)}" x2="${x(n)}" y1="${H / 2}" y2="${f(y(v))}"/>`).join('')
       + `<polyline fill="none" class="stroke-green-600 dark:stroke-green-500" stroke-width="2" points="${shown.map((u) => `${x(u.n)},${f(y(u.value))}`).join(' ')}"/>`
       + shown.map((u) => `<circle class="fill-green-600 dark:fill-green-500" data-sample="${f(u.n)}" cx="${x(u.n)}" cy="${f(y(u.value))}" r="3"/>`).join('')
       + '</svg>';

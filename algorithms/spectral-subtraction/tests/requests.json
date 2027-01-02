@@ -1,7 +1,7 @@
 {
   "requests": [
     {"id":"no-power-of-two","input":{"samples":[1,2,3,4,5,6],"frame":6,"quiet":6,"over":1,"floor":0},"refused":"the length of a frame must be a power of two, 4 or more"},
-    {"id":"quiet-too-short","input":{"samples":[1,2,3,4],"frame":4,"quiet":3,"over":1,"floor":0},"refused":"the quiet part must hold a whole frame and lie within the signal"},
+    {"id":"quiet-too-short","input":{"samples":[1,2,3,4],"frame":4,"quiet":3,"over":1,"floor":0},"refused":"the quiet part must hold a whole frame and lie within the signal","schema":"3 is below the minimum 4"},
     {"id":"silence","input":{"samples":[0,0,0,0,0],"frame":4,"quiet":4,"over":1,"floor":0}},
     {"id":"odd-length","input":{"samples":[1,-1,2,-2,5,7,-3],"frame":4,"quiet":5,"over":1,"floor":0.2}},
     {"id":"all-noise-all-kept","input":{"samples":[1,-1,1,-1,1,-1,1,-1],"frame":8,"quiet":8,"over":10,"floor":1}},

@@ -42,6 +42,12 @@ u zdroje a u nedosažených.
 4. Když celé kolo nezmění nic, skončete: vzdálenosti jsou konečné.
 5. Pokud V-té kolo stále něco mění, zdroj dosáhne na záporný cyklus. Najdete ho chůzí po rodičích zpět od naposled změněného vrcholu.
 
+```math
+d_v \leftarrow \min(d_v, d_u + w_{uv})
+```
+
+Hrana z u do v s váhou w sníží vzdálenost svého konce, když je cesta přes ni levnější.
+
 ## Předpoklady
 
 - vertices je celé číslo od 1 do 100; edges je seznam nejvýš 2 000 celočíselných trojic [odkud, kam, váha] s oběma konci od 0 do vertices − 1 a s |váhou| ≤ 1 000 000; a source je jeden z vrcholů.

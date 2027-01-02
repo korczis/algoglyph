@@ -21,6 +21,12 @@ the note dies away, with a peak that rides on the closing edge, and it becomes t
 4. Walk down the four stages, each giving its share of the input and of what it holds.
 5. Give every stage the second half of its step.
 
+```math
+g = \tan \frac{\pi f_c}{f_s}
+```
+
+The pull g is the tangent of the angle of the cut-off, pi times the cut-off over the sample rate.
+
 ## complexity-interpretation
 
 Ten products a sample, whatever the resonance. A new cut-off costs a tangent and two divisions besides, which is

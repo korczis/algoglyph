@@ -114,6 +114,22 @@ describe('readInReach', () => {
     vi.stubGlobal('fetch', async (u: string) => new Response(u));
     expect(await (await readInReach(URL_, signal())).text()).toBe(URL_);
     vi.useFakeTimers();
+    // with a network, a request that is lost is made again, and so is one that is never answered
+    vi.stubGlobal('navigator', { onLine: true });
+    let asked = 0;
+    vi.stubGlobal('fetch', (u: string, { signal: s }: { signal: AbortSignal }) => {
+      asked++;
+      if (asked === 1) return Promise.reject(new TypeError('Failed to fetch'));
+      if (asked === 3) return new Promise((_, no) => { s.addEventListener('abort', () => no(s.reason as Error)); });
+      return Promise.resolve(new Response(u));
+    });
+    const again = readInReach(URL_, signal());
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(await (await again).text()).toBe(URL_);
+    const heardAgain = readInReach(URL_, signal());
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(await (await heardAgain).text()).toBe(URL_);
+    expect(asked).toBe(4);
     const slept = browserReach.pause(SETTLE_MS, signal());
     await vi.advanceTimersByTimeAsync(SETTLE_MS);
     await slept;

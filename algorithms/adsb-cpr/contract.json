@@ -1,0 +1,205 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "adsb-cpr",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "two-whole-position-reports",
+          "statement": "even and odd are each 28 hexadecimal digits of an airborne position report: format 17, type 9 to 18, its parity whole. Its latitude and its longitude may be any numbers of 17 bits, 0 to 131071."
+        },
+        {
+          "id": "one-aircraft-even-then-odd",
+          "statement": "even is an even report and odd an odd one, both of the same aircraft."
+        },
+        {
+          "id": "one-count-of-longitude-zones",
+          "statement": "The two latitudes lie between the poles and have the same count of longitude zones. A pair past a pole, or across one of the 58 latitudes where that count changes, has no position and is refused."
+        },
+        {
+          "id": "newest-odd-yes-or-no",
+          "statement": "newest_odd is true or false."
+        }
+      ],
+      "oracle": "every-two-zones-tried",
+      "properties": [
+        "address-and-height-of-the-reports",
+        "nearest-zones-of-both-reports",
+        "longitude-zones-of-the-latitude",
+        "place-of-the-newest-report"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "two-rounds-of-zones"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for a model of its own on whole numbers, that the rounded difference finds the zones of both reports whenever the two places lie less than half of 1/(n(n − 1)) of a turn apart, that no other zones lay them so near, that two reports of one place always lie so near for 2 to 60 zones, and two of an aircraft that moved as long as it moved less than a stated part of a turn, and that in its zone a report gives back the place sent to half a step of its 17 bits. It proves that what damage adds to the remainder of a frame depends on the damage alone, that one wrong bit in a whole frame is found and two are never taken for one, and that Gillham's code has one code for each of its 1280 heights. For every reference case it proves the parities, the address, the height, the zones and the place as parts of a turn counted from 0; that half a turn is −180 degrees is not stated. How many zones of longitude a latitude has is given to Lean and not proved, so nothing is proved of the refusals past a pole and across a change of that count. Nothing proves that an aircraft flew little enough between two reports, anything about degrees or rounding in floating point, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.ModeS",
+          "title": "ADS-B position decoding, the reference cases stated to Lean",
+          "statement": "let e := ({even_bytes} : List Nat).foldl (256 * · + ·) 0; let o := ({odd_bytes} : List Nat).foldl (256 * · + ·) 0; let f := if {newest} = 1 then o else e; syndrome (bits 88 (e >>> 24)) (BitVec.ofNat 24 e) = 0#24 ∧ syndrome (bits 88 (o >>> 24)) (BitVec.ofNat 24 o) = 0#24 ∧ [field e 53 1, field o 53 1, field e 8 24, field o 8 24] = [0, 1, {aircraft}, {aircraft}] ∧ (if field f 47 1 = 1 then some (squitterHeight (field f 40 12)) else height (field f 40 6 * 128 + field f 46 6)) = {height?} ∧ ({rows} : List Int) = [index 60 (field e 54 17) (field o 54 17) % 60, index 60 (field e 54 17) (field o 54 17) % 59] ∧ ({columns} : List Int) = [index {zones} (field e 71 17) (field o 71 17) % {zones}, index {zones} (field e 71 17) (field o 71 17) % max ({zones} - 1) 1] ∧ ({latitude_turn} : List Int) = [fix (60 - {newest}) (({rows} : List Int)[{newest}]!) (field f 54 17), (60 - {newest}) * parts] ∧ ({longitude_turn} : List Int) = [fix (max ({zones} - {newest}) 1) (({columns} : List Int)[{newest}]!) (field f 71 17), max ({zones} - {newest}) 1 * parts]",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "- n * b + 65536, 131072)",
+          "replace": "- n * b, 131072)"
+        },
+        "editViolates": "nearest-zones-of-both-reports",
+        "editLabel": "the rounding of the difference",
+        "stepWord": "Round",
+        "lieViolates": [
+          "address-and-height-of-the-reports"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Find the preamble by correlation and decide each bit from its two half-microsecond halves.",
+        "Check the CRC-24 parity over the first 88 bits, and flip back a single-bit error its syndrome locates, when that bit was heard doubtfully.",
+        "Combine one even and one odd compact position report into a global latitude and longitude.",
+        "Say for which pairs there is no position, and why a pair flown too far apart gives a wrong one without a warning."
+      ],
+      "misconceptions": [
+        "One report alone does not say where an aircraft is; its 17 bits give a place inside a zone, and some thirty latitudes share it.",
+        "The position is not the average of the two reports; it is the newest report's own place, and the other only tells which zone.",
+        "A parity that holds does not make a position right; two whole reports flown too far apart decode to a place hundreds of kilometres off."
+      ],
+      "exercises": [
+        {
+          "id": "round-down",
+          "prompt": "Leave out the half that is added before the floor, so that the difference is cut off and not rounded. Run the published pair: 7.92 becomes 7, and the aircraft moves to another zone. Read which property the independent oracle names.",
+          "input": {
+            "even": "8D40621D58C382D690C8AC2863A7",
+            "odd": "8D40621D58C386435CC412692AD6",
+            "newest_odd": false
+          },
+          "mutations": [
+            {
+              "find": "- n * b + 65536, 131072)",
+              "replace": "- n * b, 131072)"
+            }
+          ],
+          "violates": [
+            "nearest-zones-of-both-reports"
+          ]
+        },
+        {
+          "id": "as-many-zones-for-the-odd",
+          "prompt": "Give the odd report as many zones of longitude as the even one has. The zones are still right and the longitude is not; say why the error grows with the distance from Greenwich.",
+          "input": {
+            "even": "8DABCDEF58A6215E89275F9316DC",
+            "odd": "8DABCDEF58A625BF18505D78A744",
+            "newest_odd": true
+          },
+          "mutations": [
+            {
+              "find": "angle(fewer, columns[1]",
+              "replace": "angle(n, columns[1]"
+            }
+          ],
+          "violates": [
+            "place-of-the-newest-report"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Forget the 1000 ft below the ground that a height counts from, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "even": "8D40621D58C382D690C8AC2863A7",
+            "odd": "8D40621D58C386435CC412692AD6",
+            "newest_odd": false
+          },
+          "mutations": [
+            {
+              "find": "* 25 - 1000;",
+              "replace": "* 25;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "address-and-height-of-the-reports"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(1) per frame: a CRC over 88 bits and a few divisions"
+  },
+  "declarations_digest": "sha256:339cb89c509f4c321abef3dc404d14d47c34de0988cc7f5460e57e224f079101",
+  "sources": {
+    "entry": "sha256:86212fe98c899a72af1ec51e3d7621a0329a6e18f29dad8d613497b083613243",
+    "rhai": "sha256:3731ef48bfd841ab79d93023371bee6b667d281b17cf907cf7a2aa9b13bae413",
+    "cases": "sha256:50792e436666d1b6b3c8845596a78db38f394e5a27bd952cac3684c6ad07bef4",
+    "readme": "sha256:86212fe98c899a72af1ec51e3d7621a0329a6e18f29dad8d613497b083613243",
+    "lean": "sha256:1b373284f64f9d9273d74665d6bf8cebaa073da05e3089e2d7887a21eef86587"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:d699deb32b6c377506b4590554cadb683582586e929d21d0d272817e3ad499c9"
+    }
+  },
+  "registry": {
+    "validators": [
+      "two-whole-position-reports",
+      "one-aircraft-even-then-odd",
+      "one-count-of-longitude-zones",
+      "newest-odd-yes-or-no"
+    ],
+    "oracle": "every-two-zones-tried",
+    "properties": [
+      "address-and-height-of-the-reports",
+      "nearest-zones-of-both-reports",
+      "longitude-zones-of-the-latitude",
+      "place-of-the-newest-report"
+    ],
+    "adapter": "two-rounds-of-zones"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/adsb-cpr/algorithm.lean",
+      "digest": "sha256:1b373284f64f9d9273d74665d6bf8cebaa073da05e3089e2d7887a21eef86587",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 10 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:339cb89c509f4c321abef3dc404d14d47c34de0988cc7f5460e57e224f079101"
+    }
+  ],
+  "digest": "sha256:2b0ee0fe2619d9e1d4a0a0199589bd3a5ae5252d75785bfee374361933de1a74"
+}

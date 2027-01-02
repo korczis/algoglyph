@@ -48,6 +48,19 @@ nultého sloupce.
 6. Když je tabulka plná, je vzdálenost v jejím rohu.
 7. Z rohu se vracej políčky, ze kterých hodnoty vzešly; prohození přeskočí řádky a sloupce, které pokrývá.
 
+```math
+x = D_{i-1,j} + 1, \qquad y = D_{i,j-1} + 1, \qquad z = D_{i-1,j-1} + c, \qquad D_{i,j} = \min(x, y, z, s)
+```
+
+Čtyři nabídky jsou smazání x, vložení y, ponechání (c = 0) nebo náhrada (c = 1) znaku z a prohození s.
+
+```math
+s = D_{k-1,l-1} + (i - k - 1) + 1 + (j - l - 1)
+```
+
+Prohození s řádkem k a sloupcem l přičte k políčku před nimi jednu úpravu za sebe a jednu za každý znak
+mezi nimi.
+
 ## Předpoklady
 
 - a i b jsou řetězce nejvýš o 64 znacích, což je mez, kterou balíček udává, a variant je unrestricted, nebo restricted.
@@ -101,7 +114,7 @@ délky; řetězce, jejichž délky se liší víc, než dovoluješ, tabulku nepo
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/damerau-levenshtein), zvol **Step** a
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/damerau-levenshtein), zvol **Krok** a
 spusť referenční požadavek níže. Postup ponechá tři písmena, prohodí `ie` na `ei` a poslední dvě zase
 ponechá: vzdálenost 1. Pak nastav řetězce na `ca` a `abc` a změň variantu; vzdálenost přejde ze 2 na 3.
 

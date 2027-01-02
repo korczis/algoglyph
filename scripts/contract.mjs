@@ -3,8 +3,8 @@
 //
 //   node scripts/contract.mjs                    judge every contract: schema, registry ids, the package,
 //                                                the derived README, the cases, the Lean file, contract.json
-//   node scripts/contract.mjs --base <rev>       the same, and the packages without a refused request are
-//                                                none that <rev> did not list (lib/refused-requests.mjs)
+//   node scripts/contract.mjs --base <rev>       the same, and the two lists that only shrink hold no package
+//                                                that <rev> did not list (lib/refused-requests.mjs, lib/refusals.mjs)
 //   node scripts/contract.mjs --write            compile algorithms/<id>/contract.json (npm run contract) and the
 //                                                link from a refusal to the precondition it breaks (lib/refusals.mjs)
 //   node scripts/contract.mjs --negative-control refuse each planted defect, on copies (run in verify and CI)
@@ -67,7 +67,7 @@ if (args.includes('--write')) {
   if (bad.length) { for (const b of bad) console.error(`  ${b.name}: ${b.errors.join(' | ') || 'not refused'}`); fail(`${bad.length} control(s) not refused`); }
   say(`${results.length - ids.length - 2} planted defect(s) refused across ${ids.length} package(s)`);
 } else {
-  const errors = [...verify(ROOT), ...refusalErrors(ROOT), ...withoutErrors(ROOT, base)];
+  const errors = [...verify(ROOT), ...refusalErrors(ROOT, base), ...withoutErrors(ROOT, base)];
   if (errors.length) { for (const e of errors) console.error(`  ${e}`); fail(`${errors.length} refusal(s)`); }
   say(`${ids.length} contract(s) hold: ${ids.join(', ')}`);
 }

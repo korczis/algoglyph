@@ -27,7 +27,7 @@ translates:
   param.links: "sha256:d10e36eab6a44464"
   param.source: "sha256:34eb35af2bc4a5af"
   motivation: "sha256:8101e0a5f640daea"
-  steps: "sha256:7e6c5e63c81284eb"
+  steps: "sha256:e44a62338d868fea"
   complexity-interpretation: "sha256:14f58e13b7acacb0"
   experiment: "sha256:9e5af7d433d49241"
   teaching: "sha256:e71baf6de3f76dd6"
@@ -136,6 +136,14 @@ jakmile zná většinu grafu, vede skoro každý odkaz, který sleduje, zpátky.
 5. Nalezené vrcholy jsou nové čelo. Skonči, když úroveň nenajde žádný.
 
 Vrchol, který žádná úroveň nenajde, má vzdálenost -1: od zdroje k němu žádné odkazy nevedou.
+
+```math
+\alpha\,m_f > m_u, \qquad \beta\,n_f < n
+```
+
+K hledání zdola se přejde, když je odkazů m z rostoucího čela krát alpha víc než odkazů do dosud
+nedosažených vrcholů. Shora se hledá zase, když je velikost zmenšujícího se čela krát beta menší než
+počet vrcholů n.
 
 ## complexity-interpretation
 

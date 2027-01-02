@@ -18,29 +18,13 @@ import { wasmExports, watListing } from '../../src/ide/wasm-abi.ts';
 import { parseReasons, toolName } from './algorithm-tools.mjs';
 import { loadCatalogue } from './catalogue.mjs';
 import { labTools } from './lab-tools.mjs';
+import { names, trackedFiles } from './record-names.mjs';
+
+export { names, trackedFiles };
 
 const ID = 'virtual:code-docs';
 const RESOLVED = `\0${ID}`;
 export const NAMES_FILE = NAMES_FILE_PATH;
-const SKIP = new Set(['node_modules', 'dist', 'target', '.git', '.ai/local']);
-
-/** The tracked files (git ls-files), else every file outside the build and dependency folders. */
-export function trackedFiles(root) {
-  try {
-    return execFileSync('git', ['ls-files', '-z'], { cwd: root, maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'ignore'] }).toString('utf8').split('\0').filter(Boolean);
-  } catch {
-    const out = [];
-    const walk = (dir) => {
-      for (const d of readdirSync(join(root, dir), { withFileTypes: true })) {
-        const rel = dir ? `${dir}/${d.name}` : d.name;
-        if (SKIP.has(rel) || SKIP.has(d.name)) continue;
-        if (d.isDirectory()) walk(rel); else out.push(rel);
-      }
-    };
-    walk('');
-    return out;
-  }
-}
 
 /** The repository as src/ide/sources.ts reads it. */
 export function repoTree(root, files = trackedFiles(root)) {
@@ -58,23 +42,6 @@ export function repoTree(root, files = trackedFiles(root)) {
       return files.filter((f) => f.startsWith(d));
     },
   };
-}
-
-const front = (text) => /^---\n([\s\S]*?)\n---/.exec(text)?.[1] ?? '';
-const field = (fm, key) => (new RegExp(`^${key}:\\s*"?(.*?)"?\\s*$`, 'm').exec(fm)?.[1] ?? '');
-
-/** The ADRs and project rules, by what a document calls them, with the file that holds each. */
-export function names(root, files = trackedFiles(root)) {
-  const read = (f) => readFileSync(join(root, f), 'utf8');
-  const adrs = files.filter((f) => /^\.ai\/repo\/adrs\/\d{4}-.*\.md$/.test(f)).map((f) => {
-    const fm = front(read(f));
-    return { n: /(\d{4})-/.exec(f)[1], title: field(fm, 'title'), path: f };
-  });
-  const rules = files.filter((f) => /^\.ai\/repo\/rules\/project\/[^/]+\.v\d+\.md$/.test(f)).map((f) => {
-    const fm = front(read(f));
-    return { id: field(fm, 'id'), title: field(fm, 'title'), path: f };
-  }).filter((r) => r.id);
-  return { adrs, rules };
 }
 
 const sha256 = (text) => createHash('sha256').update(text, 'utf8').digest('hex');

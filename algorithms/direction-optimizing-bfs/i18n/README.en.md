@@ -40,6 +40,14 @@ The runtime stops a script at 200 million operations. A deep search that stays b
 
 A vertex no level finds has distance -1: no links lead to it from the source.
 
+```math
+\alpha\,m_f > m_u, \qquad \beta\,n_f < n
+```
+
+The search turns up when the links m out of a growing frontier, times alpha, outnumber the links into
+the vertices not yet reached. It turns down when the size of a shrinking frontier, times beta, is below
+the number n of vertices.
+
 ## Assumptions
 
 - links is a list of 1 to 4096 lists, one per vertex, each naming vertices from 0 to one less than the number of lists, with at most 65536 links from one vertex and 200000 in all; source is a vertex; alpha is an integer from 0 to 1000000 and beta one from 1 to 1000000; links back to the same vertex, repeated links, cycles and vertices the source does not reach are allowed.

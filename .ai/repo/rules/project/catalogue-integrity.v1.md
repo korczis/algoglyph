@@ -34,7 +34,8 @@ keeps private names and locators out of it.
   entry that states another mode is refused.
 - What a plate takes from its reader is derived, never authored: `npm run inputs` runs every live
   plate and writes `catalogue/inputs.json` (its controls, and each input that changes the run: a
-  press, a drag, an orbit, a passing pointer, the keys, a gamepad, the microphone, a camera frame).
+  press, a drag, an orbit, a passing pointer, the keys, a gamepad, the microphone, a camera frame),
+  and whether it publishes a chart, which decides whether its page keeps a column for one.
   A plate that takes otherwise than its record, handles a gesture that changes nothing, or declares
   a control none of its code reads is refused by its file. An entry's `interaction` says what a
   reader sees change; it is written after reading the plate, never from a template, and one that

@@ -4,7 +4,8 @@ import algorithms.«rabin-karp».algorithm
 # Rabin–Karp, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/rabin-karp/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_reference_request`: rkMatches 256 13 (codes "it has not been easy, but it has been worth it: we have been here before") (codes "been") = [11, 33, 56] ∧ (rkHits 256 13 (codes "it has not been easy, but it has been worth it: we have been here before") (codes "been")).length = 4 ∧ rollHashes 256 13 (codes "it has not been easy, but it has been worth it: we have been here before") (codes "been").length = windowHashes 256 13 (codes "it has not been easy, but it has been worth it: we have been here before") (codes "been").length

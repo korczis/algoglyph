@@ -26,6 +26,9 @@ Production answered 404 for all of them, and a wrong address showed GitHub's own
   `robots.txt` or by submitting it.
 - **The 404 page never loops.** It forwards only to the site root, only for a path that is a route
   without its `#/` or that carries a route in its fragment, and never from the root itself.
+- **Not answered is not missing.** On a deployed site only 404 and 410 say that an address does not
+  resolve. A 429, a 5xx or a dropped connection is asked again within a bound, and an address never
+  answered is a finding that names its status: no page counts as seen that was not.
 
 # Failure behaviour
 
@@ -36,4 +39,5 @@ overflows, fails axe or forwards wrongly is a finding, and a finding blocks the 
 # Verification
 
 `node scripts/site-files-check.mjs` (`--static` without the browser, `--url <base>` for a deployed
-site), `node scripts/site-files-check.mjs --negative-control`, `test/site-files.test.ts`.
+site), `node scripts/site-files-check.mjs --negative-control`, `test/site-files.test.ts`,
+`test/production-fetch.test.ts`.

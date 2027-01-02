@@ -4,7 +4,8 @@ import algorithms.«inverse-transform-sampling».algorithm
 # Inverse transform sampling, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/inverse-transform-sampling/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_three_bars`: Answers [0, 1, 2, 4] [1, 5, 2] 16 [1, 4, 8, 12, 14] [1, 6, 8, 2, 3] [2, 5, 5, 1, 1]

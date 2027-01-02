@@ -23,7 +23,7 @@ translates:
   param.uniforms: "sha256:c853754693da3fa9"
   param.weights: "sha256:d57216103dd2d242"
   motivation: "sha256:c02673027cd320ca"
-  steps: "sha256:dd408b744bfa558d"
+  steps: "sha256:4c8ca4a54c3cbe35"
   complexity-interpretation: "sha256:616628767f2fce7f"
   experiment: "sha256:d7bf43cc8b48db6a"
   teaching: "sha256:3f7ebf4a33689aa1"
@@ -108,6 +108,13 @@ pořadí čísel.
 2. Roztáhni číslo od 0 do 1 na celek vah.
 3. Půlením najdi sloupec, ve kterém ho průběžný součet přeroste.
 4. Jdi do sloupce tak daleko, jaký díl jeho váhy je zbytek čísla.
+
+```math
+x = e_i + \frac{u W - S_i}{w_i}\,(e_{i+1} - e_i)
+```
+
+Číslo u se roztáhne na celkovou váhu W. Co z něj zbude po součtu S sloupců před sloupcem i, děleno váhou
+toho sloupce, říká, jak daleko mezi oběma hranami e sloupce x leží.
 
 ## complexity-interpretation
 

@@ -13,7 +13,7 @@ authored_by: "agent (Claude Opus 5.6)"
 
 > **Koncept.** Napsal agent (Claude Opus 5.6); zatím jej nezkontroloval žádný člověk.
 
-Dolní nebo horní propust, která nechá své zesílení vlnit v mezích daného zvlnění, a za to padá strměji.
+Dolní nebo horní propust, která nechá své zesílení vlnit v mezích zadaného zvlnění (`ripple`), a za to padá strměji.
 
 ## Proč na tom záleží
 
@@ -32,6 +32,12 @@ Zesílení na frekvenci w, je-li okraj pásma 1, je 1/√(1 + e²·T(w)²), kde 
 3. Pro lichý `order` udělej sekci s pólem na ose; pro každou zrcadlenou dvojici sekci se dvěma.
 4. Pro sudý řád ztlum první sekci o zvlnění.
 5. Pošli každý vzorek všemi sekcemi; každá si pro další vzorek nechá dvě čísla.
+
+```math
+k = \tan \frac{\pi f_c}{f_s}
+```
+
+Tady k je tangens úhlu okraje pásma, tedy podílu `cutoff` a `sample_rate` z půl otáčky.
 
 ## Předpoklady
 

@@ -96,7 +96,18 @@ const ANYONES = [
   '![pixel](https://example.invalid/pixel.png)', '',
 ].join('\n');
 
+/** A cell whose result holds a table of distances but no map to lay it on: drawn as a grid of its own size, and named so. */
+export async function auditGrid(p, { base, where, fail, until }) {
+  await p.goto(`${base}#/book/cell/algoglyph.floyd-warshall`, { waitUntil: 'load' });
+  await p.click('[data-evaluate-all]', { timeout: LAB_START_MS });
+  if (!(await until(() => document.querySelector('[data-view="grid"] canvas'), null, LAB_START_MS))) { fail(`${where} grid`, 'the distances of Floyd-Warshall are not drawn as a grid'); return; }
+  const said = await p.evaluate(() => { const f = document.querySelector('[data-view="grid"]'); return [f.querySelector('canvas').getAttribute('aria-label'), f.querySelector('figcaption').textContent]; });
+  const [rows, columns] = (/(\d+) by (\d+)/.exec(said[0]) ?? []).slice(1);
+  if (!(rows > 1) || rows !== columns || !said[1].includes(`${rows} × ${columns}`)) fail(`${where} grid`, `the grid is named ${JSON.stringify(said)}`);
+}
+
 export async function auditProse(p, { base, where, fail, until, axe, overflow, names, shot }) {
+  await auditGrid(p, { base, where, fail, until });
   const at = `${where} prose`;
   const judge = () => p.evaluate(judgeDoc, { sel: PROSE, names, self: '' });
   // the names file is read after the first paint: a tool in a code span is linked from it
@@ -121,7 +132,8 @@ export async function auditProse(p, { base, where, fail, until, axe, overflow, n
   const seen = await p.evaluate((s) => ({
     names: document.querySelectorAll(`${s} [data-name-link]`).length,
     cells: document.querySelectorAll(`${s} td`).length, imgs: document.querySelectorAll(`${s} img`).length, ran: window.__ran === 1,
-    hrefs: [...document.querySelectorAll(`${s} a`)].map((a) => a.getAttribute('href')).filter((x) => !/^(https?:\/\/|#\/)/.test(x)),
+    // what the page itself links for a name (an ADR's own page) is no address of the document's
+    hrefs: [...document.querySelectorAll(`${s} a`)].filter((a) => !(a.dataset.nameLink && /^\.\/docs\/(adr|rules)\/[\w-]+\/$/.test(a.getAttribute('href')))).map((a) => a.getAttribute('href')).filter((x) => !/^(https?:\/\/|#\/)/.test(x)),
   }), PROSE);
   if (seen.cells !== 2) fail(at, `the planted table has ${seen.cells} cells, not 2`);
   if (seen.imgs || seen.ran || seen.hrefs.length || away.length) fail(at, `a document from anyone reached further than its text: ${JSON.stringify({ ...seen, away })}`);

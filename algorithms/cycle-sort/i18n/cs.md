@@ -129,7 +129,7 @@ Mez počítá srovnání a zápisy do pole. Každá výchozí pozice spočítá 
 
 ## experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/cycle-sort), zvol **Step** a spusť referenční požadavek níže, pak čti každou výchozí pozici: klíč, který držela, zápisy jejího cyklu a její srovnání. Potom spusť `[2, 3, 4, 5, 1]`: jeden cyklus o pěti zápisech.
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/cycle-sort), zvol **Krok** a spusť referenční požadavek níže, pak čti každou výchozí pozici: klíč, který držela, zápisy jejího cyklu a její srovnání. Potom spusť `[2, 3, 4, 5, 1]`: jeden cyklus o pěti zápisech.
 
 ```json input
 {"keys":[29,10,14,37,13,5,41,22,10,33,18,7]}
@@ -141,7 +141,7 @@ Nech žáky napsat seřazený seznam pod vstup a zakroužkovat pozice, které se
 
 ## accessibility
 
-Obrázek kreslí jeden řádek na výchozí pozici: šedé pásmo nad pozicemi před ní, světle jantarové pásmo nad zbytkem, tmavší jantarový pruh tak dlouhý, kolik zápisů má cyklus, a zelenou značku na výchozí pozici. Nic není řečeno jen barvou: popisek pod obrázkem uvádí výchozí pozici, její klíč, zápisy jejího cyklu nebo to, že klíč už byl na místě, a její srovnání slovy a čísly. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může řazení sledovat pozici po pozici. Posuvník Step se ovládá šipkami.
+Obrázek kreslí jeden řádek na výchozí pozici: šedé pásmo nad pozicemi před ní, světle jantarové pásmo nad zbytkem, tmavší jantarový pruh tak dlouhý, kolik zápisů má cyklus, a zelenou značku na výchozí pozici. Nic není řečeno jen barvou: popisek pod obrázkem uvádí výchozí pozici, její klíč, zápisy jejího cyklu nebo to, že klíč už byl na místě, a její srovnání slovy a čísly. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může řazení sledovat pozici po pozici. Posuvník Krok se ovládá šipkami.
 
 ## objective.writes-out-of-place
 

@@ -33,6 +33,12 @@ Every edge points forward in the order, so when a vertex's turn comes nothing ca
 4. Go through the row from left to right. If the vertex has a distance, see for each edge out of it whether going over it reaches its head more cheaply, and lower the distance there.
 5. At the end of the row all distances are final.
 
+```math
+d_v \leftarrow \min(d_v, d_u + w_{uv})
+```
+
+The edge from u to v with the weight w lowers the distance of its head when the way over it is cheaper.
+
 ## Assumptions
 
 - vertices is an integer from 1 to 300; edges is a list of at most 3,000 integer triples [from, to, weight] with both ends from 0 to vertices − 1, |weight| ≤ 1,000,000 and no directed cycle; and source is one of the vertices.

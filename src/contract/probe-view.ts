@@ -33,7 +33,7 @@ export function probeSvg(v: ProbeView): string {
   const out: string[] = [];
   v.keys.forEach((k, i) => {
     const found = hit && hit.mid === i;
-    const cls = found ? 'fill-green-600 dark:fill-green-500' : 'fill-gray-300 dark:fill-gray-600';
+    const cls = found ? 'fill-green-600 dark:fill-green-500' : 'fill-gray';
     out.push(`<rect class="${cls}" data-key="${i}" x="${num(i * cw + 0.5)}" y="${num(y(k))}" width="${num(Math.max(cw - 1, 0.5))}" height="${num(46 - y(k))}"/>`);
   });
   out.push(`<line class="stroke-red-600 dark:stroke-red-400" stroke-dasharray="4 3" x1="0" x2="${W}" y1="${num(y(v.key))}" y2="${num(y(v.key))}" data-key-line="${num(v.key)}"/>`);

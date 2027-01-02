@@ -27,6 +27,7 @@ texts:
   "Write a block": "Napište si blok"
   "A function becomes a block of a flow: its typed inputs, outputs and controls follow as you type.": "Z funkce se stane blok toku: typované vstupy, výstupy a ovládací prvky se mění, jak píšete."
   Skip to content: Přeskočit na obsah
+  Loading the page…: Stránka se načítá…
   Top: Horní lišta
   Open the catalogue: Otevřít katalog
   Search the catalogue: Hledat v katalogu
@@ -50,7 +51,7 @@ texts:
   Coverage: Pokrytí
   Papers: Články
   Wings: Křídla
-  "% live": "% živých"
+  "% live": " % živých"
   Collapse: Sbalit
   Expand: Rozbalit
   Labs: Laboratoře
@@ -58,7 +59,7 @@ texts:
   "Every plate is seeded: the URL reproduces the picture. Readouts are measured from the running simulation.": "Každá tabule má semínko: adresa URL obnoví týž obrázek. Údaje se měří z běžící simulace."
   Breadcrumb: Drobečková navigace
   New ·: Novinka ·
-  tools for Claude Code: nástrojů pro Claude
+  tools for Claude Code: nástrojů MCP
   From intent to result: Od záměru k výsledku
   See how an algorithm works.: Podívejte se, jak algoritmus pracuje.
   Trust the answer it gives.: A věřte výsledku, který dá.
@@ -90,10 +91,11 @@ texts:
   wings,: křídel,
   live plates: živých tabulí
   Each picture is a plate running its own code in your browser. Point at one, focus it or press Run to watch it move; Expand opens it with its controls.: Každý obrázek je tabule, která ve vašem prohlížeči spouští vlastní kód. Najeďte na ni, vyberte ji klávesnicí nebo stiskněte Spustit a uvidíte ji v pohybu; Rozbalit ji otevře i s ovládáním.
+  ". Space runs it here, arrow keys move between cards.": ". Mezerník ji spustí zde, šipky přecházejí mezi kartami."
   wing. Space runs it, arrow keys move between wings.: (křídlo). Mezerník ji spustí, šipky přecházejí mezi křídly.
   "Planned: no plate runs yet": "V plánu: zatím žádná tabule neběží"
   live: živých
-  "% of the": "% křídla"
+  "% of the": " % křídla"
   wing is live: je živých
   All: Všech
   Claude Code, in three steps: Claude Code ve třech krocích
@@ -241,8 +243,11 @@ texts:
   Compare in: "Porovnat:"
   Live plates: Živé tabule
   Planned: V plánu
+  Planned entries: Položky v plánu
+  Show more: Zobrazit další
+  Show all: Zobrazit všech
   Shelves: Police
-  "% of these entries are live": "% těchto položek je živých"
+  "% of these entries are live": " % těchto položek je živých"
   Open,: Otevřít,
   compared: k porovnání
   Showing: Zobrazeno
@@ -254,12 +259,10 @@ texts:
   Filter by status: Filtrovat podle stavu
   Live: Živé
   PL.: TAB.
-  bespoke plate: samostatná tabule
   Complexity: Složitost
   In the lab: V laboratoři
-  Read the entry: Přečíst položku
   Nothing here matches: Nic tu neodpovídá
-  Search looks in titles, summaries, tags and shelf names, with accents and case ignored.: Hledá se v názvech, popisech, štítcích a názvech polic, bez ohledu na diakritiku a velikost písmen.
+  Search looks in titles, summaries, tags and shelf names, with accents and case ignored.: Hledá se v názvech, popisech, štítcích a názvech polic, bez ohledu na diakritiku, velikost písmen a pád.
   Clear the filters: Zrušit filtry
   "Say what you want computed. The page reads the intent, derives a plan from the declared steps and the facts of your data, draws it, and runs it in your browser: no server, no key, no model. Every step, binding and number below comes from that plan and that run, and the export reproduces them.": "Řekněte, co chcete spočítat. Stránka přečte záměr, z deklarovaných kroků a vlastností vašich dat odvodí plán, nakreslí ho a spustí ve vašem prohlížeči: bez serveru, bez klíče, bez modelu. Každý krok, vazba i číslo níže pochází z tohoto plánu a běhu a export je zopakuje."
   MCP connection: Připojení MCP
@@ -282,6 +285,9 @@ texts:
   Reset view: Obnovit pohled
   Defaults: Výchozí
   Full screen: Celá obrazovka
+  Exit full screen: Ukončit celou obrazovku
+  More: Další možnosti
+  Try it over MCP: Vyzkoušet přes MCP
   Previous and next live plate: Předchozí a následující živá tabule
   "Previous:": "Předchozí:"
   "Next:": "Další:"
@@ -356,6 +362,10 @@ texts:
   Readouts appear once the plate runs.: Údaje se objeví, jakmile tabule běží.
   This picture, reproducibly: Tento obrázek, opakovatelně
   Copy link: Kopírovat odkaz
+  Copy: Kopírovat
+  Copy the code: Zkopírovat kód
+  Terminal: Terminál
+  All tools: Všechny nástroje
   A copied link carries your data.: Zkopírovaný odkaz nese vaše data.
   Your arm, by camera: Vaše paže kamerou
   "Show one arm from the side, or your head, trunk and arms. A pose model finds the shoulder, elbow and wrist on this device: no picture is stored or sent, and no point enters a link.": "Ukažte jednu paži z boku, nebo hlavu, trup a paže. Model pózy najde rameno, loket a zápěstí v tomto zařízení: žádný snímek se neukládá ani neposílá a žádný bod se nedostane do odkazu."
@@ -404,7 +414,7 @@ texts:
   Always true: Vždy platí
   Limits: Meze
   Bounds: Meze složitosti
-  counting: počítá se
+  counting: "co se počítá:"
   Claims: Tvrzení
   Experiments: Experimenty
   "Try:": "Zkusit:"

@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { readOwed } from '../scripts/lib/algo-complete.mjs';
-import { folderTools, judgeFolders, judgeTools, overCeilings, OWES_PACKAGE, parseReasons, withOwed } from '../scripts/lib/algorithm-tools.mjs';
+import { folderTools, judgeFolders, judgeTools, labReasons, overCeilings, OWES_PACKAGE, parseReasons, withOwed } from '../scripts/lib/algorithm-tools.mjs';
 
 const rhai = (id: string, path: string) => ({ id, cell: { origin: { kind: 'rhai', path } } });
 const rust = (id: string, catalogue: string[] = []) => ({ id, catalogue, cell: { origin: { kind: 'rust' } } });
@@ -61,6 +61,19 @@ describe('algorithm folders: which served tool belongs to which folder', () => {
       'stale reason for algoglyph.graph.dijkstra: it names dijkstra now', 'stale reason for algoglyph.gone: it is not served']);
     expect(judgeTools([rust('algoglyph.y', ['nobody'])], entries, new Map())).toEqual(['algoglyph.y names the entry nobody, which the catalogue does not have']);
     expect([...parseReasons('algoglyph.graph.import-csv: a parser\n').reasons]).toEqual([['algoglyph.graph.import-csv', 'a parser']]);
+  });
+
+  it('derives the reason of a tool that runs a lab, with the entries that owe a tool of their own, and lets nobody write it', () => {
+    const lab = { id: 'algoglyph.lab.sorting', catalogue: [], cell: { origin: { kind: 'rust', lab: 'sorting' } } };
+    const all = [...caps.filter((c) => c.id !== 'algoglyph.kepler-orbits'), lab], entries = new Set(['euclid-gcd', 'one-euro-filter', 'maze-runner', 'timsort']);
+    const derived = labReasons(all, (id) => (id === 'sorting' ? ['euclid-gcd', 'timsort', 'pdqsort'] : []));
+    expect([...derived]).toEqual([['algoglyph.lab.sorting',
+      'runs every live entry of the lab sorting beside the others (cell.origin.lab); with a tool of its own: 1 of 3, owed: 2']]);
+    expect(judgeTools(all, entries, new Map(), derived)).toEqual([]);
+    expect(judgeTools(all, entries, new Map([['algoglyph.lab.sorting', 'each entry has its own tool']]), derived))
+      .toEqual(['stale reason for algoglyph.lab.sorting: it runs a lab, and its reason is derived']);
+    // the file of the repository states none of them
+    expect([...parseReasons(readFileSync('config/tool-entry-reasons.txt', 'utf8')).reasons.keys()].filter((id) => id.startsWith('algoglyph.lab.'))).toEqual([]);
   });
 
   it('reads the reasons file and refuses a malformed or a repeated line', () => {

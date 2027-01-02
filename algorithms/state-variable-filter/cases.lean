@@ -4,7 +4,8 @@ import algorithms.«state-variable-filter».algorithm
 # State-variable filter, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/state-variable-filter/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_quarter_rate`: Answers [1, 1] [1, 1, 1, 1] [1, 1, 1, 1] [4, 0, 0, 0] [4, 4, 4, 8, 0, -8, 8, -16, 8, -8, 0, 8] [3, 3, 3, 3, 1, 3, 9, 9, 9, 9, 1, 9]

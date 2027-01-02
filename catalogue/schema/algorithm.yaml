@@ -72,7 +72,7 @@ parts:
     suffix: .test.ts
     required: [live]
     legacy: ['test/{id}.test.ts', 'test/{id}-*.test.ts']
-    doc: Tests of this algorithm, found by the vitest glob algorithms/*/tests/**/*.test.ts. Reference values come from an independent source (rule project.no-fake-science).
+    doc: Tests of this algorithm, found by the vitest glob `algorithms/*/tests/**/*.test.ts`. Reference values come from an independent source (rule project.no-fake-science).
   benches:
     path: benches
     kind: dir

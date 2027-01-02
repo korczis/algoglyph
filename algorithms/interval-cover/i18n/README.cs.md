@@ -89,7 +89,7 @@ uspořádaná mapa, třeba ta v jádru v Rustu. Řádky stopy jsou příchody, k
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/interval-cover), zvol **Step** a
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/interval-cover), zvol **Krok** a
 spusť referenční požadavek níže: první interval čeká, další dva prodlouží prefix a třetí ho
 pohltí, a poslední pokryje okno. Pak zkus tytéž čtyři intervaly v opačném pořadí a požadavek s
 mezerou mezi 4 a 5.
@@ -127,7 +127,7 @@ samotný skript kontrolují testy a orákulum.
 Každý řádek stopy je text: interval, co udělal (behind, extends nebo waits), dosah před a po,
 pohlcené intervaly a kolik jich ještě čeká. Nic není řečeno jen barvou: čekající interval je
 nakreslený světleji a v textu kroku pod obrázkem je také pojmenovaný jako čekající, a pokrytý
-prefix nese svůj dosah jako popisek. Posuvník Step se ovládá šipkami.
+prefix nese svůj dosah jako popisek. Posuvník Krok se ovládá šipkami.
 
 ## Spuštění
 
@@ -148,11 +148,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:5c03c75356c2ba5cd26812a8828b73ecbf939d1aa3d1edbe3ed646a89f95446b` |
+| Kontrakt | verze 1, `sha256:043f406967a6310a0d17d6904fb9a46155a7092ac71193d543d53ec05b50c66a` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/interval-cover/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:17a5d072f3c9852619af0d50e167d5c11d25ece0c6b56484da6514facb0fa9f0` |
+| Balíček | `sha256:3b973d771a8e8fdd9177321c0e9fefaba8d40da3d61f388c4b4cd18eb314731b` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.5) |

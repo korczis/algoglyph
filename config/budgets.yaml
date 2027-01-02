@@ -80,7 +80,9 @@ browser:
     figures: [1, 1, 1, 1]
     book: [43, 85, 52, 117]
     flow: [394, 471, 344, 335]
-    layout: [47, 156, 33, 146]
+    # layout: with every lab's chart in both languages on top of that run, measured at load 50 to 80 on a
+    # workstation until a run logs its own
+    layout: [222, 156, 105, 170]
     offline: [28, 29, 23, 24]
     camera: [7, 26, 5, 6]
     arm: [14, 174, 14, 42]
@@ -92,3 +94,7 @@ browser:
     sources: [5, 7, 9, 13]
     coverage: [20, 14, 12, 13]
     json: [17, 53, 22, 17]
+    # targets: the phone passes only, measured at load 110 to 165 on a workstation until a run logs its own
+    targets: [229, 0, 187, 0]
+    # phone: the phone passes only, measured on a workstation until a run logs its own
+    phone: [90, 0, 90, 0]

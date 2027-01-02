@@ -39,6 +39,14 @@ The search starts at `root` and follows each vertex's edges in the order they ar
 
 The parents found last form the dominator tree; a vertex the root does not reach has none.
 
+```math
+P = \{ v : v \to w \}, \qquad Q = \{ s_u : u > w,\ u \to^{*} v \in P \}, \qquad s_w = \min(P \cup Q)
+```
+
+Vertices stand for their numbers. P holds the predecessors v of w, and Q the semidominators of the
+vertices u numbered after w that lie on the tree path to one of them. The least of all is the
+semidominator s of w.
+
 ## Assumptions
 
 - vertices is an integer from 1 to 200, root is one of them and edges is a list of at most 1000 pairs [from, to], both ends in 0 to vertices − 1; self-loops, repeated edges, cycles and vertices the root does not reach are allowed.

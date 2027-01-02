@@ -2376,6 +2376,20 @@
    "chapters": []
   },
   {
+   "id": "harris-1978-windows",
+   "title": "On the Use of Windows for Harmonic Analysis with the Discrete Fourier Transform (Proceedings of the IEEE 66(1), 51–83)",
+   "author": "Fredric J. Harris",
+   "publisher": null,
+   "year": 1978,
+   "kind": "paper",
+   "url": "https://doi.org/10.1109/PROC.1978.10837",
+   "inventoried": false,
+   "cited": 3,
+   "live": 3,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "openttd-track",
    "title": "OpenTTD — track pieces, slopes and foundations, bridges, tunnels (the game's source, src/rail_cmd.cpp, src/tunnelbridge_cmd.cpp)",
    "author": "The OpenTTD team",
@@ -2831,20 +2845,6 @@
    "year": 1986,
    "kind": "book",
    "url": "https://doi.org/10.1007/978-1-4613-8643-8",
-   "inventoried": false,
-   "cited": 2,
-   "live": 2,
-   "planned": 0,
-   "chapters": []
-  },
-  {
-   "id": "harris-1978-windows",
-   "title": "On the Use of Windows for Harmonic Analysis with the Discrete Fourier Transform (Proceedings of the IEEE 66(1), 51–83)",
-   "author": "Fredric J. Harris",
-   "publisher": null,
-   "year": 1978,
-   "kind": "paper",
-   "url": "https://doi.org/10.1109/PROC.1978.10837",
    "inventoried": false,
    "cited": 2,
    "live": 2,
@@ -5190,6 +5190,20 @@
    "chapters": []
   },
   {
+   "id": "casey-sadler-1996",
+   "title": "Modifications of the Euclidean algorithm for isolating periodicities from a sparse set of noisy measurements (IEEE Transactions on Signal Processing 44(9), 2260–2272)",
+   "author": "Stephen D. Casey, Brian M. Sadler",
+   "publisher": null,
+   "year": 1996,
+   "kind": "paper",
+   "url": "https://doi.org/10.1109/78.536682",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "newman-barkema-1999",
    "title": "Monte Carlo Methods in Statistical Physics",
    "author": "M. E. J. Newman, G. T. Barkema",
@@ -5820,6 +5834,20 @@
    "chapters": []
   },
   {
+   "id": "fischler-bolles-1981",
+   "title": "Random Sample Consensus: A Paradigm for Model Fitting with Applications to Image Analysis and Automated Cartography (Communications of the ACM 24(6), 381–395)",
+   "author": "Martin A. Fischler, Robert C. Bolles",
+   "publisher": null,
+   "year": 1981,
+   "kind": "paper",
+   "url": "https://doi.org/10.1145/358669.358692",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "flatto-1985",
    "title": "Random Shuffles and Group Representations",
    "author": "L. Flatto, A. M. Odlyzko and D. B. Wales",
@@ -6219,6 +6247,20 @@
    "year": 1979,
    "kind": "paper",
    "url": "https://doi.org/10.1109/TASSP.1979.1163209",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "sun-2021-1090-riddle",
+   "title": "The 1090 Megahertz Riddle: A Guide to Decoding Mode S and ADS-B Signals (second edition)",
+   "author": "Junzi Sun",
+   "publisher": "TU Delft OPEN",
+   "year": 2021,
+   "kind": "book",
+   "url": "https://doi.org/10.34641/mg.11",
    "inventoried": false,
    "cited": 1,
    "live": 1,

@@ -150,7 +150,7 @@ co požadavek doopravdy stál, vedle `brute_tests`, což je N krát počet paprs
 
 ## experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/ray-casting-bvh), zvol **Step** a spusť
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/ray-casting-bvh), zvol **Krok** a spusť
 referenční požadavek níže. Tři paprsky vyzkoušejí 4 trojúhelníky tam, kde hrubá síla 18, a
 kvádr testují 25krát, ve stromu o 11 uzlech. Sleduj červené kvádry: paprsek k nim dorazí, ale později než k zásahu, který už má.
 Pak nastav `split` na `none`: časy zůstanou stejné a všech 18 pokusů je zpátky. Nastav `leaf` na 16 s `median`:
@@ -171,7 +171,7 @@ kvádr, do kterého paprsek vstoupí první, nemusí obsahovat nejbližší zás
 
 `steps` ve výsledku má jeden řádek na každý kvádr nebo list: paprsek, uzel, jeho kvádr, co se s ním stalo, a
 dosud nejbližší trojúhelník, takže čtečka obrazovky může průchod sledovat i bez obrázku. Na obrázku jsou
-přeskočené kvádry čárkované, nejen barevné, a popisek říká každý výsledek slovy. Posuvník Step se ovládá
+přeskočené kvádry čárkované, nejen barevné, a popisek říká každý výsledek slovy. Posuvník Krok se ovládá
 šipkami. Plocha se otáčí tažením nebo posuvníky azimutu a výšky.
 
 ## objective.count-the-tests

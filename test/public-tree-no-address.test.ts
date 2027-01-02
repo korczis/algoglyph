@@ -8,17 +8,11 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
-
-// RFC 1918 (10/8, 172.16/12, 192.168/16) and the shared range 100.64/10 that tailnets use
-const PRIVATE_IPV4 = /(?<![\d.])(?:10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])|192\.168|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.\d{1,3}\.\d{1,3}(?![\d.]*\d)/;
-const TAILNET_HOST = /[a-z0-9-]\.ts\.net\b/i; // a host, not the suffix named in prose
-const MDNS_HOST = /(?<![\w.-])[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.local\b(?![-.\w])/i; // a host, not a file such as .envrc.local
-const KINDS: [string, RegExp][] = [['private IPv4', PRIVATE_IPV4], ['tailnet host', TAILNET_HOST], ['mDNS host', MDNS_HOST]];
+// @ts-expect-error a build script
+import { ADDRESSES, privateLines } from '../scripts/lib/private-text.mjs';
 
 /** Each line of a text that names an address, as `<line>: <kind>`; the value is not returned. */
-export function addressLines(text: string): string[] {
-  return text.split('\n').flatMap((line, i) => KINDS.filter(([, re]) => re.test(line)).map(([kind]) => `${i + 1}: ${kind}`));
-}
+const addressLines = (text: string): string[] => privateLines(text, ADDRESSES);
 
 const PUBLIC_SOURCES: Record<string, RegExp> = {
   'package-lock.json': /^https:\/\/registry\.(?:npmjs\.org|yarnpkg\.com)\//,

@@ -27,9 +27,9 @@ export const view: ContractView = {
           return `<rect class="${cls}"${mark} x="${f((n + (1 - wide) / 2) * slot)}" width="${f(slot * wide)}" y="${f(v < 0 ? middle : middle - tall)}" height="${f(tall)}"/>`;
         };
         return `<line class="stroke-gray-400 dark:stroke-gray-500" x1="0" x2="${W}" y1="${middle}" y2="${middle}"/>`
-          + samples.map((v, n) => bar(n, v, 0.9, 'fill-gray-300 dark:fill-gray-600', '')).join('')
+          + samples.map((v, n) => bar(n, v, 0.9, 'fill-gray', '')).join('')
           + shown.map((u) => bar(u.n, u[key], 0.45, tone, ` data-pass="${key}"`)).join('')
-          + `<text class="fill-gray-900 dark:fill-white" font-size="12" x="4" y="${f(LANE * lane + 14)}">${word}</text>`;
+          + `<text class="fill-heading" font-size="12" x="4" y="${f(LANE * lane + 14)}">${word}</text>`;
       }).join('')
       + '</svg>';
   },

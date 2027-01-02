@@ -35,6 +35,12 @@ klíčů a druhé pole velké jako vstup.
 3. Ber klíče v pořadí vstupu a každý zapiš na další volné místo jeho vlastního běhu v pomocném poli; další volné místo toho běhu se tím posune o jedno.
 4. Zkopíruj pomocné pole zpět do vstupního pole.
 
+```math
+s_v = \sum_{u < v} c_u
+```
+
+Úsek klíče v začíná na místě s, součtu počtů c všech menších klíčů.
+
 ## Předpoklady
 
 - range je celé číslo od 1 do 1024 a keys seznam nejvýše 4096 celých čísel, každé od 0 do range − 1, tedy deklarované meze balíčku.
@@ -89,7 +95,7 @@ větší než n, tabulka převáží, a proto radix sort dělí dlouhý klíč n
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/counting-sort), zvol **Step** a spusť
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/counting-sort), zvol **Krok** a spusť
 referenční požadavek níže, pak čti každé umístění: pozici ve vstupu, klíč a pozici v pomocném poli,
 kam se zapíše. Porovnej pozice čtyř klíčů rovných 3: rostou v pořadí vstupu. Potom klíče nejdřív
 seřaď a spusť znovu: počítadla se nezmění.
@@ -131,7 +137,7 @@ Obrázek kreslí jeden řádek na každý klíč vstupu: šedou značku na jeho 
 na pozici v pomocném poli, kam se zapíše, a čáru mezi nimi. Nic není řečeno jen barvou, protože
 popisek pod obrázkem uvádí číslo umístění, klíč, jeho pozici ve vstupu a jeho cílovou pozici slovy a
 čísly. `placed` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může rozdělování
-sledovat klíč po klíči. Posuvník Step se ovládá šipkami.
+sledovat klíč po klíči. Posuvník Krok se ovládá šipkami.
 
 ## Spuštění
 

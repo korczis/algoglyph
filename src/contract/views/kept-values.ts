@@ -20,11 +20,11 @@ export const view: ContractView = {
     const top = Math.max(0, ...all.map((u) => Math.abs(u.value))) || 1;
     const x = (m: number): string => f(((m + 0.5) / Math.max(1, all.length)) * W);
     const row = (y: number, size: number, of: (u: Step) => number, look: string): string =>
-      `<line class="stroke-gray-300 dark:stroke-gray-600" x1="0" x2="${W}" y1="${y + H / 2}" y2="${y + H / 2}"/>`
+      `<line class="stroke-gray" x1="0" x2="${W}" y1="${y + H / 2}" y2="${y + H / 2}"/>`
       + shown.map((u) => `<line class="${look}" stroke-width="3" x1="${x(u.m)}" x2="${x(u.m)}" y1="${y + H / 2}" y2="${f(y + H / 2 - (of(u) / size) * (H / 2 - 3))}"/>`).join('');
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The running sum in its register at every kept value, and the value after the differences below" viewBox="0 0 ${W} ${2 * H + GAP}" class="w-full h-auto">`
-      + `<rect class="fill-none stroke-gray-300 dark:stroke-gray-600" x="0.5" y="2.5" width="${W - 1}" height="${H - 5}"/>`
-      + row(0, half, (u) => u.sum, 'stroke-gray-500 dark:stroke-gray-400')
+      + `<rect class="fill-none stroke-gray" x="0.5" y="2.5" width="${W - 1}" height="${H - 5}"/>`
+      + row(0, half, (u) => u.sum, 'stroke-body-subtle')
       + row(H + GAP, top, (u) => u.value, 'stroke-green-600 dark:stroke-green-500')
       + shown.map((u) => `<circle class="fill-green-600 dark:fill-green-500" data-output="${f(u.m)}" cx="${x(u.m)}" cy="${f(H + GAP + H / 2 - (u.value / top) * (H / 2 - 3))}" r="3"/>`).join('')
       + '</svg>';

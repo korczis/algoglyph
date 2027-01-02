@@ -21,7 +21,7 @@ export const view: ContractView = {
     const size = Math.max(4, Math.min(24, Math.floor(W / cols)));
     const cells = frames as Cell[];
     const shown = cells.slice(0, Math.max(0, Math.min(upto, cells.length)));
-    const grid = `<rect class="fill-gray-200 dark:fill-gray-700" x="0" y="0" width="${n(cols * size)}" height="${n(rows * size)}"/>`;
+    const grid = `<rect class="fill-default-medium" x="0" y="0" width="${n(cols * size)}" height="${n(rows * size)}"/>`;
     const marks = shown.map((f, i) => {
       const tone = diagonal(cells, i) ? 'fill-green-600 dark:fill-green-500' : 'fill-amber-400 dark:fill-amber-500';
       return `<rect class="${tone}" x="${n(f.column * size + 1)}" y="${n(f.row * size + 1)}" width="${n(size - 2)}" height="${n(size - 2)}" data-traceback="${n(f.step)}"/>`;

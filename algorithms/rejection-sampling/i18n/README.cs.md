@@ -62,6 +62,13 @@ Křivka vede po rovných úsecích přes `heights`, stejně daleko od sebe od `l
 Pokus stojí dvě čísla a jeden pohled na křivku. Kolik pokusů hodnota potřebuje, je věc náhody; v průměru
 tolik, kolikrát je plocha obdélníku větší než plocha pod křivkou.
 
+```math
+N = \frac{M\,(b - a)}{\int_a^b f(x)\,dx}
+```
+
+Průměrný počet pokusů N je plocha obdélníku, vysokého M a širokého od a do b, lomeno plocha pod křivkou
+f.
+
 ## Cíle učení
 
 - Vysvětlit, proč ponechaná místa kopírují křivku.

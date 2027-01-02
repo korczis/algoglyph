@@ -2372,3 +2372,22 @@ sources:
     year: 1975
     kind: paper
     url: https://doi.org/10.1145/321879.321880
+  - id: sun-2021-1090-riddle
+    title: 'The 1090 Megahertz Riddle: A Guide to Decoding Mode S and ADS-B Signals (second edition)'
+    author: Junzi Sun
+    publisher: TU Delft OPEN
+    year: 2021
+    kind: book
+    url: https://doi.org/10.34641/mg.11
+  - id: fischler-bolles-1981
+    title: 'Random Sample Consensus: A Paradigm for Model Fitting with Applications to Image Analysis and Automated Cartography (Communications of the ACM 24(6), 381–395)'
+    author: Martin A. Fischler, Robert C. Bolles
+    year: 1981
+    kind: paper
+    url: https://doi.org/10.1145/358669.358692
+  - id: casey-sadler-1996
+    title: 'Modifications of the Euclidean algorithm for isolating periodicities from a sparse set of noisy measurements (IEEE Transactions on Signal Processing 44(9), 2260–2272)'
+    author: Stephen D. Casey, Brian M. Sadler
+    year: 1996
+    kind: paper
+    url: https://doi.org/10.1109/78.536682

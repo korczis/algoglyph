@@ -42,6 +42,13 @@ The planar frames do not hold across the antimeridian or at a pole, so a shape t
 5. Corridor: the margin is the half width minus the nearest distance.
 6. Side: inside above hysteresis plus accuracy, outside below its negative, unknown between, the ends included.
 
+```math
+s = \frac{(p - a) \cdot (b - a)}{\lvert b - a \rvert^2}, \qquad t = \min(1, \max(0, s)), \qquad d = \lvert a + t\,(b - a) - p \rvert
+```
+
+The position p is projected onto the line of the edge from a to b. The share s of the way, kept between
+the two ends, is t, and d is the distance to that point.
+
 ## Assumptions
 
 - The position is [latitude, longitude] within ±90° and ±180° in degrees times 10^7, and the three sizes are whole metres from 0 to 4294967295; size_m is 0 for a polygon.

@@ -27,7 +27,7 @@ translates:
   param.log: "sha256:3e1b35bbb8b577da"
   param.tamper: "sha256:1690877c1a1ac8e0"
   motivation: "sha256:1814586aa04067fa"
-  steps: "sha256:a3e8da7816043fcd"
+  steps: "sha256:2c92e30cef3f279a"
   complexity-interpretation: "sha256:375e7637e0da3bfe"
   experiment: "sha256:ea9ee318c96537ae"
   teaching: "sha256:0ee0785129608ca3"
@@ -90,6 +90,13 @@ otázku: sáhl někdo na záznam od chvíle, kdy jsem se díval naposled?
 5. Přeneste bloky odlišných listů.
 6. U záznamu zahašujte každou položku spolu s předchozím otiskem a otisky nechte uschovat auditora.
 7. Při auditu každý článek přepočítejte a porovnejte s uloženým i s uschovaným.
+
+```math
+h_i = H(i, b_i), \qquad h = H(h_l, h_r), \qquad c_i = H(c_{i-1}, e_i)
+```
+
+List je haš H bloku b s jeho číslem, uzel je haš levého a pravého potomka a článek c záznamu je haš
+předchozího článku a položky e.
 
 ## complexity-interpretation
 

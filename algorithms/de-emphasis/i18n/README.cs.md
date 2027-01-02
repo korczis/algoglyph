@@ -33,6 +33,19 @@ FM stanice přičítá ke zvuku `tau` mikrosekund jeho sklonu, x = y + tau·y′
 4. Pro stranu stanice nastav `boost`: vzorek a d krát jeho rozdíl od posledního.
 5. Přečti `keep`, kolik z minulosti pokaždé zůstane, a zlom (`corner`) v hertzech.
 
+```math
+d = \frac{\tau f_s}{10^6}, \qquad y_n = \frac{x_n + d\,y_{n-1}}{1 + d}
+```
+
+Časová konstanta τ v mikrosekundách se převede na d vzorků. Přijímač přičte ke vzorku d krát svůj
+poslední výstup a vydělí to jedničkou plus d.
+
+```math
+y_n = x_n + d\,(x_n - x_{n-1})
+```
+
+Stanice dělá opak: ke vzorku přičte d krát jeho rozdíl od posledního.
+
 ## Předpoklady
 
 - samples drží 1 až 1024 čísel v mezích ±1e6 a boost je true nebo false.

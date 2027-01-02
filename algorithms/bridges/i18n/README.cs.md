@@ -44,6 +44,13 @@ se vstoupilo nebo na kterou se narazilo, a při dokončení právě nalezený mo
    nedosáhne na rodiče ani výš a hrana mezi nimi je most.
 5. Přeskoč jen hranu, kterou se do vrcholu vstoupilo, ne rodiče: druhá hrana k rodiči je objížďka.
 
+```math
+l_v = \min \left( t_v, \min_{v \to u} t_u, \min_{c} l_c \right), \qquad l_c > t_v
+```
+
+Low-point l vrcholu v je nejmenší z jeho času vstupu t, z časů vstupu, kam vedou jeho hrany zpět nahoru,
+a z low-pointů jeho potomků c. Je-li low-point potomka později než vstup do v, je hrana k němu most.
+
 ## Předpoklady
 
 - vertices je celé číslo od 1 do 300, start je jeden z vrcholů 0 až vertices − 1 a edges je seznam nejvýše 600 neorientovaných hran [odkud, kam] mezi těmito vrcholy; smyčky a opakované hrany jsou povolené a třetí číslo v hraně se nečte.

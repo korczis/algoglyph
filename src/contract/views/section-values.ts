@@ -21,9 +21,9 @@ export const view: ContractView = {
     const y = (v: number): string => f(H / 2 - (v / top) * (H / 2 - 6));
     const line = (of: (u: Step) => number): string => shown.map((u) => `${x(u.n)},${y(of(u))}`).join(' ');
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The samples as bars, the values after the first section as a dashed line and after the last as a full one" viewBox="0 0 ${W} ${H}" class="w-full h-auto">`
-      + `<line class="stroke-gray-300 dark:stroke-gray-600" x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}"/>`
+      + `<line class="stroke-gray" x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}"/>`
       + samples.map((v, n) => `<line class="stroke-gray-400 dark:stroke-gray-500" stroke-width="3" x1="${x(n)}" x2="${x(n)}" y1="${H / 2}" y2="${y(v)}"/>`).join('')
-      + `<polyline fill="none" class="stroke-gray-600 dark:stroke-gray-300" stroke-width="1.5" stroke-dasharray="4 3" points="${line((u) => u.first)}"/>`
+      + `<polyline fill="none" class="stroke-body" stroke-width="1.5" stroke-dasharray="4 3" points="${line((u) => u.first)}"/>`
       + `<polyline fill="none" class="stroke-green-600 dark:stroke-green-500" stroke-width="2" points="${line((u) => u.value)}"/>`
       + shown.map((u) => `<circle class="fill-green-600 dark:fill-green-500" data-sample="${f(u.n)}" cx="${x(u.n)}" cy="${y(u.value)}" r="3"/>`).join('')
       + '</svg>';

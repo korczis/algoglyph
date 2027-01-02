@@ -12,12 +12,13 @@
 // The rows are crates/algoglyph-runtime/src/refusals.json, which the runtime embeds
 // (src/refusals.rs), so the native server and the page name the same precondition. A package whose
 // link is not known is answered as before: nothing is guessed.
+import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { VALIDATORS } from '../../src/contract/registry.mjs';
 
 export const REFUSALS = 'crates/algoglyph-runtime/src/refusals.json';
-/** Packages that were on their way to the trunk when the link came; they may lack their row until the next npm run contract. */
+/** Packages that were on their way to the trunk when the link came; they may lack their row until the next npm run contract. The list only shrinks: `--base` refuses an id the commit did not list. */
 export const UNNAMED = 'config/unnamed-preconditions.txt';
 
 /** The literals a script throws, in order; each interpolation is the placeholder `${}`. */
@@ -137,6 +138,17 @@ export const idsOf = (text) => text.split('\n').map((l) => l.replace(/#.*$/, '')
 /** The ids a list file of the tree holds; none when it is not there. */
 export const listed = (root, file) => (existsSync(join(root, file)) ? idsOf(readFileSync(join(root, file), 'utf8')) : []);
 
+/** The ids a list file holds at a commit, or null when the commit does not have it. An unknown commit throws. */
+export function listAt(root, file, rev) {
+  const git = (...args) => spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+  if (git('cat-file', '-e', `${rev}^{commit}`).status) throw new Error(`no commit ${rev}`);
+  const r = git('show', `${rev}:${file}`);
+  return r.status ? null : idsOf(r.stdout);
+}
+
+/** The ids a list gained since its base; none when the base did not have the list (null). */
+export const addedTo = (file, list, base) => (base ? list.filter((id) => !base.includes(id)).map((id) => `${file}: ${id} was added; the list only shrinks`) : []);
+
 /** Takes the lines whose id `stale` names out of a list file; says which. */
 export function prune(root, file, stale) {
   if (!stale.length) return [];
@@ -151,19 +163,48 @@ export const namedNow = (list, have, errors) => list.filter((id) => have[id] && 
 /**
  * What is wrong with the committed rows: a row that is not what the package's requests give, a row
  * of a package that needs none, a `throw` no request reaches, and a package without its row; the
- * last two are allowed to a package of `unnamed`.
+ * last two are allowed to a package of `unnamed`, which may not grow past its `base`.
  */
-export function judgeRows({ rows, errors }, have, unnamed) {
+export function judgeRows({ rows, errors }, have, unnamed, base = null) {
   const wait = new Set(unnamed);
   const out = errors.filter((e) => !wait.has(e.slice(0, e.indexOf(':'))));
   for (const id of [...new Set([...Object.keys(rows), ...Object.keys(have)])].sort()) {
     if (JSON.stringify(rows[id]) === JSON.stringify(have[id]) || (wait.has(id) && !have[id])) continue;
     out.push(`${REFUSALS}: ${id} is stale; run npm run contract`);
   }
-  return [...out, ...namedNow(unnamed, have, errors).map((id) => `${UNNAMED}: ${id} has its row now; run npm run contract`)];
+  return [...out, ...namedNow(unnamed, have, errors).map((id) => `${UNNAMED}: ${id} has its row now; run npm run contract`), ...addedTo(UNNAMED, unnamed, base)];
 }
 
-export const refusalErrors = (root) => judgeRows(derive(root), json(root, REFUSALS), listed(root, UNNAMED));
+export const refusalErrors = (root, rev = null) => judgeRows(derive(root), json(root, REFUSALS), listed(root, UNNAMED), rev ? listAt(root, UNNAMED, rev) : null);
+
+// ---- what the package itself answers ----------------------------------------------------------
+
+/** The preconditions a message names in its fixed form, `[precondition a or b: …]`. */
+const namedIn = (message) => /\[precondition ([a-z0-9-]+(?: or [a-z0-9-]+)*): /.exec(message)?.[1].split(' or ') ?? [];
+
+/**
+ * What is wrong with the answer to a request the package says must be refused (`refused` of its
+ * cases.json with a `validator`, or a request of tests/requests.json with its `refused` text).
+ * The answer is the package's own, asked as a tool: accepted, or a crash of the script, is an error
+ * like a refusal that names the wrong precondition or says something else than the file states.
+ * @param {object} r the authored request
+ * @param {string[]} ids the contract's preconditions
+ * @param {{ reason: string, message: string } | null} e the refusal, null when it was answered
+ * @param {boolean} waits the package is on `UNNAMED`: its refusal may name nothing yet
+ */
+export function judgeAnswer(r, ids, e, waits = false) {
+  const who = r.id ?? 'a request';
+  if (!e) return [`${who}: the package answers it`];
+  if (e.reason === 'script_error') return [`${who}: the script crashes instead of refusing it: ${e.message}`];
+  const out = [], want = r.schema ?? r.refused, said = e.message.replace(/ \[precondition .*$/s, ''), says = namedIn(e.message), breaks = broken(ids, asked(r));
+  if (want !== undefined && said !== want) out.push(`${who}: the tool says "${said}", the file states "${want}"`);
+  if (waits) return out;
+  // a field the request may not have and the operation limit are no precondition; nor is a throw the contract does not share
+  if (r.validator ? !says.includes(r.validator) : breaks.length && !['unknown_field', 'operation_limit'].includes(e.reason) && !says.some((n) => breaks.includes(n))) {
+    out.push(`${who}: names ${says.join(', ') || 'nothing'}, breaks ${r.validator ?? breaks.join(', ')}: ${e.message}`);
+  }
+  return out;
+}
 
 /** Writes the rows and shortens the list; returns what was written and what could not be read. */
 export function writeRefusals(root) {
@@ -182,5 +223,7 @@ export function refusalControls(root) {
     ['a field that names another precondition', judgeRows(tree, { ...have, [id]: { ...row, fields: { ...row.fields, [field]: 'planted' } } }, wait), `${id} is stale`],
     ['a throw that no request reaches', judgeRows({ ...tree, errors: [`${id}: no request reaches it`] }, have, wait), `${id}: no request`],
     ['a listed package that has its row', judgeRows(tree, have, [...wait, id]), `${UNNAMED}: ${id}`],
+    ['the committed list passes against itself', judgeRows(tree, have, wait, wait), null],
+    ['a package that lists itself', judgeRows({ ...tree, errors: ['planted-package: no request reaches it'] }, have, [...wait, 'planted-package'], wait), `${UNNAMED}: planted-package was added`],
   ].map(([name, errors, want]) => ({ name, errors, refused: want === null ? !errors.length : errors.some((e) => e.includes(want)) }));
 }

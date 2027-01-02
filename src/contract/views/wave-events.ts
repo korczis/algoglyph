@@ -46,18 +46,18 @@ export const view: ContractView = {
     const lines = edges.map(([u, v], i) => {
       const [a, b] = [place.get(u)!, place.get(v)!];
       const gone = taken.has(u);
-      const cls = on(gone, 'stroke-gray-200 dark:stroke-gray-700', 'stroke-gray-500 dark:stroke-gray-400');
+      const cls = on(gone, 'stroke-default-medium', 'stroke-body-subtle');
       const len = Math.max(1, Math.hypot(b.x - a.x, b.y - a.y));
       const [dx, dy] = [((b.x - a.x) / len) * R, ((b.y - a.y) / len) * R];
       const loop = `<circle class="${cls}" fill="none" data-edge="${i}" cx="${n(a.x)}" cy="${n(a.y - 1.6 * R)}" r="${n(R * 0.7)}"/>`;
       return on(u === v, loop, `<line class="${cls}" marker-end="url(#ag-wave-arrow)" data-edge="${i}" data-gone="${gone}" x1="${n(a.x + dx)}" y1="${n(a.y + dy)}" x2="${n(b.x - dx)}" y2="${n(b.y - dy)}"/>`);
     });
-    const fill: Record<string, string> = { taken: 'fill-green-600 dark:fill-green-500', free: 'fill-primary-600 dark:fill-primary-500', 'held back': 'fill-gray-300 dark:fill-gray-600' };
+    const fill: Record<string, string> = { taken: 'fill-green-600 dark:fill-green-500', free: 'fill-primary-600 dark:fill-primary-500', 'held back': 'fill-gray' };
     const state = (v: number) => on(taken.has(v), 'taken', on(wave.has(v), 'free', 'held back'));
-    const label = on(vertices <= 40, 'fill-gray-900 dark:fill-white', 'hidden');
+    const label = on(vertices <= 40, 'fill-heading', 'hidden');
     const dots = [...place].map(([v, p]) => `<circle class="${fill[state(v)]}" data-vertex="${v}" data-state="${state(v)}" cx="${n(p.x)}" cy="${n(p.y)}" r="${n(R)}"><title>vertex ${v}: ${state(v)}${on(wave.has(v), `, wave ${n(wave.get(v))}`, '')}</title></circle>`
       + `<text class="${label}" font-size="11" x="${n(p.x + R + 3)}" y="${n(p.y + 4)}">${v}</text>`);
-    const heads = columns.map((_, c) => `<text class="${on(waves <= 16, 'fill-gray-700 dark:fill-gray-300', 'hidden')}" font-size="11" text-anchor="middle" x="${n(((c + 0.5) * W) / (waves + 1))}" y="14">${on(c === waves, 'held back', on(waves <= 8, `wave ${c}`, `${c}`))}</text>`);
+    const heads = columns.map((_, c) => `<text class="${on(waves <= 16, 'fill-body-strong', 'hidden')}" font-size="11" text-anchor="middle" x="${n(((c + 0.5) * W) / (waves + 1))}" y="14">${on(c === waves, 'held back', on(waves <= 8, `wave ${c}`, `${c}`))}</text>`);
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Waves of ${vertices} vertices and ${edges.length} dependencies: ${shown} of ${frames.length} events shown, ${taken.size} vertices taken, ${wave.size - taken.size} free, ${vertices - wave.size} held back" viewBox="0 0 ${W} ${n(H)}" class="w-full h-auto" data-contract-svg data-contract-frames="${frames.length}" data-contract-shown="${shown}">`
       + '<defs><marker id="ag-wave-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-gray-400 dark:fill-gray-500"/></marker></defs>'
       + `${heads.join('')}${lines.join('')}${dots.join('')}</svg>`;

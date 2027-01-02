@@ -33,7 +33,7 @@ export const METHODS: readonly string[] = [
   'server/discover', 'initialize', 'notifications/initialized', 'ping', 'tools/list', 'tools/call',
 ];
 /** Where the architecture says how the routes work. */
-export const ROUTES_DOC = 'https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#mcp-routes';
+export const ROUTES_DOC = 'docs/architecture/#mcp-routes';
 
 /** The file of one tool. */
 export const toolFile = (name: string): string => `${TOOLS_DIR}/${name}.json`;
@@ -79,8 +79,12 @@ export interface RoutesInput {
   install: string;
   /** Each tool's examples, by tool name. */
   examples: Readonly<Record<string, readonly Example[]>>;
+  /** The site's code block with what answers its Copy, for the human index (scripts/lib/highlight.mjs). */
+  code: (text: string, lang?: 'en' | 'cs') => string;
   /** The stylesheet the page uses, relative to the base, for the human index; '' for none. */
   css?: string;
+  /** The Czech of a tool's title or description, where it has one. */
+  words?: (en: string) => string | undefined;
 }
 
 /** The server card: who the server is, how to reach it, and where its tools are. */
@@ -130,7 +134,7 @@ export function serverCard(facts: ReturnType<typeof serverFacts>, input: RoutesI
     },
     tools: { count: facts.tools.length, list: TOOLS_FILE, each: `${TOOLS_DIR}/{name}.json`, names: facts.tools.map((t) => t.name) },
     lab: input.lab,
-    links: { page: `${input.site}${PAGE_ROUTE}`, index: 'mcp/', capabilities: 'capabilities.json', docs: ROUTES_DOC },
+    links: { page: `${input.site}${PAGE_ROUTE}`, index: 'mcp/', capabilities: 'capabilities.json', docs: `${input.site}${ROUTES_DOC}` },
   };
 }
 
@@ -151,39 +155,62 @@ export function toolDocument(server: LineServer, tool: McpTool, examples: readon
 
 const esc = (s: string): string => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
+/** The index page's words in each language of the site (rule project.bilingual-site); a tool's title and description in Czech come from its package. */
+const INDEX_WORDS = {
+  en: { title: 'MCP routes', crumbs: 'Breadcrumb', language: 'Language', live: 'Call a tool live', card: 'server card', how: 'how it works', outside: 'Outside the browser',
+    install: 'GitHub Pages runs no server. Claude Code and other stdio clients install the same server, which answers the same bytes:',
+    count: (n: number) => `${n} tools`, tool: 'Tool', name: 'Title', description: 'Description',
+    lead: (rev: string, n: number, post: string, live: string, file: string) => `built from ${rev}: ${n} tools, each the native server's own answer. In a page of this site, ${post} is answered by the service worker with the lab module; nothing leaves the browser. ${live} · ${file}` },
+  cs: { title: 'Cesty MCP', crumbs: 'Drobečková navigace', language: 'Jazyk', live: 'Zavolat nástroj naživo', card: 'karta serveru', how: 'jak to funguje', outside: 'Mimo prohlížeč',
+    install: 'GitHub Pages žádný server nespouští. Claude Code a další klienti stdio si nainstalují týž server, který odpovídá stejnými bajty:',
+    count: (n: number) => `Nástroje: ${n}`, tool: 'Nástroj', name: 'Název', description: 'Popis',
+    lead: (rev: string, n: number, post: string, live: string, file: string) => `sestaveno z ${rev}: nástrojů ${n}, každý s vlastní odpovědí nativního serveru. Ve stránce tohoto webu odpovídá na ${post} service worker modulem laboratoře; nic neopouští prohlížeč. ${live} · ${file}` },
+} as const;
+
 /** The routes for a person: the card's facts and every tool, linked to its file. */
-export function indexPage(card: ServerCard, tools: readonly McpTool[], css: string): string {
-  const rows = tools.map((t) => `<tr class="bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700">`
-    + `<th scope="row" class="px-4 py-3 font-mono text-xs font-medium text-gray-900 whitespace-nowrap dark:text-white"><a class="underline hover:no-underline" href="tools/${esc(t.name)}.json">${esc(t.name)}</a></th>`
-    + `<td class="px-4 py-3">${esc(t.title)}</td><td class="px-4 py-3">${esc(t.description)}</td></tr>`).join('\n');
-  const link = 'font-medium underline text-primary-700 hover:no-underline dark:text-primary-400';
+export function indexPage(card: ServerCard, tools: readonly McpTool[], { css = '', code, words = () => undefined }: Pick<RoutesInput, 'css' | 'code' | 'words'>, lang: 'en' | 'cs' = 'en'): string {
+  const w = INDEX_WORDS[lang];
+  const dir = lang === 'en' ? '' : `${lang}/`;
+  const up = lang === 'en' ? '../' : '../../';
+  // below sm a tool's three cells stand under each other; the roles are written out, because a table laid
+  // out as blocks loses its own
+  const cell = (en: string) => {
+    const to = lang === 'en' ? undefined : words(en);
+    return `<td role="cell" class="px-4 max-sm:block max-sm:pt-1 max-sm:break-words sm:py-3"${lang === 'en' || to ? '' : ' lang="en"'}>${esc(to ?? en)}</td>`;
+  };
+  const alternates = [['en', ''], ['cs', 'cs/'], ['x-default', '']].map(([l, d]) => `<link rel="alternate" hreflang="${l}" href="${esc(card.site)}${d}mcp/">`).join('\n');
+  const languages = [['en', ''], ['cs', 'cs/']].map(([l, d]) => `<a class="btn-segment min-h-11" href="${up}${d}mcp/" hreflang="${l}" lang="${l}" data-lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('');
+  const rows = tools.map((t) => `<tr role="row" class="max-sm:block max-sm:py-3 max-sm:[&>td:nth-child(2)]:font-medium max-sm:[&>td:nth-child(2)]:text-heading bg-neutral-primary-medium border-b border-default-medium">`
+    + `<th scope="row" role="rowheader" class="px-4 font-mono text-xs font-medium text-heading max-sm:block max-sm:break-all sm:py-3 sm:whitespace-nowrap"><a class="link-tap underline" href="${up}mcp/tools/${esc(t.name)}.json">${esc(t.name)}</a></th>`
+    + `${cell(t.title)}${cell(t.description)}</tr>`).join('\n');
   return `<!doctype html>
-<html lang="en" class="dark">
+<html lang="${lang}" class="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>MCP routes · algoglyph</title>
-<link rel="icon" href="../favicon.svg" type="image/svg+xml">
-${css ? `<link rel="stylesheet" href="../${esc(css)}">` : ''}
-<link rel="alternate" type="application/json" href="../${CARD_FILE}">
+<title>${w.title} · algoglyph</title>
+${alternates}
+<link rel="icon" href="${up}favicon.svg" type="image/svg+xml">
+${css ? `<link rel="stylesheet" href="${up}${esc(css)}">` : ''}
+<link rel="alternate" type="application/json" href="${up}${CARD_FILE}">
 <script>try{const s=localStorage.getItem('color-theme');document.documentElement.classList.toggle('dark',s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches)}catch(e){}</script>
 </head>
-<body class="bg-gray-50 dark:bg-gray-900">
+<body class="bg-neutral-secondary-soft">
 <main class="max-w-screen-xl px-4 py-8 mx-auto">
-<nav class="flex mb-5" aria-label="Breadcrumb"><ol class="inline-flex items-center space-x-2 text-sm"><li><a class="text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-white" href="../">algoglyph</a></li><li aria-current="page" class="text-gray-500 dark:text-gray-400">/ MCP routes</li></ol></nav>
-<h1 class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">MCP routes</h1>
-<p class="mb-6 max-w-3xl text-gray-600 dark:text-gray-300">${esc(card.name)} ${esc(card.version)}, MCP ${esc(card.protocolVersion)}, built from <code class="font-mono text-sm">${esc(card.revision)}</code>: ${card.tools.count} tools, each the native server's own answer. In a page of this site, <code class="font-mono text-sm">POST ${esc(card.transports['streamable-http'].url)}</code> is answered by the service worker with the lab module; nothing leaves the browser. <a class="${link}" href="../${PAGE_ROUTE}">Call a tool live</a> · <a class="${link}" href="../${CARD_FILE}">server card</a> · <a class="${link}" href="tools.json">tools.json</a> · <a class="${link}" href="${esc(card.links.docs)}">how it works</a></p>
-<section class="p-4 mb-6 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" aria-labelledby="install-title">
-<h2 id="install-title" class="mb-2 text-lg font-semibold text-gray-900 dark:text-white">Outside the browser</h2>
-<p class="mb-2 text-sm text-gray-600 dark:text-gray-300">GitHub Pages runs no server. Claude Code and other stdio clients install the same server, which answers the same bytes:</p>
-<pre class="p-3 overflow-x-auto font-mono text-sm text-gray-900 bg-gray-100 rounded-lg dark:bg-gray-700 dark:text-white">${esc(card.transports.stdio.install)}</pre>
+<nav class="flex flex-wrap items-center justify-between gap-x-2 crumbs" aria-label="${w.crumbs}"><ol><li><a class="crumb" href="${up}${dir}">algoglyph</a></li><li aria-current="page">${w.title}</li></ol><span class="btn-group" role="group" aria-label="${w.language}" data-lang-switch>${languages}</span></nav>
+<h1 class="mb-2 page-title">${w.title}</h1>
+<p class="mb-6 max-w-3xl text-body">${esc(card.name)} ${esc(card.version)}, MCP ${esc(card.protocolVersion)}, ${w.lead(`<code class="font-mono text-sm">${esc(card.revision)}</code>`, card.tools.count, `<code class="font-mono text-sm">POST ${esc(card.transports['streamable-http'].url)}</code>`, `<a class="link" href="${up}${dir}${PAGE_ROUTE}">${w.live}</a>`, `<a class="link" href="${up}${CARD_FILE}">${w.card}</a>`)} · <a class="link" href="${up}${TOOLS_FILE}">tools.json</a> · <a class="link" href="${up}${dir}${ROUTES_DOC}">${w.how}</a></p>
+<section class="p-4 mb-6 bg-neutral-primary-medium rounded-lg shadow sm:p-6" aria-labelledby="install-title">
+<h2 id="install-title" class="mb-2 text-lg font-semibold text-heading">${w.outside}</h2>
+<p class="mb-2 sentence text-body">${w.install}</p>
+${code(card.transports.stdio.install, lang)}
 </section>
-<div class="relative overflow-x-auto bg-white rounded-lg shadow dark:bg-gray-800">
-<table class="w-full text-sm text-left text-gray-600 dark:text-gray-300">
-<caption class="p-4 text-lg font-semibold text-left text-gray-900 dark:text-white">${card.tools.count} tools</caption>
-<thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-300"><tr><th scope="col" class="px-4 py-3">Tool</th><th scope="col" class="px-4 py-3">Title</th><th scope="col" class="px-4 py-3">Description</th></tr></thead>
-<tbody>
+<div class="relative overflow-x-auto bg-neutral-primary-medium rounded-lg shadow">
+<table role="table" class="w-full text-sm text-left text-body max-sm:block">
+<caption class="max-sm:block p-4 text-lg font-semibold text-left text-heading">${w.count(card.tools.count)}</caption>
+<thead role="rowgroup" class="max-sm:sr-only text-xs text-body-strong uppercase bg-neutral-secondary-strong"><tr role="row"><th scope="col" role="columnheader" class="px-4 py-3">${w.tool}</th><th scope="col" role="columnheader" class="px-4 py-3">${w.name}</th><th scope="col" role="columnheader" class="px-4 py-3">${w.description}</th></tr></thead>
+<tbody role="rowgroup" class="max-sm:block">
 ${rows}
 </tbody>
 </table>
@@ -203,7 +230,8 @@ export function routeFiles(server: LineServer, input: RoutesInput): Record<strin
     [CARD_FILE]: cardText,
     [SERVER_FILE]: cardText,
     [TOOLS_FILE]: `${facts.toolsRaw}\n`,
-    [INDEX_FILE]: indexPage(card, facts.tools, input.css ?? ''),
+    [INDEX_FILE]: indexPage(card, facts.tools, input),
+    [`cs/${INDEX_FILE}`]: indexPage(card, facts.tools, input, 'cs'),
   };
   for (const t of facts.tools) files[toolFile(t.name)] = toolDocument(server, t, input.examples[t.name] ?? []);
   return files;

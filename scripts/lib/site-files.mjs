@@ -95,6 +95,13 @@ ${pages(files).map((p) => `  <url><loc>${esc(site + p)}</loc></url>`).join('\n')
 </urlset>
 `;
 
+/** The folders of pages that have an index: its name and what it lists. */
+const SECTION = {
+  'papers/': ['Papers', 'one static page per contracted algorithm: definitions, method, theorems with their Lean statements, evaluation, limits, references'],
+  'blog/': ['Blog', 'how the collection is proved, judged and extended'],
+  'docs/': ['Docs', 'the architecture decisions, the project rules and the guides of the repository, a page each, in English'],
+};
+
 export function llms({ files, model, html, site = SITE }) {
   const description = /<meta name="description" content="([^"]*)"/.exec(html)?.[1];
   if (!description) throw new Error('site-files: index.html has no description');
@@ -125,9 +132,9 @@ ${mainRoutes(html).map((r) => item(r.title, r.route)).join('\n')}
 ${[...model.facets.map((f) => item(f.title, `#/${f.id}`, f.summary)), ...collections(model).map((c) => item(c.title, `#/${c.id}`, c.summary)),
     ...model.roots.map((k) => item(nodes.get(k).title, `#/c/${k}`, nodes.get(k).summary))].join('\n')}
 
-## Papers and blog
+## Papers, blog and docs
 
-${PAGE_DIRS.filter((d) => files.includes(`${d}index.html`)).map((d) => item(d === 'blog/' ? 'Blog' : 'Papers', d, d === 'blog/' ? 'how the collection is proved, judged and extended' : 'one static page per contracted algorithm: definitions, method, theorems with their Lean statements, evaluation, limits, references')).join('\n')}
+${PAGE_DIRS.filter((d) => files.includes(`${d}index.html`)).map((d) => item(`${SECTION[d.replace(/^cs\//, '')][0]}${d.startsWith('cs/') ? ' (Czech)' : ''}`, d, SECTION[d.replace(/^cs\//, '')][1])).join('\n')}
 
 ## Labs
 
@@ -173,12 +180,13 @@ export function notFound({ files, model, html, site = SITE }) {
 <link rel="stylesheet" href="${base}${esc(css)}">
 <script>try{const s=localStorage.getItem('color-theme');document.documentElement.classList.toggle('dark',s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches)}catch(e){}</script>
 </head>
-<body class="bg-gray-50 dark:bg-gray-900">
+<body class="bg-neutral-secondary-soft">
 <main class="max-w-screen-xl px-4 py-8 mx-auto">
 <section class="card">
-<p class="mb-2 font-mono text-sm text-gray-600 dark:text-gray-300">404</p>
-<h1 class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">There is no page at this address</h1>
-<p class="mb-6 max-w-3xl text-gray-600 dark:text-gray-300">The link may be mistyped or old. The home page has the search and every wing of the collection.</p>
+<p class="mb-2 font-mono text-sm text-body">404</p>
+<h1 class="mb-2 page-title">There is no page at this address</h1>
+<p class="mb-6 max-w-3xl text-body">The link may be mistyped or old. The home page has the search and every wing of the collection.</p>
+<p class="mb-6 max-w-3xl text-gray-600 dark:text-gray-300" lang="cs">Na této adrese nic není: odkaz může mít překlep nebo být starý. <a class="inline-flex items-center min-h-11 underline" href="${base}cs/${esc(home.route)}">Úvod v češtině</a> má hledání i všechna křídla sbírky.</p>
 <a class="btn-primary btn-lg" href="${base}${esc(home.route)}">${esc(home.title)}</a>
 <nav class="flex flex-wrap gap-2 mt-6" aria-label="Main routes">
 ${routes.map((r) => `<a class="btn-secondary" href="${base}${esc(r.route)}">${esc(r.title)}</a>`).join('\n')}
@@ -221,11 +229,14 @@ export function addressFile(address, site = SITE) {
  * The gate's verdict on `texts` ({ name: text }) in a build of `files`: the findings, as text.
  * `complete` is false for a deployed site, whose files cannot be listed: then neither the pages the
  * sitemap leaves out nor an output that ABOUT describes and the build lacks can be judged.
+ * `unread` names the files the host did not answer for: the caller reports them as that, and nothing
+ * is said here about a file nobody saw.
  */
-export function judge({ texts, files, model, site = SITE, complete = true }) {
+export function judge({ texts, files, model, site = SITE, complete = true, unread = [] }) {
   const found = [];
-  const has = new Set(files);
+  const has = new Set([...files, ...unread]);
   for (const name of SITE_FILES) {
+    if (unread.includes(name) && texts[name] === undefined) continue;
     if (!texts[name]?.trim()) { found.push(`${name}: the build has none`); continue; }
     const named = addresses(name, texts[name], site);
     if (!named.length) found.push(`${name}: names no address`);
@@ -246,6 +257,26 @@ export function judge({ texts, files, model, site = SITE, complete = true }) {
   return found;
 }
 
+/**
+ * The same verdict on a deployed site at `base`: every address its files name is asked for with `read`
+ * (scripts/lib/production-fetch.mjs). An address that is missing does not resolve; one the host did not
+ * answer for is a finding with what it answered instead.
+ */
+export async function judgeServed({ base, model, read, site = SITE }) {
+  const texts = {}, files = [], unread = [], found = [];
+  const ask = async (file, init) => {
+    try {
+      const page = await read(base + file.replace(/(^|\/)index\.html$/, '$1'), init);
+      return page.missing ? undefined : page;
+    } catch (e) { unread.push(file); found.push(e.message); return undefined; }
+  };
+  for (const n of SITE_FILES) { const page = await ask(n); if (page) { texts[n] = page.text(); files.push(n); } }
+  const seen = new Set([...files, ...unread]);
+  const named = new Set(SITE_FILES.flatMap((n) => addresses(n, texts[n] ?? '', site)).filter((a) => a.startsWith(site)).map((a) => addressFile(a, site)));
+  for (const f of named) if (!seen.has(f) && await ask(f, { method: 'HEAD' })) files.push(f);
+  return { asked: named.size, findings: [...found, ...judge({ texts, files, model, site, complete: false, unread })] };
+}
+
 /** A build small enough to read, which the negative control plants its defects in. */
 export function sample() {
   const model = {
@@ -258,7 +289,7 @@ export function sample() {
   };
   const html = '<meta name="description" content="Plates."><aside id="sidebar"><a href="#/"><svg></svg><span>Home</span></a>'
     + '<a href="#/mcp" :class="a > b"><span>MCP &amp; routes</span></a></aside>';
-  const files = ['index.html', 'favicon.svg', 'assets/index-x.css', SW_FILE, 'sources/files/index.html', ...SITE_FILES, ...Object.keys(ABOUT)];
+  const files = ['index.html', 'cs/index.html', 'favicon.svg', 'assets/index-x.css', SW_FILE, 'sources/files/index.html', ...SITE_FILES, ...Object.keys(ABOUT)];
   return { files, model, html };
 }
 

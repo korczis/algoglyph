@@ -41,7 +41,7 @@ data:
     replaces: shape
     ignores: [n, minConfidence]
     url_bytes: 1800
-    note: 'Each row is an edge between its from and to vertices, either way round; a row listed twice is two parallel edges. The weight is the link''s confidence, from 0 to 1, which the column enforces. {verts(300)} The source is your smallest id and the target your largest; tap a vertex to start from it. Under −ln confidence a link of confidence 0 costs without end and is never taken; under 1 − confidence it costs 1 and makes the product 0. A target the source cannot reach is said so in the Path readout. Your graph is laid out by a force layout from a circle in id order, the same picture wherever the link is opened.'
+    note: 'Each row is an edge between its from and to vertices, either way round; a row listed twice is two parallel edges. The weight is the link''s confidence, from 0 to 1, which the column enforces. Vertices are your distinct ids, numbered from 0 in ascending order of id, at most 300 of them; edges to ids past the first 300 are left out and the Input readout says how many. The source is your smallest id and the target your largest; tap a vertex to start from it. Under −ln confidence a link of confidence 0 costs without end and is never taken; under 1 − confidence it costs 1 and makes the product 0. A target the source cannot reach is said so in the Path readout. Your graph is laid out by a force layout from a circle in id order, the same picture wherever the link is opened.'
 claims:
   - id: log-rule-reaches-the-maximum-product
     statement: >-

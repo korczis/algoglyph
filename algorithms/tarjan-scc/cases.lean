@@ -4,7 +4,8 @@ import algorithms.«tarjan-scc».algorithm
 # Strong components, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/tarjan-scc/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean. `certified_of_checks` of algorithm.lean reduces it to a condition that is
+decided by computation, which the kernel checks for that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_reference_graph`: Certified (edgesOf 10 [[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 5], [5, 3], [1, 6], [6, 7], [7, 6], [7, 5], [8, 8], [8, 0], [9, 8]]) (numberOf 10 [[3, 4, 5], [6, 7], [0, 1, 2], [8], [9]]) (rootOf 10 [[3, 4, 5], [6, 7], [0, 1, 2], [8], [9]])

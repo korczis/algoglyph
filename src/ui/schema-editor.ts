@@ -5,11 +5,12 @@
 // and never stops a call: the tool itself is the judge, and its own refusal is shown where the
 // answer is. A schema that says nothing about the arguments leaves the editor plain, and it says so.
 // Mounted by src/ui/schema-field.ts, the field of #/mcp and #/workflow, which loads this file when
-// the reader comes to it.
-import { autocompletion, completionStatus, startCompletion, type Completion, type CompletionContext } from '@codemirror/autocomplete';
+// the reader comes to it, and by a livebook's Smart Cell (src/livebook/view.ts).
+import { autocompletion, startCompletion, type Completion, type CompletionContext } from '@codemirror/autocomplete';
 import { RangeSetBuilder, StateEffect, StateField, type EditorState } from '@codemirror/state';
 import { Decoration, EditorView } from '@codemirror/view';
 import { BTN, h } from '../core/dom';
+import { reachableChoices } from './choice-list';
 import { parseJson, sameValue } from './json-model';
 import { JsonView, type JsonViewOptions } from './json-view';
 import { caretAt, choices, edit, MAX_PROBLEMS, problems, rangeOf, readDoc, usable, type Choice, type Problem, type Schema } from './schema-model';
@@ -62,13 +63,7 @@ function complete(ctx: CompletionContext) {
   };
 }
 
-/** The open list of choices, given a place in the tab order once it is drawn. */
-const REACH = {
-  read: (view: EditorView) => view.dom.querySelector<HTMLElement>('.cm-tooltip-autocomplete > ul'),
-  write: (list: HTMLElement | null) => { if (list) list.tabIndex = 0; },
-};
-
-export interface SchemaEditorOptions extends Pick<JsonViewOptions, 'title' | 'text' | 'contentAttrs' | 'maxHeight' | 'mode' | 'onRun'> {
+export interface SchemaEditorOptions extends Pick<JsonViewOptions, 'title' | 'text' | 'attrs' | 'contentAttrs' | 'maxHeight' | 'mode' | 'onRun'> {
   /** The reader changed the document's value (never the page's own set, nor the same value laid out in another mode). */
   onEdit?(): void;
 }
@@ -81,7 +76,7 @@ export class SchemaEditor {
   private name = '';
   private writing = false;
   private shown = '';
-  private readonly status = h('p', { id: `schema-status-${++ids}`, class: 'min-w-0 text-sm text-gray-600 dark:text-gray-400', role: 'status', 'data-schema-status': 'plain' });
+  private readonly status = h('p', { id: `schema-status-${++ids}`, class: 'min-w-0 text-sm text-body-muted', role: 'status', 'data-schema-status': 'plain' });
   // Tab indents here, as in every code editor: a reader on the keyboard is told how to leave
   private readonly keys = h('p', { id: `schema-keys-${ids}`, class: 'sr-only' }, 'Ctrl-Space suggests names and values. Tab indents: press Escape, then Tab, to leave the editor.');
   private readonly list = h('ul', { class: 'mt-2 space-y-1', 'data-schema-problems': '' });
@@ -91,12 +86,10 @@ export class SchemaEditor {
     this.json = new JsonView({
       ...o, editable: true,
       extensions: [
-        judged, autocompletion({ override: [complete], icons: false }),
+        judged, autocompletion({ override: [complete], icons: false }), reachableChoices,
         EditorView.contentAttributes.of((v) => ({ 'aria-describedby': `${this.status.id} ${this.keys.id}`, 'aria-invalid': String(this.refused(v.state)) })),
         EditorView.updateListener.of((u) => {
           if (u.docChanged || u.transactions.some((t) => t.effects.some((e) => e.is(setSchema)))) this.say(u.state);
-          // a list longer than its box scrolls, so the keyboard may reach it (as the JSON view's scroller)
-          if (completionStatus(u.state) === 'active') u.view.requestMeasure(REACH);
         }),
       ],
       onChange: (text) => { const was = this.shown; this.shown = text; if (!this.writing && !sameValue(was, text)) o.onEdit?.(); },
@@ -147,11 +140,12 @@ export class SchemaEditor {
     this.status.textContent = {
       plain: this.name ? `No usable input schema for ${this.name}: a plain JSON editor, nothing suggested or checked.` : '',
       unread: 'Not JSON yet: checked against the input schema once it parses.',
-      refused: `The input schema of ${this.name} refuses ${found.length === 1 ? '1 value' : `${found.length}${found.length === MAX_PROBLEMS ? ' or more' : ''} values`}:`,
+      refused: found.length === 1 ? `The input schema of ${this.name} refuses 1 value:`
+        : `The input schema of ${this.name} refuses ${`${found.length}${found.length === MAX_PROBLEMS ? ' or more' : ''} values`}:`,
       accepted: `Fits the input schema of ${this.name}.`,
     }[state];
     this.list.replaceChildren(...found.map((x, i) => h('li', {}, h('button', {
-      type: 'button', class: 'w-full min-h-11 px-3 py-2 text-sm text-left break-words text-red-800 rounded-lg bg-red-50 hover:underline focus:ring-2 focus:ring-red-400 dark:bg-gray-700 dark:text-red-300',
+      type: 'button', class: 'w-full min-h-11 px-3 py-2 text-sm text-left break-words text-red-800 rounded-lg bg-red-50 hover:underline focus:ring-2 focus:ring-red-400 dark:bg-neutral-secondary-strong dark:text-red-300',
       'data-schema-problem': '', onclick: () => this.go(i),
     }, x.message))));
   }

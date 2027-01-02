@@ -9,7 +9,8 @@ import { describe, expect, it } from 'vitest';
 import { loadCatalogue } from '../scripts/lib/catalogue.mjs';
 // @ts-expect-error -- plain ESM shared with the node tooling
 import { graph } from '../scripts/lib/graph.mjs';
-import { CATALOGUE, ENTRIES, node, prose } from '../src/core/catalogue';
+import { CATALOGUE, ENTRIES, node, titleOf } from '../src/core/catalogue';
+import { noteHtml } from '../src/core/notes';
 import { loadPlate } from '../src/registry';
 
 interface Model {
@@ -134,25 +135,17 @@ describe('prose links derived from the catalogue', () => {
   const live = ENTRIES.find((e) => e.status === 'live')!;
   const leaf = CATALOGUE.roots[0];
   it('turns a route into a link titled by the catalogue, keeping the text around it', () => {
-    const s = prose(`See #/p/${live.id}, then #/c/${leaf}.`);
-    expect(s).toEqual([
-      { text: 'See ' },
-      { text: live.title, href: `#/p/${live.id}` },
-      { text: ', then ' },
-      { text: node(leaf)!.title, href: `#/c/${leaf}` },
-      { text: '.' },
-    ]);
+    expect(noteHtml(`See #/p/${live.id}, then #/c/${leaf}.`, titleOf))
+      .toBe(`See <a href="#/p/${live.id}" class="link">${live.title}</a>, then <a href="#/c/${leaf}" class="link">${node(leaf)!.title.replace('&', '&amp;')}</a>.`);
   });
-  it('leaves a route nothing resolves as text, and plain prose as one segment', () => {
-    expect(prose('no such #/p/not-an-entry here')).toEqual([{ text: 'no such #/p/not-an-entry here' }]);
-    expect(prose('plain')).toEqual([{ text: 'plain' }]);
-    expect(prose('')).toEqual([]);
+  it('leaves a route nothing resolves as text', () => {
+    expect(noteHtml('no such #/p/not-an-entry here', titleOf)).toBe('no such #/p/not-an-entry here');
   });
   it('every route in every entry note resolves to a link', () => {
     for (const e of ENTRIES) {
       for (const n of e.notes) {
-        const routes = n.match(/#\/(p|c|lab)\/[a-z0-9/-]*[a-z0-9]/g) ?? [];
-        const links = prose(n).filter((s) => s.href).map((s) => s.href);
+        const routes = n.replace(/\[#[^\]]+\](?=\()/g, '[]').match(/#\/(p|c|lab)\/[a-z0-9/-]*[a-z0-9]/g) ?? [];
+        const links = [...noteHtml(n, titleOf).matchAll(/<a href="(#[^"]+)"/g)].map((m) => m[1]);
         expect(links, `${e.id}: ${n}`).toEqual(routes);
       }
     }

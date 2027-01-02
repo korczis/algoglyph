@@ -23,9 +23,11 @@
 //     byte, under the worker's x-algoglyph-mcp header; a notification gets 202 and no body;
 //     GET gives the card, a GET for an event stream and a DELETE get 405;
 //   - the #/mcp page, driven by clicks: it lists every tool, loads a tool's examples, calls it and
-//     edited arguments through the route, and shows the reference's reply, ran locally.
+//     edited arguments through the route, and shows the reference's reply, ran locally;
+//   - mcp/ and cs/mcp/ at 390 px: each tool's name, title and description inside the screen.
 // Exit 1 on any finding, 2 on bad use. AUDIT_CHANNEL names a browser channel as for audit-ui.mjs.
 import { discovery, headers, LEGACY, PROTOCOL, request } from './lib/mcp.mjs';
+import { productionFile } from './lib/production-fetch.mjs';
 import { spawn } from 'node:child_process';
 import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -34,6 +36,8 @@ import { extname, join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { SITE } from '../src/core/site.ts';
 import { installLine } from '../src/mcp/manifest.ts';
+import { commandBlock } from './lib/highlight.mjs';
+import { czechWords } from './lib/tool-words.mjs';
 import {
   ANSWERED_BY, CARD_FILE, INDEX_FILE, MCP_ENDPOINT, ROUTES_SCHEMA, SERVER_FILE, TOOLS_FILE, rawResult, routeFiles, rpc, toolFile,
 } from '../src/mcp-routes/routes.ts';
@@ -85,12 +89,7 @@ if (!base) {
   base = `http://127.0.0.1:${server.address().port}/`;
 }
 if (!base.endsWith('/')) base += '/';
-const bust = `nocache=${Date.now()}`;
-const get = async (path, as = 'text') => {
-  const res = await fetch(`${base}${path}${path.includes('?') ? '&' : '?'}${bust}`);
-  if (!res.ok) throw new Error(`${base}${path}: HTTP ${res.status}`);
-  return as === 'bytes' ? new Uint8Array(await res.arrayBuffer()) : res.text();
-};
+const get = productionFile(base);
 log(`site ${base}`);
 
 // --- the reference: the binary, or the native server's code in the lab module this site serves --
@@ -151,7 +150,7 @@ const examples = Object.fromEntries(JSON.parse(labAsk(JSON.stringify({ op: 'mani
   .result.capabilities.map((c) => [c.id.replaceAll('.', '_'), c.examples ?? []]));
 const css = (await get(INDEX_FILE)).match(/href="\.\.\/(assets\/index-[^"]+\.css)"/)?.[1] ?? '';
 check(css && html.includes(css), `${INDEX_FILE} links ${css || 'no stylesheet'}, which the page does not use`);
-const want = routeFiles(lab, { revision, site: SITE, lab: labPath, install: installLine(SITE), examples, css });
+const want = routeFiles(lab, { revision, site: SITE, lab: labPath, install: installLine(SITE), examples, css, code: commandBlock, words: czechWords() });
 const served = {};
 for (const file of Object.keys(want)) {
   try {
@@ -393,6 +392,20 @@ try {
   await page.setViewportSize({ width: 390, height: 900 });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check(overflow <= 0, `#/mcp at 390 px overflows by ${overflow} px`);
+  // the list of tools on a phone: each tool's name, title and description inside the screen, still a table
+  const cut = () => page.evaluate(() => [...document.querySelectorAll('tbody tr')].filter((tr) => tr.cells.length !== 3
+    || [...tr.cells].some((c) => { const b = c.getBoundingClientRect(); return b.left < 0 || b.right > innerWidth || !b.height || c.scrollWidth > c.clientWidth; })).length);
+  for (const dir of ['', 'cs/']) {
+    const at = `${dir}mcp/ at 390 px`;
+    await page.goto(`${base}${dir}mcp/`);
+    const rows = await page.getByRole('rowheader').count(), cells = await page.getByRole('cell').count(), heads = await page.getByRole('columnheader').count();
+    check(rows === options.length && cells === 2 * rows && heads === 3, `${at}: ${rows} tools, ${cells} cells and ${heads} column names are a table's, of ${options.length} tools`);
+    const over = await cut();
+    check(over === 0, `${at}: ${over} tool(s) have a name, title or description beyond the screen`);
+    // the control: the same list laid out as a wide table is refused
+    await page.addStyleTag({ content: 'table{display:table!important}tbody{display:table-row-group!important}tr{display:table-row!important}tbody th,td{display:table-cell!important;white-space:nowrap!important}' });
+    check(await cut() > 0, `${at}: the control, a table wider than the screen, passes`);
+  }
   await page.setViewportSize({ width: 1280, height: 900 });
   // a deep link opens the tool it names
   await page.goto(`${base}#/mcp?tool=algoglyph_maze_generate`);

@@ -29,7 +29,7 @@ current quality is a mess).
 The same day he extended it (verbatim): "lean4, napojeni na ide, na websockets, interaktivita v
 browser, konsistenit top notch quality from now enforced via .ai/ alll tooling available asap,
 find all related issues/milestones/.ai/majordmus, dotahuj, neotevirej" and "dry v hlave ty
-nahledy workflows nahledy sketches v pngs ~/Downloas/**/*.png, to chceme, asap, komponenty,
+nahledy workflows nahledy sketches v pngs [moje stazene obrazky], to chceme, asap, komponenty,
 datadriven, declarative souvsisi s ^^^" (Lean 4, a connection to the IDE and to WebSockets,
 interactivity in the browser, consistent top-notch quality enforced through `.ai` from now on,
 all tooling as soon as possible; find the related issues, milestones and records and finish

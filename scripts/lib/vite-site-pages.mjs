@@ -6,7 +6,8 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { loadCatalogue } from './catalogue.mjs';
 import { distFiles } from './vite-offline.mjs';
-import { format, judge, LOCALE_DIR, LOCALES, localise, packageTitle, PIVOT, readLocale } from './site-i18n.mjs';
+import { format, judge, LOCALE_DIR, LOCALES, packageTitle, PIVOT, readLocale } from './site-i18n.mjs';
+import { sayModel } from './site-twins.mjs';
 import { judgeHeads, pagesOf, routePage } from './site-pages.mjs';
 
 /** Every page and card of the build: { files: Map path -> html, cards, errors }. */
@@ -19,7 +20,7 @@ export function sitePages(root, model, css, papers) {
     const map = locale === PIVOT ? null : readLocale(root, locale, own);
     if (map) judge(model, map, { titleOf: (k) => (k.includes(':') ? null : packageTitle(root, locale, k)), out: own });
     errors.push(...own.map(format));
-    for (const p of pagesOf(map ? localise(model, map) : model, locale, { papers })) {
+    for (const p of pagesOf(map ? sayModel(root, locale, model, map) : model, locale, { papers })) {
       files.set(`${LOCALE_DIR[locale]}${p.path}index.html`, routePage(p, css));
       cards.push({ path: p.card, key: p.key, kicker: [p.kind, p.crumbs[0]?.name].filter(Boolean).join(' · '), title: p.title, text: p.text, foot: 'korczis.github.io/algoglyph' });
     }

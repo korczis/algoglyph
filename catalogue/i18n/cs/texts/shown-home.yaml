@@ -1,0 +1,9 @@
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  review: draft
+texts:
+  Compare Dijkstra and A* on a 21 × 13 grid with a wall down the middle.: Porovnej Dijkstrův algoritmus a A* na mřížce 21 × 13 se zdí uprostřed.
+also:
+  - "Pathfinding Laboratory: Dijkstra vs A*"

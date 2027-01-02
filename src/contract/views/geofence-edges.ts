@@ -42,14 +42,14 @@ export const view: ContractView = {
     }
     for (const [a, b] of edges.flat()) {
       if (shape === 'corridor') out.push(line(a, b, 'stroke-blue-100 dark:stroke-blue-900', Math.max(1, Math.round(2 * size_m * s))));
-      else out.push(line(a, b, 'stroke-gray-300 dark:stroke-gray-600', 1));
+      else out.push(line(a, b, 'stroke-gray', 1));
     }
     for (const r of (frames as Row[]).slice(0, Math.max(0, Math.min(upto, frames.length)))) {
       const [a, b] = shape === 'circle' ? [lists[0][0], [0, 0] as [number, number]] : edges[r.ring]?.[r.edge] ?? [[0, 0], [0, 0]];
       const tone = r.crosses ? 'stroke-green-600 dark:stroke-green-500' : 'stroke-blue-600 dark:stroke-blue-500';
       out.push(line(a, b, tone, 3, `data-edge="${Math.round(r.step)}" `));
     }
-    out.push(`<circle class="fill-gray-900 dark:fill-white" cx="${X(0)}" cy="${Y(0)}" r="5"/>`);
+    out.push(`<circle class="fill-heading" cx="${X(0)}" cy="${Y(0)}" r="5"/>`);
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Geofence, its edges and the position" viewBox="0 0 ${W} ${H}" class="w-full h-auto">${out.join('')}</svg>`;
   },
   caption(frames, at, mode) {

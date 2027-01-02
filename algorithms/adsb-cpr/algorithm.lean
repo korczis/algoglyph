@@ -11,7 +11,8 @@ Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's 
 - `published_pair_decodes`: from the 112 bits of each frame of that pair, both parities hold, both
   name one aircraft at 38,000 ft, one report is even and one odd, and their zones pass `near`.
 - `crc_xor`: the CRC-24 of the xor of two messages of one length is the xor of theirs.
-- `syndrome_xor`: so is the syndrome of a frame: what damage adds depends on the damage alone.
+- `syndrome_xor`: so is the syndrome of a frame: what damage adds to it depends on the damage alone, and what a
+  damaged frame leaves does where the frame sent left zero.
 - `reply_address`: a reply whose parity field is its CRC mixed with an address leaves exactly that
   address as its syndrome.
 - `reply_accepted_iff`: a reply is taken exactly when its format is one of the six and its length that
@@ -26,13 +27,15 @@ Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's 
   longer, as long as the frames taken meanwhile are of fewer other addresses than the table has rows (512).
 - `interrogated_accepted_iff`: an answer to one interrogator is taken exactly for an address that has a row,
   though nobody may have proved it for a minute; it proves nothing itself.
-- `admitted_airborne_report_iff`: exactly which frames bring a position from the air, and which one.
+- `admitted_airborne_report_iff`: exactly which frames bring a position from the air, and which one. These are
+  the Rust reader's: format 18 and the heights from satellites (types 20 to 22) are among them. The script
+  and the plate take less, only format 17 with types 9 to 18.
 - `paired_reports_are_fresh`: a pair is made only of an even and an odd report of one address, at most
   10 s apart, and one of the two is the report that just came. `received_pair_is_latest`: it is made, under
   the same bound on the others, exactly when the last report of the other kind is that young.
 - `dropped_report_stale_iff`: of reports that take turns, a lost one leaves the next without a partner exactly
   when they come 4 s or more apart, in whole seconds: the README's four seconds.
-- `reply_damaged`: damaged, it leaves the address mixed with the syndrome of the damage.
+- `reply_damaged`: a damaged reply leaves the address mixed with the syndrome of the damage.
 - `wrong_data_bit`, `wrong_parity_bit`: one wrong bit, wherever it stands in a frame of any length,
   leaves a syndrome of its own, the error's, that is not zero. In a reply it is mixed with the address.
 - `odd_damage`: any odd number of wrong bits does, in a frame of any length.
@@ -73,36 +76,43 @@ Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's 
   under 2.59 m of latitude on the plate's Earth, a ball of radius 6,371,008.8 m.
 - `axis_within`: so in micrometres, the shorter way round a circle of so many: a decoded coordinate is off by
   no more than half a step of the report that came last.
-- `decoded_track_mean_below_five`: for any track, at least one fix long, whose pairs lie within that bound:
+- `decoded_track_mean_below_five`: for any track, at least one fix long, each fix of which satisfies `Fix.Good`
+  (its places are rounded to 17 bits and lie within that bound, which is assumed of each and proved of none; no
+  frame and no parity is in it):
   the places the decoder's own index gives lie on the mean less than 5 m from those sent (each at most
-  3.77 m), where half a step of longitude is at most 2.73 m. That is the README's figure, a hypothesis here.
+  3.77 m), where half a step of longitude is at most 2.731 m. That is the README's figure, a hypothesis here.
 
 Not proved:
 - That `algorithm.rhai` or the Rust reader computes these: the definitions follow both by hand, and
   no proof connects them. The script finds the zones in integers as `index` does, but reads a
-  squitter's 12-bit height, the 13 bits here without M; Rust takes the CRC by a table of bytes and
-  the zones in 64-bit floating point. Tests hold each to published frames, not to Lean.
+  squitter's 12-bit height, the 13 bits here without M; Rust finds them in integers too, and takes the CRC by
+  a table of bytes. Both make degrees of the whole numbers in 64-bit floating point. Tests hold each to
+  published frames, not to Lean.
 - `longitude_zones`, the number of longitude zones at a latitude: a formula of cosines, which Lean
   core does not have. The theorems take the number as given and the same for both reports. Where two
   reports of one place round to latitudes on two sides of a change of that number, the reader gives no
   position, and that is not here.
-- That half a step of longitude is at most 2.73 m on the plate's track, which depends on that cosine;
-  that the flat sum of squares is the distance on the Earth; the wrapping of a longitude to 180 degrees.
+- That half a step of longitude is at most 2.731 m on the plate's track, which depends on that cosine;
+  that the flat sum of squares is the distance on the Earth; the sign of an angle, that half a turn is -180
+  degrees and the last quarter of a latitude the south: a place is here a part of a turn counted from 0.
 - The position on the ground from one report beside a known place, the choice among the eight places
   a pair fits there, and that no aircraft moves too far within the 10 s a pair may be apart.
-- That a frame is repaired only when its bits are sure or its address was heard whole: here every repaired
-  frame is let in, and proves nothing. That a position found lies on the Earth. The plate follows
-  one aircraft: it has no table, and keeps the last report of each kind without asking whose it is.
+- When a receiver repairs a frame: here it comes with its bit turned already, and a word that it was. It is
+  taken when its format is 17 or 18, its length that format's and its parity whole, and proves nothing. That
+  the turned bit was among the doubtful ones, and that the frame's bits are sure or its address was heard
+  whole, is asked by Rust and not here. That a position found lies on the Earth. The plate follows
+  one aircraft: it has no table, keeps the last report of each kind, and pairs two only of one address.
 - That a reply comes from the aircraft whose address it gives: a damaged one can give that of another
   that is believed (`reply_damaged`), and an address can be sent by anybody.
 - Reports from the ground, the coarse ones of a ground station (format 18, control field 3), whose
   bits lie otherwise, and what a frame says besides, are not here.
 - The table of aircraft is a list here, the last heard first, and a new address drops the last row; Rust
   keeps the time each was heard and drops the oldest, so the two may drop another one of two heard at
-  the same moment. Times are whole microseconds here and binary fractions of a second in Rust. When the
+  the same moment. Times are whole microseconds here; Rust keeps seconds as binary fractions and rounds them to
+  microseconds where it compares them with a limit. When the
   bits of a reply are sure is a question of the signal: here it is a yes or no that is given.
 - That one wrong bit was the damage: three or more, an odd number, can leave the syndrome of one, and
-  the repair then makes up a frame. Rust repairs only a bit that was also doubtful on the air.
+  the repair then makes up a frame. Rust and the plate repair only a bit that was also doubtful on the air.
 - Which of a height's codes a frame carries: Gillham's, steps of 25 ft (computed for the published
   pair only), or metres. Nothing here is about the signal or its noise.
 -/
@@ -722,10 +732,10 @@ def Fix.east (f : Fix) : Int := f.lon.error f.circle
 def Fix.off (f : Fix) : Int := upRoot (f.north * f.north + f.east * f.east).toNat
 
 /-- What is asked of a fix: 60 zones of latitude, one report the last for both coordinates, places as near as a pair
-needs, and half a step of longitude at most 2.73 m. -/
+needs, and half a step of longitude at most 2.731 m. -/
 def Fix.Good (f : Fix) : Prop :=
   f.lat.n = 60 ∧ f.lat.oddLast = f.lon.oddLast ∧ f.lat.Flies ∧ f.lon.Flies ∧ 0 ≤ f.circle ∧
-    f.circle ≤ 2 * 2730000 * f.lon.steps
+    f.circle ≤ 2 * 2731000 * f.lon.steps
 
 theorem fix_within (f : Fix) (g : f.Good) : f.off ≤ 3770000 := by
   obtain ⟨n60, _, lat, lon, c0, c1⟩ := g
@@ -734,9 +744,9 @@ theorem fix_within (f : Fix) (g : f.Good) : f.off ≤ 3770000 := by
     rw [n60]
     split <;> simp only [parts] <;> omega
   obtain ⟨n0, n1⟩ := axis_within f.lat lat 40030229000000 2590000 (by decide) steps
-  obtain ⟨e0, e1⟩ := axis_within f.lon lon f.circle 2730000 c0 c1
+  obtain ⟨e0, e1⟩ := axis_within f.lon lon f.circle 2731000 c0 c1
   have a := Int.mul_le_mul n1 n1 n0 (show (0 : Int) ≤ 2590000 by decide)
-  have b := Int.mul_le_mul e1 e1 e0 (show (0 : Int) ≤ 2730000 by decide)
+  have b := Int.mul_le_mul e1 e1 e0 (show (0 : Int) ≤ 2731000 by decide)
   have room : (f.north * f.north + f.east * f.east).toNat ≤ 3770000 * 3770000 := by
     unfold Fix.north Fix.east
     omega

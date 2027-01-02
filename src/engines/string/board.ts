@@ -3,6 +3,8 @@
 import type p5 from 'p5';
 import { ramp, rampInto, type RGB } from '../../core/palette';
 import type { PlateContext } from '../../core/plate';
+import { cut, part, verbatim } from '../../core/say';
+import { wrapLines } from '../../core/wrap';
 import { OP, S, type Ev, type PartKind, type Trace } from './trace';
 
 /** The one colour the shading loop writes into, cell after cell. */
@@ -18,6 +20,8 @@ interface Part {
   cols: number;
   rowHead?: string[];
   colHead?: string[];
+  /** The items, the row heads or a row's label are data (PartOpts.data). */
+  data: boolean;
   offset: number;
   align: number;
   w: number;
@@ -28,6 +32,9 @@ interface Part {
    */
   dirty: number[] | null;
 }
+
+/** Draws a part's data as it is and its texts in the page's language. */
+const as = <T>(data: boolean, draw: () => T): T => (data ? verbatim(draw) : draw());
 
 /**
  * What a replay counts as one step: a costed event (`cost`), a counter tick only (`tick`, a lab's
@@ -46,6 +53,8 @@ export class Board {
   parts: Part[] = [];
   links: { a: number; i: number; b: number; j: number; s: number }[] = [];
   note = '';
+  /** The note holds only the input's words. */
+  ownWords = false;
   stats = new Map<string, string>();
   plots = new Map<string, [number, number][]>();
   counts: number[];
@@ -109,12 +118,12 @@ export class Board {
     switch (e.o) {
       case OP.tick: this.counts[e.i] += e.v; break;
       case OP.part: {
-        const meta = JSON.parse(e.s ?? '{}') as { kind: PartKind; label: string; rowHead?: string[]; colHead?: string[] };
+        const meta = JSON.parse(e.s ?? '{}') as { kind: PartKind; label: string; rowHead?: string[]; colHead?: string[]; data?: boolean };
         const cells = meta.kind === 'table' ? new Array<string>(e.i * e.j).fill('') : (e.ss ?? []).slice();
         this.parts[e.p] = {
           kind: meta.kind, label: meta.label, cells, states: cells.map(() => 0), heat: cells.map(() => NaN),
           rows: meta.kind === 'table' ? e.i : 1, cols: meta.kind === 'table' ? e.j : cells.length,
-          rowHead: meta.rowHead, colHead: meta.colHead, offset: 0,
+          rowHead: meta.rowHead, colHead: meta.colHead, data: !!meta.data, offset: 0,
           align: meta.kind === 'row' || meta.kind === 'heat' ? e.i : -1,
           w: meta.kind === 'row' ? e.j : 1, lines: meta.kind === 'list' ? e.i : 1, dirty: [],
         };
@@ -160,7 +169,7 @@ export class Board {
       } break;
       case OP.link: this.links.push({ a: e.p, i: e.i, b: e.v, j: e.j, s: Number(e.s) }); break;
       case OP.unlink: this.links = []; break;
-      case OP.note: this.note = e.s ?? ''; break;
+      case OP.note: this.note = e.s ?? ''; this.ownWords = e.i === 1; break;
       case OP.stat: this.stats.set(e.s ?? '', e.ss?.[0] ?? ''); break;
       case OP.plot: {
         const k = e.s ?? '';
@@ -174,6 +183,14 @@ export class Board {
 }
 
 const lum = (c: RGB) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+
+/** A name or a note about the height `mid`: on one line where it fits, else on two, the second cut where even that is too little. */
+export function twoLines(p: Pick<p5, 'text' | 'textWidth'>, text: string, x: number, mid: number, room: number, size: number, least: number): void {
+  const fits = (t: string) => p.textWidth(t) <= room;
+  const all = wrapLines(text, room, (t) => p.textWidth(t));
+  const shown = all.length > 2 ? [all[0], part(`${all[1]}…`)] : all;
+  shown.forEach((t, i) => p.text(fits(t) ? t : cut(t, fits, '…', least), x, mid + (i - (shown.length - 1) / 2) * size * 1.15));
+}
 
 /** Draw the board in the rectangle (x, y, w, h). */
 export function drawBoard(p: p5, ctx: PlateContext, b: Board, x: number, y: number, w: number, h: number,
@@ -199,7 +216,7 @@ export function drawBoard(p: p5, ctx: PlateContext, b: Board, x: number, y: numb
   const u = Math.max(5, Math.min(32, h / units));
   if (center && units * u < h) { y += (h - units * u) / 2; h = units * u; }
   const hasLabel = parts.some((q) => q.label);
-  const gw = hasLabel ? Math.min(w * 0.2, 118) : 0;
+  const gw = hasLabel ? Math.min(w * (w < 480 ? 0.26 : 0.2), 118) : 0;
   const lfs = Math.max(8, Math.min(12, u * 0.5));
   const pos = new Map<string, [number, number]>();
   p.textFont('monospace');
@@ -236,9 +253,7 @@ export function drawBoard(p: p5, ctx: PlateContext, b: Board, x: number, y: numb
       p.fill(fg[0], fg[1], fg[2], 190);
       p.textSize(lfs);
       p.textAlign(p.LEFT, p.CENTER);
-      let lab = q.label;
-      while (lab.length > 3 && p.textWidth(lab) > gw - 6) lab = lab.slice(0, -2);
-      p.text(lab === q.label ? lab : `${lab}…`, x, cy + u / 2);
+      as(q.data && q.kind === 'row', () => twoLines(p, q.label, x, cy + u / 2, gw - 6, lfs, 3));
     }
     p.textAlign(p.CENTER, p.CENTER);
     const x0 = x + gw; const avail = w - gw;
@@ -293,7 +308,8 @@ export function drawBoard(p: p5, ctx: PlateContext, b: Board, x: number, y: numb
       cy += hh + u * 0.35;
     } else if (q.kind === 'table') {
       p.textSize(Math.max(6, u * 0.5));
-      const headW = q.rowHead ? Math.min(avail * 0.3, Math.max(u, ...q.rowHead.map((s) => p.textWidth(s) + 6))) : 0;
+      const heads = q.rowHead;
+      const headW = heads ? as(q.data, () => Math.min(avail * 0.3, Math.max(u, ...heads.map((s) => p.textWidth(s) + 6)))) : 0;
       const tw = avail - headW;
       const cw = Math.min(u * 1.6, tw / Math.max(1, q.cols));
       const th = u * (q.rows + (q.colHead ? 1 : 0));
@@ -313,9 +329,8 @@ export function drawBoard(p: p5, ctx: PlateContext, b: Board, x: number, y: numb
           p.fill(fg[0], fg[1], fg[2], 170);
           p.textSize(Math.max(6, ch * 0.55));
           p.textAlign(p.RIGHT, p.CENTER);
-          let s = q.rowHead[r] ?? '';
-          while (s.length > 2 && p.textWidth(s) > headW - 4) s = s.slice(0, -1);
-          p.text(s, x0 + headW - 4, ty + ch / 2);
+          const head = q.rowHead[r] ?? '';
+          as(q.data, () => p.text(cut(head, (x) => p.textWidth(x) <= headW - 4, '', 2), x0 + headW - 4, ty + ch / 2));
           p.textAlign(p.CENTER, p.CENTER);
         }
         for (let c = 0; c < q.cols; c++) {
@@ -332,7 +347,7 @@ export function drawBoard(p: p5, ctx: PlateContext, b: Board, x: number, y: numb
       // measured from the newest item back, only as far as the visible lines reach: a long run's
       // list holds thousands of items (LZW's codes of a 16384-character text)
       const widths: number[] = [];
-      const width = (i: number) => (widths[i] ??= Math.min(avail, p.textWidth(q.cells[i]) + u * 0.6));
+      const width = (i: number) => (widths[i] ??= Math.min(avail, as(q.data, () => p.textWidth(q.cells[i])) + u * 0.6));
       // fill lines from the newest item backwards, so the latest items are always visible
       const lines: number[][] = [];
       let cur: number[] = []; let cw = 0;
@@ -358,9 +373,8 @@ export function drawBoard(p: p5, ctx: PlateContext, b: Board, x: number, y: numb
           p.noStroke();
           const c = ink(f);
           p.fill(c[0], c[1], c[2], s === S.dim ? 110 : 255);
-          let t = q.cells[i];
-          while (t.length > 2 && p.textWidth(t) > widths[i] - u * 0.4) t = t.slice(0, -1);
-          p.text(t, lx + widths[i] / 2, ly + chh / 2 + 0.5);
+          const at = lx + widths[i] / 2;
+          as(q.data, () => p.text(cut(q.cells[i], (x) => p.textWidth(x) <= widths[i] - u * 0.4, '', 2), at, ly + chh / 2 + 0.5));
           pos.set(`${k}:${i}`, [lx + widths[i] / 2, ly + chh / 2]);
           lx += widths[i] + 3;
         }
@@ -379,10 +393,9 @@ export function drawBoard(p: p5, ctx: PlateContext, b: Board, x: number, y: numb
   p.noStroke();
   if (b.note) {
     p.fill(fg[0], fg[1], fg[2], 210);
-    p.textSize(Math.max(9, Math.min(13, u * 0.55)));
+    const size = Math.max(9, Math.min(13, u * 0.55));
+    p.textSize(size);
     p.textAlign(p.LEFT, p.CENTER);
-    let s = b.note;
-    while (s.length > 4 && p.textWidth(s) > w) s = s.slice(0, -2);
-    p.text(s === b.note ? s : `${s}…`, x, Math.min(y + h - u * 0.5, cy + u * 0.5));
+    as(b.ownWords, () => twoLines(p, b.note, x, Math.min(y + h - size * 1.2, cy + u * 0.5), w, size, 4));
   }
 }

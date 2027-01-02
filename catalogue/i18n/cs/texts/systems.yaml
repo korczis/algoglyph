@@ -1,0 +1,326 @@
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  review: draft
+texts:
+  "up": "běží"
+  "degraded": "zhoršená"
+  "writing": "zapisuje"
+  "repairing": "opravuje se"
+  "tampered": "pozměněný"
+  "follower": "následovník"
+  "bursting": "v náporu"
+  "timeout": "vypršel čas"
+  "converged": "shoda"
+  "clients · lockstep": "klienti · současně"
+  "server · lockstep": "server · současně"
+  "clients · jitter": "klienti · s rozptylem"
+  "server · jitter": "server · s rozptylem"
+  "down": "výpadek"
+  "back": "opět běží"
+  "client": "klient"
+  "breaker": "jistič"
+  "dependency": "závislost"
+  "storage": "úložiště"
+  "replica A": "replika A"
+  "replica B": "replika B"
+  "auditor": "kontrolor"
+  "tamper e{0}": "zásah do e{0}"
+  "leader T{0}": "vedoucí T{0}"
+  "crash": "pád"
+  "slots": "místa"
+  "limiter": "omezovač"
+  "backend": "služba"
+  "writes": "zápisy"
+  "requests": "požadavky"
+  "pages": "stránky"
+  "timestamp": "časová značka"
+  "term": "období"
+  "workers": "pracovníci"
+  "offered": "nabídnuto"
+  "admitted": "přijato"
+  Admitted: Přijato
+  Audit found the break at entry: Audit našel porušení v záznamu
+  Audits: Audity
+  Backoff base (ms): Základ odstupu (ms)
+  Backoff cap (ms): Strop odstupu (ms)
+  Bins open as the items are placed: Otevřené koše během ukládání
+  Blocks that differ: Lišící se bloky
+  Blocks transferred: Přenesené bloky
+  Borrow {0}k: Půjčit si {0} tis.
+  Both passes done: Oba průchody hotové
+  Bucket size (burst): Velikost kbelíku (dávka)
+  Build the track: Postavit trať
+  Calls: Volání
+  Calls forwarded while open: Volání propuštěná při otevřeném jističi
+  Calls per 200 ms: Volání za 200 ms
+  Cash at the start: Hotovost na začátku
+  Causal pairs out of order: Příčinné dvojice ve špatném pořadí
+  Chance of a long pause per write (%): Pravděpodobnost dlouhé pauzy při zápisu (%)
+  Clients per cohort: Klientů ve skupině
+  Clock integers carried: Přenášená celá čísla hodin
+  Closest two hits on one host: Dva nejbližší dotazy na jeden server
+  Concurrent add/remove resolved (add wins): Vyřešená souběžná přidání a odebrání (vyhrává přidání)
+  Concurrent pairs given an order: Souběžné dvojice, které dostaly pořadí
+  Converged at: Sjednoceno v čase
+  Cooldown (ms): Prodleva jističe (ms)
+  Crawl finished at: Procházení skončilo v čase
+  Crawler workers: Procházející pracovníci
+  Critical (no slack): Kritické (bez rezervy)
+  Critical edges: Kritické hrany
+  Critical path (lower bound): Kritická cesta (dolní mez)
+  Critical tasks: Kritické úkoly
+  Current term of each node: Současné období každého uzlu
+  Dependency chance (%): Pravděpodobnost závislosti (%)
+  Dependency recovers at (ms): Závislost se zotaví v čase (ms)
+  Depot: Depo
+  Digests compared: Porovnané otisky
+  Divergence between replicas: Rozdíly mezi replikami
+  Duplicates received: Přijaté duplicity
+  Earliest start, then slack: Nejdřívější začátek, pak rezerva
+  Edit and recompute later links: Upravit a přepočítat další články
+  Edit one entry: Upravit jeden záznam
+  Election timeout up to (ms): Lhůta pro volby nejvýš (ms)
+  Elections started: Zahájené volby
+  Entry tampered with: Pozměněný záznam
+  Events: Události
+  Events each worker knows of (sum of its vector): Události známé každému pracovníkovi (součet jeho vektoru)
+  Failed at the dependency: Selhání na závislosti
+  Failures to trip: Selhání do rozpojení
+  Fencing tokens: Ochranná čísla (fencing)
+  First fit: První vhodný
+  First fit decreasing: První vhodný, sestupně
+  Forward pass done: Průchod vpřed hotový
+  Forward, then backward pass: Průchod vpřed, pak zpět
+  Frontier and pages fetched: Hranice a stažené stránky
+  Frontier size: Velikost hranice
+  Gain around 1/2: Zisk kolem 1/2
+  Halves and crumbs (up to {0} by default), alternating: Střídavě poloviny a drobky (ve výchozím stavu do {0})
+  Heavy-work slots (semaphore count): Místa pro těžkou práci (počet semaforu)
+  Highest term: Nejvyšší období
+  Hosts: Servery
+  In the current wave: V současné vlně
+  Items to pack: Položky k uložení
+  "Jitter: all done at": "Rozptyl: vše hotové v čase"
+  "Jitter: jobs done": "Rozptyl: hotové úlohy"
+  "Jitter: peak retries per 100 ms after recovery": "Rozptyl: nejvíc opakování za 100 ms po zotavení"
+  "Jitter: retries": "Rozptyl: opakování"
+  Lamport timestamp of each worker: Lamportovo časové razítko každého pracovníka
+  Largest crumb (halves): Největší drobek (poloviny)
+  Largest task demand (units): Největší nárok úkolu (jednotky)
+  Largest timestamp: Největší časové razítko
+  Latest token: Nejnovější číslo
+  Leader crashes: Pády vůdce
+  Leaders elected: Zvolení vůdci
+  Lease time to live (ms): Platnost propůjčení (ms)
+  Leases granted: Udělená propůjčení
+  Leases renewed: Obnovená propůjčení
+  Links to pages already seen: Odkazy na už viděné stránky
+  Loan step: Krok úvěru
+  Lock acquisitions: Získání zámku
+  Lock grants out of ticket order: Zámek udělený mimo pořadí lístků
+  "Lockstep: all done at": "Současně: vše hotové v čase"
+  "Lockstep: jobs done": "Současně: hotové úlohy"
+  "Lockstep: peak retries per 100 ms after recovery": "Současně: nejvíc opakování za 100 ms po zotavení"
+  "Lockstep: retries": "Současně: opakování"
+  Log entries: Záznamy v protokolu
+  Long pauses: Dlouhé pauzy
+  Longest dependency chain: Nejdelší řetězec závislostí
+  Longest task duration: Nejdelší trvání úkolu
+  Longest wait for a slot: Nejdelší čekání na místo
+  Longest wait for the lock: Nejdelší čekání na zámek
+  Lower bound ⌈Σ size / capacity⌉: Dolní mez ⌈Σ velikostí / kapacita⌉
+  Lower bound ⌈Σ size / capacity⌉, items in arrival order: Dolní mez ⌈Σ velikostí / kapacita⌉, položky v pořadí příchodu
+  Makespan: Celková doba
+  Messages: Zprávy
+  Months run before repaying: Měsíce provozu před splácením
+  Most slots held at once: Nejvíc míst obsazených najednou
+  Near thirds, {0} to {1} of a bin: Kolem třetin, {0} až {1} koše
+  New items when done: Po dokončení nové položky
+  Next fit: Další vhodný
+  Offered load (requests per second): Nabízená zátěž (požadavků za sekundu)
+  Optimum (exact search): Optimum (úplné prohledání)
+  Pages discovered: Objevené stránky
+  Pages fetched: Stažené stránky
+  Pairs detected concurrent: Dvojice rozpoznané jako souběžné
+  Pairs ordered by causality: Dvojice seřazené příčinností
+  Plan the line: Naplánovat trať
+  Politeness delay per host: Ohleduplná prodleva na server
+  Politeness delay per host (ms): Ohleduplná prodleva na server (ms)
+  Polls while spinning: Dotazy při aktivním čekání
+  Project length: Délka projektu
+  Queues and slots in use: Fronty a obsazená místa
+  Reached the dependency: Dorazilo k závislosti
+  Recoveries (to closed): Zotavení (do sepnutého stavu)
+  Refill rate (tokens per second): Rychlost doplňování (žetonů za sekundu)
+  Refused (no token): Odmítnuto (chyběl žeton)
+  Refused at once: Odmítnuto hned
+  Repair finished at: Oprava skončila v čase
+  Repay {0}k: Splatit {0} tis.
+  Replicas: Repliky
+  Requests per 250 ms: Požadavky za 250 ms
+  Requests reaching each server per 100 ms: Požadavky na každý server za 100 ms
+  Requests sent: Odeslané požadavky
+  Resource units: Jednotky zdroje
+  Run length (s): Délka běhu (s)
+  "Run {0} months": "Provozovat {0} {0?měsíc|měsíce|měsíců|měsíce}"
+  Server capacity (requests per 100 ms): Kapacita serveru (požadavků za 100 ms)
+  Session timeouts: Vypršené relace
+  Sessions started: Zahájené relace
+  Slot acquisitions: Získání místa
+  Small items, up to {0} of a bin: Malé položky, do {0} koše
+  Spin poll interval (ms): Interval aktivního čekání (ms)
+  Stale writes accepted (fencing off): Přijaté zastaralé zápisy (bez ochrany)
+  Stale writes rejected: Odmítnuté zastaralé zápisy
+  States merged: Sloučené stavy
+  Storage checks fencing tokens: Úložiště kontroluje ochranná čísla
+  Tampering: Pozměňování
+  Tasks: Úkoly
+  Tasks finished: Dokončené úkoly
+  Tasks started: Zahájené úkoly
+  Terms lost to a split vote: Období ztracená rozdělením hlasů
+  Time without a leader that reaches a majority: Čas bez vůdce, který dosáhne na většinu
+  Tokens in the bucket: Žetony v kbelíku
+  Total trials, then stop: Celkem pokusů, pak stop
+  Trains: Vlaky
+  Tree depth (2^depth blocks): Hloubka stromu (2^hloubka bloků)
+  Trials per frame: Pokusů na snímek
+  Trips (to open): Rozpojení (do otevřeného stavu)
+  Two stations: Dvě stanice
+  Uniform sizes, 1 to {0}: Rovnoměrné velikosti, 1 až {0}
+  Units busy and tasks waiting: Obsazené jednotky a čekající úkoly
+  Utilisation: Využití
+  Wave sizes: Velikosti vln
+  Waves: Vlny
+  Widest wave: Nejširší vlna
+  Workers: Pracovníci
+  Writes accepted: Přijaté zápisy
+  Writes still missing somewhere: Zápisy, které někde ještě chybějí
+  Writes stop at (% of run): Zápisy skončí v (% běhu)
+  Writes transferred: Přenesené zápisy
+  "a statistic that emerges: each output bit settles towards 1/2 only over many thousands of trials, so the trials per frame are the time scale of the picture, not changes a reader follows": "statistika, která teprve vzniká: každý výstupní bit se ustálí u 1/2 až po mnoha tisících pokusů, takže počet pokusů na snímek je časové měřítko obrázku, ne změna, kterou by čtenář sledoval"
+  actions: akce
+  "add wins: {0}": "vyhrává přidání: {0}"
+  "after recovery, peak retries per window: lockstep {0}, jitter {1} (capacity {2}); all done: lockstep {3}, jitter {4}": "po zotavení nejvíc opakování v okně: současně {0}, s rozptylem {1} (kapacita {2}); vše hotové: současně {3}, s rozptylem {4}"
+  all done: vše hotové
+  append {0}: připojit {0}
+  bins: koše
+  block {0}: blok {0}
+  block {0}?: blok {0}?
+  broken at e{0}: porušeno v e{0}
+  calls reaching the dependency: volání, která dorazí k závislosti
+  cash: hotovost
+  cash (bright) and loan (faint) after each step: hotovost (jasně) a úvěr (slabě) po každém kroku
+  client {0}: klient {0}
+  converged; {0} transfers = (replicas − 1) × writes = {1}, {2} duplicates: sjednoceno; přenosů {0} = (repliky − 1) × zápisy = {1}, duplicit {2}
+  counter spread: rozpětí čítačů
+  crawler {0}: pracovník {0}
+  critical section: kritická sekce
+  distinct replica states: různé stavy replik
+  events known: známé události
+  every accepted write carried the newest token seen ({0} refused): každý přijatý zápis nesl nejnovější viděné číslo (odmítnuto {0})
+  failed calls: neúspěšná volání
+  fetch {0}: stáhnout {0}
+  final loan: konečný úvěr
+  forwarded while open: propuštěno při otevřeném jističi
+  frontier size: velikost hranice
+  gossip only: jen šíření mezi sousedy
+  head {0}: hlava {0}
+  heavy work: těžká práce
+  holds lease: drží propůjčení
+  host {0}: server {0}
+  in session: v relaci
+  input bit ↓ (0 → 255): vstupní bit ↓ (0 → 255)
+  items placed: uložené položky
+  jitter: rozptyl
+  "largest excess over rate × t: {0} ≤ burst {1}": "největší přebytek nad rychlost × t: {0} ≤ dávka {1}"
+  largest token accepted: největší přijaté číslo
+  largest |P − ½| in a cell: největší |P − ½| v buňce
+  loan: úvěr
+  lock granted in ticket order: zámek udělen v pořadí lístků
+  lock granted in ticket order; at most {0} of {1} slots held at once: zámek udělen v pořadí lístků; najednou obsazeno nejvýš {0} z {1} míst
+  lock order broken: pořadí zámku porušeno
+  lock order broken; at most {0} of {1} slots held at once: pořadí zámku porušeno; najednou obsazeno nejvýš {0} z {1} míst
+  lock service: služba zámků
+  lockstep: současně
+  lowest cash: nejnižší hotovost
+  makespan {0} ms, {1} × the lower bound {2} ms: celková doba {0} ms, {1} × dolní mez {2} ms
+  mean output bits flipped: průměrně překlopených výstupních bitů
+  no tampering: bez pozměňování
+  not all: ne všechny
+  "not searched: too many items for the exact search": "nehledáno: na úplné prohledání je položek moc"
+  not yet converged: zatím nesjednoceno
+  now: teď
+  one leader per term in all {0} terms that elected one: v každém z období, která vůdce zvolila (je jich {0}), je jediný
+  pages fetched: stažené stránky
+  press {0} of {1} (step {2}) would borrow beyond the limit {3} (loan {4}): stisk {0} z {1} (krok {2}) by si půjčil přes limit {3} (úvěr {4})
+  "press {0} of {1} (step {2}) would leave cash at {3}: the plan overdraws": "stisk {0} z {1} (krok {2}) by nechal hotovost {3}: plán jde do minusu"
+  press {0} of {1} (step {2}) would repay a loan already repaid: stisk {0} z {1} (krok {2}) by splácel už splacený úvěr
+  ready but waiting: připravené, ale čeká
+  reason: důvod
+  refused by the breaker: odmítnuto jističem
+  replica {0}: replika {0}
+  respects all {0} causal pairs; {1} concurrent pairs get an order anyway: respektuje všechny příčinné dvojice ({0}); pořadí dostaly i souběžné dvojice ({1})
+  roots differ: kořeny se liší
+  roots equal: kořeny se shodují
+  slots in use: obsazená místa
+  tamper at e{0} found at e{1}: změna v e{0} nalezena v e{1}
+  tamper at e{0} not yet audited: změna v e{0} zatím neprošla auditem
+  "the dependencies hold a cycle: {0} each wait for one another": "závislosti obsahují cyklus: {0} čekají jedna na druhou"
+  ticket lock: zámek s lístky
+  token issued: vydané číslo
+  trials: pokusy
+  unit {0}: jednotka {0}
+  units busy: obsazené jednotky
+  waiting for a slot: čeká na místo
+  waiting for lock: čeká na zámek
+  waiting for slot: čeká na místo
+  waiting for the lock: čeká na zámek
+  waves: vlny
+  writes late: zápisů pozadu
+  writes missing across replicas: zápisy chybějící v replikách
+  "{0} (step {1})": "{0} (krok {1})"
+  "{0} bins · {1}% full · {2} fit tests{3}": košů {0} · zaplněno {1} % · zkoušek {2}{3}
+  "{0} call forwarded while open": "{0} volání propuštěno při otevřeném jističi"
+  "{0} calls forwarded while open": "volání propuštěných při otevřeném jističi: {0}"
+  "{0} causal pairs out of order": "příčinných dvojic ve špatném pořadí: {0}"
+  "{0} distinct states left at the end": "různých stavů na konci: {0}"
+  "{0} of {1} differing blocks sent, roots differ": poslaných bloků {0} z {1} lišících se, kořeny se liší
+  "{0} of {1} differing blocks sent, roots equal": poslaných bloků {0} z {1} lišících se, kořeny se shodují
+  "{0} of {1} discovered pages fetched; closest two hits on one host {2} ms apart (delay {3} ms)": stažených {0} z {1} objevených stránek; dva nejbližší dotazy na jeden server dělí {2} ms (prodleva {3} ms)
+  "{0} of {1} pairs concurrent": souběžných dvojic {0} z {1}
+  "{0} of {1} vertices on a cycle or behind one, never removed": vrcholů {0} z {1} je v cyklu nebo za ním a nikdy se neodeberou
+  "{0} output bits →": výstupních bitů {0} →
+  "{0} stale writes landed": "zapsaných zastaralých zápisů: {0}"
+  "{0} state changes; no call forwarded while open": změn stavu {0}; při otevřeném jističi neprošlo žádné volání
+  "{0} terms with two leaders": "období se dvěma vůdci: {0}"
+  "{0} trains": "{0} {0?vlak|vlaky|vlaků}"
+  "{0}, total size {1}, bins of {2}": položek {0}, celková velikost {1}, koše po {2}
+  "{0}: {1} bins": "{0}: košů {1}"
+  · {0} sort comparisons: · řadicích porovnání {0}
+  "converged: counter {0} (sum of writes {1}), set {{2}}": "sjednoceno: čítač {0} (součet zápisů {1}), množina {{2}}"
+  action id {0} appears twice: id akce {0} je tu dvakrát
+  actions must list 1 to {0} actions: actions musí vypsat 1 až {0} akcí
+  actions[{0}] must be an object: actions[{0}] musí být objekt
+  actions[{0}].after must list action ids: actions[{0}].after musí vypsat id akcí
+  actions[{0}].id must be a non-empty string: actions[{0}].id musí být neprázdný řetězec
+  actions[{0}].kind must be a non-empty string: actions[{0}].kind musí být neprázdný řetězec
+  actions[{0}].params must be an object of the action's arguments: actions[{0}].params musí být objekt s argumenty akce
+  actions[{0}].repeat must be a positive integer: actions[{0}].repeat musí být kladné celé číslo
+  actions[{0}].{1} must be a number: actions[{0}].{1} musí být číslo
+  "actions[{0}]: give repeat or amount, not both": "actions[{0}]: zadejte repeat, nebo amount, ne obojí"
+  cash must be a number (the money in hand before the first step): cash musí být číslo (peníze v ruce před prvním krokem)
+  loan must be a non-negative number: loan musí být nezáporné číslo
+  loan_step must be a positive amount (openttd://companies loan_step): loan_step musí být kladná částka (openttd://companies loan_step)
+  max_loan must be a non-negative number: max_loan musí být nezáporné číslo
+  the input must be an object {actions, cash, loan?, max_loan?}: vstup musí být objekt {actions, cash, loan?, max_loan?}
+  "the plan would take more than {0} presses": "plán by potřeboval víc než {0} {0?stisk|stisky|stisků}"
+  "{0} comes after {1}, which is not an action of the plan": "{0} čeká na {1}, což není akce plánu"
+  "{0}: a {1} action needs its step or the game's loan_step to know what one press moves": "{0}: akce {1} potřebuje svůj step nebo loan_step ze hry, aby bylo jasné, kolik jeden stisk přesune"
+  "{0}: amount {1} is not a whole number of steps of {2}": "{0}: amount {1} není celý počet kroků po {2}"
+  "{0}: repeat must be a positive integer": "{0}: repeat musí být kladné celé číslo"
+  "{0}: step must be positive": "{0}: step musí být kladný"
+  "{actions: [{id, kind, label?, cost?, income?, loan?, repeat? | amount?+step?, after?: [ids], params?: {the executor's arguments, carried onto each step}}], cash, loan?, max_loan?, loan_step? (openttd://companies loan_step: the step of repay/repay_loan/borrow actions that give none)}": "{actions: [{id, kind, label?, cost?, income?, loan?, repeat? | amount?+step?, after?: [ids], params?: {argumenty vykonavatele, přenesené na každý krok}}], cash, loan?, max_loan?, loan_step? (openttd://companies loan_step: krok akcí repay/repay_loan/borrow, které žádný neuvádějí)}"
+same:
+  - FNV-1a 32

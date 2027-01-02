@@ -22,7 +22,7 @@ translates:
   param.sections: "sha256:a55415224ecb3715"
   param.settled: "sha256:a3f82b00e28d5f88"
   motivation: "sha256:e588a90a5d475617"
-  steps: "sha256:527e56063dc1a4d1"
+  steps: "sha256:3b50d05efc468909"
   complexity-interpretation: "sha256:b285dca87e5d48a2"
   experiment: "sha256:444bfb990471e9a8"
   teaching: "sha256:f47eb160b606d12e"
@@ -102,6 +102,12 @@ pryč.
 2. Pošli vzorky všemi sekcemi od prvního k poslednímu.
 3. Vrať první hodnotu krát zesílení celé řady.
 4. Udělej totéž od posledního vzorku k prvnímu, s poslední hodnotou výsledku a s každou sekcí obrácenou.
+
+```math
+y_n = b_0 x_n + b_1 x_{n-1} + b_2 x_{n-2} - a_1 y_{n-1} - a_2 y_{n-2}
+```
+
+Jedna sekce dá poslední tři vstupy a poslední dva výstupy, každý krát jedno z jejích pěti čísel.
 
 ## complexity-interpretation
 

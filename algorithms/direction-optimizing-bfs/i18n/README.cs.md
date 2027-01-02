@@ -40,6 +40,14 @@ Běhové prostředí zastaví skript po 200 milionech operací. Hluboké prohled
 
 Vrchol, který žádná úroveň nenajde, má vzdálenost -1: od zdroje k němu žádné odkazy nevedou.
 
+```math
+\alpha\,m_f > m_u, \qquad \beta\,n_f < n
+```
+
+K hledání zdola se přejde, když je odkazů m z rostoucího čela krát alpha víc než odkazů do dosud
+nedosažených vrcholů. Shora se hledá zase, když je velikost zmenšujícího se čela krát beta menší než
+počet vrcholů n.
+
 ## Předpoklady
 
 - links je seznam 1 až 4096 seznamů, jeden na vrchol, a každý jmenuje vrcholy od 0 do počtu seznamů bez jedné, nejvýš 65536 odkazů z jednoho vrcholu a 200000 celkem; source je vrchol; alpha je celé číslo od 0 do 1000000 a beta od 1 do 1000000; odkazy zpět do téhož vrcholu, opakované odkazy, cykly i vrcholy, na které zdroj nedosáhne, jsou povolené.

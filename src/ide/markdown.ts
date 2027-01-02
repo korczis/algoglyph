@@ -8,8 +8,14 @@
 // derived figure (a plate's relations, relationsDiagram). Pure: test/ide-links.test.ts.
 import { Marked, type Tokens } from 'marked';
 import { codeBlockHtml } from '../ui/shell-model';
+import { LANG } from '../core/base';
+import { formulas } from '../ui/formula';
+import { markAlone } from './alone';
 import { escapeHtml, fenceLang } from './languages';
 import { anchor, resolveDocLink, type Linker } from './links';
+
+/** For what teaches the renderer a block of its own (src/ui/formula.ts). */
+export type { MarkedExtension, Tokens } from 'marked';
 
 export interface Heading { depth: number; text: string; id: string }
 
@@ -36,6 +42,10 @@ export interface RenderOptions {
   fragment?: boolean;
   /** What every heading's id starts with, where a page shows several documents. */
   idPrefix?: string;
+  /** The language of the page around the document: its blocks' Copy is said in it. */
+  ui?: 'en' | 'cs';
+  /** A formula as MathML, where the page is written by the build, which has the typesetter. */
+  typeset?: (tex: string) => string | null;
 }
 
 /** A heading's id: lower case, words joined by dashes, unique within the document. */
@@ -78,7 +88,7 @@ export function renderMarkdown(md: string, opts: RenderOptions): Rendered {
         return `<h${depth} id="${id}" data-heading="${id}">${this.parser.parseInline(tokens)}${link}</h${depth}>\n`;
       },
       code({ text, lang }: Tokens.Code) {
-        return /^mermaid\b/i.test((lang ?? '').trim()) ? diagramHtml(text) : codeBlockHtml(text, fenceLang(lang ?? ''));
+        return /^mermaid\b/i.test((lang ?? '').trim()) ? diagramHtml(text, { ui: opts.ui }) : codeBlockHtml(text, fenceLang(lang ?? ''), { ui: opts.ui });
       },
       codespan({ text }: Tokens.Codespan) {
         // marked hands the span over as written: an entity in code is text
@@ -122,7 +132,9 @@ export function renderMarkdown(md: string, opts: RenderOptions): Rendered {
       },
     },
   });
-  const html = marked.parse(body) as string;
+  // the app loads no typesetter: src/ide/figures.ts puts in what the build typeset
+  marked.use(formulas({ count: { n: 0 }, typeset: opts.typeset ?? (() => null), idPrefix: opts.idPrefix, lang: opts.ui ?? LANG, href: opts.anchorHref ?? null }));
+  const html = markAlone(marked.parse(body) as string);
   return { html, headings, front };
 }
 
@@ -131,11 +143,11 @@ export function renderMarkdown(md: string, opts: RenderOptions): Rendered {
  * `data-mermaid-source` and, until it is drawn (or when it does not parse), shown as the shell's
  * block; `links` maps a node's id to the page it leads to.
  */
-export function diagramHtml(src: string, opts: { label?: string; links?: Record<string, string>; caption?: string } = {}): string {
+export function diagramHtml(src: string, opts: { label?: string; links?: Record<string, string>; caption?: string; ui?: 'en' | 'cs' } = {}): string {
   const links = opts.links ? ` data-mermaid-links="${escapeHtml(JSON.stringify(opts.links))}"` : '';
   const caption = opts.caption ? `<figcaption class="ag-mermaid-caption">${escapeHtml(opts.caption)}</figcaption>` : '';
   return `<figure class="ag-mermaid" data-mermaid="pending" data-mermaid-source="${escapeHtml(src)}"${links}>`
-    + `${codeBlockHtml(src, 'text', { label: opts.label ?? 'Mermaid' })}${caption}</figure>\n`;
+    + `${codeBlockHtml(src, 'text', { label: opts.label ?? 'Mermaid', ui: opts.ui })}${caption}</figure>\n`;
 }
 
 /** One of a plate's typed relations (catalogue `links`): the relation, and the plate it leads to. */

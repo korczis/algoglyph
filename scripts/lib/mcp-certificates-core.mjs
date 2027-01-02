@@ -1087,6 +1087,126 @@ export function certifyRds({ bits, repair }, ans) {
   return { ok: reasons.length === 0, reasons };
 }
 
+/** What the generator 0x1FFF409 leaves of a number of so many bits, divided bit by bit. */
+const crc24 = (v) => { let left = v; for (let i = BigInt(v.toString(2).length) - 1n; i >= 24n; i--) if ((left >> i) & 1n) left ^= 0x1fff409n << (i - 24n); return left; };
+/** Whether n zones as wide as a sixtieth of the equator fit round a latitude, by their chords; 59 at most, two up to 87 degrees. */
+const zonesFit = (n, lat) => n === 1 || (n < 60 && (n === 2 ? Math.abs(lat) <= 87 : (1 - Math.cos((2 * Math.PI) / n)) * Math.cos((lat * Math.PI) / 180) ** 2 >= 1 - Math.cos(Math.PI / 30)));
+const zonesOver = (lat) => { let n = 1; while (zonesFit(n + 1, lat)) n++; return n; };
+
+/** Two reports of an aircraft anywhere on Earth, up to 3 km apart, its height in steps of 25 ft or in Gillham's code; none across a change of zones. */
+export function randomCpr(seed) {
+  const r = rng(seed), whole = (n) => Math.floor(r() * n), turn = (x) => x - Math.floor(x);
+  const address = whole(2 ** 24), type = 9 + whole(10), code = r() < 0.7 ? (whole(128) << 5) | 16 | whole(16) : whole(4096) & 0xfef;
+  for (;;) {
+    const lat = 178 * r() - 89, lon = 360 * r() - 180;
+    const sent = [0, 1].map((odd) => {
+      const at = [lat + odd * 0.02 * r(), lon + odd * 0.02 * r()], rows = 60 - odd, y = Math.floor((at[0] * rows * 131072) / 360 + 0.5);
+      const n = zonesOver((y * 360) / (rows * 131072)), columns = Math.max(1, n - odd), x = Math.floor(turn(at[1] / 360) * columns * 131072 + 0.5);
+      return { n, odd, y: ((y % 131072) + 131072) % 131072, x: x % 131072 };
+    });
+    if (sent[0].n !== sent[1].n) continue;
+    const [even, odd] = sent.map((f) => {
+      const data = [[17, 5], [5, 3], [address, 24], [type, 5], [0, 3], [code, 12], [0, 1], [f.odd, 1], [f.y, 17], [f.x, 17]].reduce((v, [field, bits]) => (v << BigInt(bits)) | BigInt(field), 0n) << 24n;
+      return (data | crc24(data)).toString(16).toUpperCase().padStart(28, '0');
+    });
+    return { even, odd, newest_odd: r() < 0.5 };
+  }
+}
+
+/**
+ * The answer held against the frames from behind: each place put into its report again gives the 17 bits that
+ * came, the two places lie less than half of 1/(n(n − 1)) of a turn apart, which one pair of zones alone does,
+ * and the height gives its code. Certifies algoglyph.adsb-cpr.
+ */
+export function certifyCpr(req, ans) {
+  const frames = [req.even, req.odd].map((h) => BigInt(`0x${h}`)), field = (k, from, bits) => Number((frames[k] >> BigInt(112 - from - bits)) & ((1n << BigInt(bits)) - 1n));
+  const reasons = [], n = ans.zones_of_longitude, newest = Number(req.newest_odd), code = field(newest, 40, 12);
+  const gray = (v) => v ^ (v >> 1), put = (v, places) => places.reduce((c, p, i) => c + (((v >> (places.length - 1 - i)) & 1) << p), 0);
+  const coded = (k) => put(gray(Math.floor(k / 5)), [2, 0, 10, 8, 6, 5, 3, 1]) + put(gray([1, 2, 3, 4, 7][Math.floor(k / 5) % 2 ? 4 - (k % 5) : k % 5]), [11, 9, 7]);
+  const heights = code & 16 ? [25 * (((code >> 5) << 4) | (code & 15)) - 1000] : Array.from({ length: 1280 }, (_, k) => k).filter((k) => coded(k) === code).map((k) => 100 * k - 1200);
+  if (parseInt(ans.address, 16) !== field(0, 8, 24) || ans.altitude_ft !== (heights[0] ?? null)) reasons.push(`${ans.address} at ${ans.altitude_ft} ft, the code ${code} says ${heights}`);
+  if (ans.steps?.length !== 2) return { ok: false, reasons: [`${ans.steps?.length} rounds, not two`] };
+  ans.steps.forEach((s, r) => {
+    const [name, zones, from, least] = r ? ['longitude', n, 71, -180] : ['latitude', 60, 54, -90], named = ans[`${name}_zones`];
+    const sides = [[s.even, s.even_zone, s.even_at, zones], [s.odd, s.odd_zone, s.odd_at, Math.max(1, zones - 1)]];
+    const turns = sides.map(([part, zone, at, count], k) => {
+      const up = (at / 360) * count, whole = Math.floor(up + 1e-9), back = (up - whole) * 131072;
+      if (part !== field(k, from, 17) || !(Math.abs(back - part) < 1e-3) || zone !== (((whole % count) + count) % count) || zone !== named?.[k]) reasons.push(`${name}: report ${k} at ${at} degrees is ${back} of zone ${whole}, not ${part} of ${zone}`);
+      if (!(at >= least && (r ? at < 180 : at <= 90)) || (4 * (131072 * zone + part) >= (r ? 2 : 3) * 131072 * count) !== at < 0) reasons.push(`${name}: ${at} degrees`);
+      return up / count;
+    });
+    const apart = Math.abs(turns[0] - turns[1]), left = (zones - 1) * s.even - zones * s.odd - 131072 * s.index;
+    if (s.of !== name || s.zones !== zones || !(left >= -65536 && left < 65536)) reasons.push(`${name}: ${s.of} among ${s.zones} zones, index ${s.index}`);
+    if (zones > 1 && !(Math.min(apart, 1 - apart) <= 0.5 / (zones * (zones - 1)) + 1e-12)) reasons.push(`${name}: the two places lie ${apart} of a turn apart`);
+    if (!r && ![s.even_at, s.odd_at].every((lat) => zonesOver(lat) === n)) reasons.push(`${n} zones of longitude at ${s.even_at}`);
+    if (ans[name] !== (newest ? s.odd_at : s.even_at)) reasons.push(`${name} ${ans[name]} is not the newest report's`);
+  });
+  return { ok: reasons.length === 0, reasons };
+}
+
+/** Up to 16 lines of a row, some missing and all a little off, among up to 26 others, some of them beside a line of the row; one raster at most, sometimes the row's own; some rows bend. */
+export function randomEvenLines(seed) {
+  const r = rng(seed), any = (n) => Math.floor(r() * n), tolerance = 1 + any(4000), d = Math.round(tolerance * (6 + 40 * r())), low = any(2e8) - 1e8;
+  const near = () => Math.round(1.1 * tolerance * (2 * r() - 1) * r()), count = any(17);
+  // one row in three bends: from some line on its spacing is another by up to a tolerance, and a fit can lose it whole
+  const turn = r() < 0.33 ? any(count) : count, bend = any(2 * tolerance + 1) - tolerance;
+  const row = Array.from({ length: count }, (_, k) => low + k * d + Math.max(0, k - turn) * bend + near()).filter(() => r() < 0.9);
+  const others = Array.from({ length: any(27) }, () => low + Math.round(d * (count + 2) * 1.3 * r()));
+  for (let k = any(6); k > 0 && row.length; k--) others.push(row[any(row.length)] + any(2 * tolerance) - tolerance);
+  const rasters = [[], [4 * tolerance + any(20 * tolerance)], [Math.max(4 * tolerance, d)]][r() < 0.15 ? 2 : any(2)];
+  return { lines: [...new Set([...row, ...others])].sort((a, b) => a - b).slice(0, 42), tolerance, rasters };
+}
+
+/**
+ * The search again in other words: the spacing of a straight line is the mean of every two lines' own, weighted by the
+ * steps between them squared, and the lines are sorted by how far they are from their places, so that the first on each
+ * place takes it. Certifies algoglyph.evenly-spaced-lines.
+ */
+export function certifyEvenLines({ lines: xs, tolerance: tol, rasters }, ans) {
+  const reasons = [], n = xs.length, rest = (x, d) => ((x % d) + d) % d;
+  const whole = (p, q) => Number((2n * p + q - (((2n * p + q) % (2n * q)) + 2n * q) % (2n * q)) / (2n * q));
+  const least = (d) => (d < 20 * tol ? Math.max(7, 5 + Math.ceil(n / 6)) : Math.max(5, 4 + Math.ceil(n / 6)));
+  const taken = (start, d, t, all = xs) => {
+    const on = all.map((x) => ({ x, k: Math.floor((x - start + t) / d), off: Math.abs(rest(x - start + t, d) - t) })).filter((m) => m.off <= t).sort((a, b) => a.off - b.off || a.x - b.x);
+    const places = new Map();
+    for (const m of on) if (!places.has(m.k)) places.set(m.k, m.x);
+    return [...places].sort((a, b) => a[0] - b[0]);
+  };
+  const dense = (m) => 5 * m.length >= 4 * (m.at(-1)[0] - m[0][0] + 1);
+  const row = (start, d, t) => {
+    let m = taken(start, d, t);
+    while (m.length > 4 && !dense(m)) m = m[1][1] - m[0][1] > m.at(-1)[1] - m.at(-2)[1] ? m.slice(1) : m.slice(0, -1);
+    return m;
+  };
+  const line = (m) => {
+    if (m.length < 5) return null;
+    let up = 0n, down = 0n, sx = 0n, sk = 0n;
+    m.forEach(([k, x], i) => { sx += BigInt(x - m[0][1]); sk += BigInt(k - m[0][0]); for (const [l, y] of m.slice(0, i)) { up += BigInt(k - l) * BigInt(x - y); down += BigInt((k - l) ** 2); } });
+    return [m[0][1] + whole(sx * down - sk * up, BigInt(m.length) * down), whole(up, down)];
+  };
+  const steps = [];
+  let best = { spacing: 0, start: 0, at: [] }, places = 0;
+  for (let i = 0; i < n; i++) for (let j = i + 4; j < n; j++) {
+    const within = j - i + 1, floor = Math.max(least(Infinity), best.at.length);
+    for (let m = floor - 1; 4 * m + 4 <= 5 * within && xs[j] - xs[i] >= 9 * tol * m; m++) {
+      const guess = Math.floor((2 * (xs[j] - xs[i]) + m) / (2 * m)), good = new Set([0, ...taken(xs[i], guess, 2 * tol, xs.slice(i, j + 1)).map(([k]) => k)]).size;
+      if (good < floor || 5 * good < 4 * (m + 1)) continue;
+      const first = line(row(xs[i], guess, 2 * tol)), last = first && line(row(...first, tol));
+      if (!last) continue;
+      const spacing = last[1], found = row(...last, tol), at = found.map(([, x]) => x);
+      if (at.length < best.at.length || (at.length === best.at.length && spacing <= best.spacing) || at.length < least(spacing) || !dense(found)) continue;
+      if (rasters.some((r) => at.every((x) => Math.min(rest(x - at[0], r), r - rest(x - at[0], r)) <= tol))) continue;
+      places = found.at(-1)[0] - found[0][0] + 1;
+      steps.push({ from: xs[i], to: xs[j], ...(best = { spacing, start: last[0] + found[0][0] * spacing, at }) });
+    }
+  }
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), told = (s) => [s.from, s.to, s.spacing, s.start, s.at];
+  if (ans.spacing !== best.spacing || ans.start !== best.start || !same(ans.at, best.at)) reasons.push(`${ans.at?.length} lines ${ans.spacing} Hz apart from ${ans.start} on, not ${best.at.length} lines ${best.spacing} Hz apart from ${best.start} on`);
+  if (ans.places !== places) reasons.push(`${ans.places} places, not ${places}`);
+  if (!same(ans.steps?.map(told), steps.map(told))) reasons.push(`${ans.steps?.length} rows on the way, not the ${steps.length} of the search`);
+  return { ok: reasons.length === 0, reasons };
+}
+
 /** 1 to 60 samples through 1 to 8 poles, the cut-off from 0.02 to 0.47 of the rate, either side kept. */
 export function randomButterworth(seed) {
   const r = rng(seed), sample_rate = [8000, 48000, 192000][Math.floor(r() * 3)], loud = 10 ** Math.floor(r() * 4);
@@ -3051,6 +3171,20 @@ export const CERTIFIED = {
       'the first value a thousand more': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, value: s.value + 1000 })) },
     }),
   },
+  'algoglyph_evenly-spaced-lines': {
+    gen: randomEvenLines,
+    certify: certifyEvenLines,
+    predict: (req, a) => a.places === (a.at.length ? Math.round((a.at.at(-1) - a.start) / a.spacing) + 1 : 0),
+    mutants: (a, req) => ({
+      ...(a.at.length && { 'every line counted, not every place': ((at) => ({ ...a, at, places: at.length === a.at.length ? a.places + 1 : at.length }))(req.lines.filter((x) => x >= a.at[0] && x <= a.at.at(-1) && Math.abs(x - a.start - a.spacing * Math.round((x - a.start) / a.spacing)) <= req.tolerance)) }),
+      'another start': { ...a, start: a.start + 1 },
+      'one hertz wider': { ...a, spacing: a.spacing + 1 },
+      'one place more': { ...a, places: a.places + 1 },
+      'a step too many': { ...a, steps: [...a.steps, { from: 0, to: 1, spacing: 1, at: [0, 1] }] },
+      'another set of lines': { ...a, at: a.at.length ? a.at.slice(1) : req.lines.length ? req.lines : [0] },
+      ...(a.steps.length && { 'another two lines suggested it': { ...a, steps: a.steps.map((s, k) => (k ? s : { ...s, from: s.from - 1 })) }, 'the last step left out': { ...a, steps: a.steps.slice(0, -1) } }),
+    }),
+  },
   'algoglyph_rds-block-sync': {
     gen: randomRds,
     certify: certifyRds,
@@ -3062,6 +3196,22 @@ export const CERTIFIED = {
       'another letter': { ...a, name: `~${a.name.slice(1)}` },
       'one block too many': { ...a, steps: [...a.steps, { at: 0, block: 'A', syndrome: 0, data: 0, state: 'good' }] },
       ...(a.steps.length && { 'another syndrome': { ...a, steps: a.steps.map((s, k) => (k ? s : { ...s, syndrome: s.syndrome ^ 1 })) } }),
+    }),
+  },
+  'algoglyph_adsb-cpr': {
+    gen: randomCpr,
+    certify: certifyCpr,
+    predict: (req, a) => a.steps.every((s, k) => s.zones === [60, a.zones_of_longitude][k]) && a.address === req.odd.slice(2, 8),
+    mutants: (a, req) => ({
+      'another address': { ...a, address: a.address === '000000' ? '000001' : '000000' },
+      '100 ft more': { ...a, altitude_ft: (a.altitude_ft ?? 0) + 100 },
+      'one zone of longitude more': { ...a, zones_of_longitude: a.zones_of_longitude + 1 },
+      'the next zone of latitude': { ...a, latitude: a.latitude + (req.newest_odd ? 360 / 59 : 6), latitude_zones: a.latitude_zones.map((z) => z + 1) },
+      'both reports a zone on': { ...a, latitude: a.latitude + (req.newest_odd ? 360 / 59 : 6), latitude_zones: a.latitude_zones.map((z) => z + 1),
+        steps: a.steps.map((s, k) => (k ? s : { ...s, even_zone: s.even_zone + 1, odd_zone: s.odd_zone + 1, even_at: s.even_at + 6, odd_at: s.odd_at + 360 / 59 })) },
+      'ten metres north': { ...a, latitude: a.latitude + 1e-4 },
+      'another index': { ...a, steps: a.steps.map((s) => ({ ...s, index: s.index + 1 })) },
+      'no longitude round': { ...a, steps: a.steps.slice(0, 1) },
     }),
   },
   'algoglyph_digital-pll': {
@@ -3178,17 +3328,24 @@ export function estimateIsExact(req) {
  * straight line between its ends), A* expands every vertex v with g*(v) + h(v) < C* and none with
  * g*(v) + h(v) > C*. Without a path it expands exactly what can be reached. Which of the vertices at
  * equality are expanded depends on the order of ties: that is for `predict`, not for this checker.
+ * A vertex is expanded once, and each edge out of it pushes at most once, so the pushes are at most
+ * the start's own and the edges out of the vertices that can be reached.
  */
 export function certifyAstar(req, a) {
   const { reasons } = certifyShortestPath(req, a), h = estimateOf(req);
   const asked = req.params.heuristic ?? 'zero';
   if (a.heuristic !== asked) reasons.push(`the estimate is ${a.heuristic}, not ${asked}`);
+  for (const k of ['start', 'target']) if (a[k] !== req.params[k]) reasons.push(`the ${k} is ${a[k]}, not ${req.params[k]}`);
   const g = bellmanFord(req.input.graph.edges, req.params.start), best = g.get(req.params.target);
+  const status = best === Infinity ? 'no_path' : 'found';
+  if (a.status !== status) reasons.push(`the status is ${a.status}, not ${status}`);
   const reached = [...g].filter(([, d]) => d !== Infinity), f = reached.map(([v, d]) => d + h(v)), slack = 1e-9 * (1 + Math.abs(best));
   const [least, most] = best === Infinity ? [reached.length, reached.length]
     : [Math.max(1, f.filter((x) => x < best - slack).length), f.filter((x) => x <= best + slack).length];
   if (!(a.expansions >= least && a.expansions <= most)) reasons.push(`${a.expansions} expansions, outside ${least} to ${most}`);
   const popped = a.expansions + a.stale_skipped;
+  const most_pushed = 1 + req.input.graph.edges.filter((e) => g.get(e.from) !== Infinity).length;
+  if (!(a.pushed <= most_pushed)) reasons.push(`${a.pushed} pushes, and the start with the edges out of reached vertices are ${most_pushed}`);
   if (!(a.stale_skipped >= 0 && (best === Infinity ? a.pushed === popped : a.pushed >= popped))) reasons.push(`${a.pushed} pushes do not cover ${popped} pops`);
   return { ok: !reasons.length, reasons };
 }
@@ -3220,6 +3377,10 @@ CERTIFIED.algoglyph_graph_astar = {
     'no expansion': { ...a, expansions: 0 },
     'more vertices expanded than can be reached': { ...a, expansions: vertices(req.input.graph.edges).length + 1, pushed: a.pushed + vertices(req.input.graph.edges).length + 1 },
     'fewer pushes than pops': { ...a, pushed: a.expansions + a.stale_skipped - 1 },
+    'another start': { ...a, start: a.target === a.start ? `${a.start}'` : a.target },
+    'another target': { ...a, target: a.target === a.start ? `${a.target}'` : a.start },
+    'a status nobody defined': { ...a, status: 'done' },
+    'more pushes than the edges give': { ...a, pushed: 2 + req.input.graph.edges.length, ...(a.status === 'no_path' ? { stale_skipped: 2 + req.input.graph.edges.length - a.expansions } : {}) },
     'the estimate renamed': { ...a, heuristic: a.heuristic === 'zero' ? 'euclidean' : 'zero' },
   }),
 };
@@ -3252,7 +3413,6 @@ export const UNCERTIFIED = {
   algoglyph_strassen: { status: 'candidate', certificate: 'the product equals the triple loop entry by entry, with 7^k multiplications and 6(7^k − 4^k) additions' },
   'algoglyph_huffman-coding': { status: 'candidate', certificate: 'no code is a prefix of another, Kraft’s sum is exactly 1, the bits decode to the message, and the encoded length equals the sum of merge weights taken from two sorted queues, the least of any prefix code by Huffman’s theorem' },
   'algoglyph_merkle-tree': { status: 'candidate', certificate: 'the root recomputed by recursion from the blocks, every inclusion proof climbed to it, the blocks sent exactly those that differ word by word, and each audit stopping at the entry tampered with' },
-  'algoglyph_adsb-cpr': { status: 'candidate', certificate: 'with the zones named, the two reports lie less than half of 1/(n(n − 1)) of a turn apart, which one pair of zones alone does, and the newest report’s zone and part give the position back' },
   'algoglyph_ccw-intersection': { status: 'candidate', certificate: 'every pair decided again by solving for the meeting point in exact integer fractions; the listed pairs are exactly the meeting ones' },
   'algoglyph_fibonacci-sphere': { status: 'candidate', certificate: 'every point found again from powers of one rotation, every distance from two heights and the turn between them, and the order judged by its keys: the place of the first neighbour and the row of the edge, rising within each search' },
   'algoglyph_point-in-polygon': { status: 'candidate', certificate: 'each point off the boundary gets the parity of an upward ray, a ray in another direction; each count’s parity is its answer' },

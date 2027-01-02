@@ -22,7 +22,7 @@ translates:
   param.gain: "sha256:797c8f442b5ec851"
   param.samples: "sha256:1766ac95c34aad1a"
   motivation: "sha256:792f47b958017031"
-  steps: "sha256:e9fc1951b5c749d8"
+  steps: "sha256:2613329cf91fd0e0"
   complexity-interpretation: "sha256:4e5cb02f65009975"
   experiment: "sha256:155a2bd226e86ad8"
   teaching: "sha256:52393c0f35d7bea1"
@@ -101,6 +101,13 @@ dorazí: zahustit ozvěnu, srovnat dva reproduktory, napravit rozmazání v kabe
 1. Vezmi, co stojí na konci linky.
 2. Vlož vzorek a gain krát ten konec.
 3. Vydej konec minus gain krát to, co se právě vložilo.
+
+```math
+u_n = x_n + g\,u_{n-D}, \qquad y_n = u_{n-D} - g\,u_n
+```
+
+Vkládá se u, tedy vzorek plus gain krát konec linky, který se vložil před D vzorky. Ven jde y, tedy ten
+konec minus gain krát u.
 
 ## complexity-interpretation
 

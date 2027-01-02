@@ -91,7 +91,7 @@ od haldy má nejdál.
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/heapsort), zvol **Step** a spusť
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/heapsort), zvol **Krok** a spusť
 referenční požadavek níže, pak čti každé odebrání: maximum odebrané z kořene, velikost haldy, která
 zbyla, a srovnání a výměny, které stálo jeho klesání. Potom seřaď klíče sestupně a spusť znovu: počty
 stavby ukážou n − 1 srovnání a žádnou výměnu. Nakonec nastav všechny klíče stejné a ověř, že srovnání
@@ -133,7 +133,7 @@ Obrázek kreslí jeden řádek na odebrání: šedý pruh nad klíči, které js
 na pozici, do které se maximum vymění, a jednu jantarovou čárku za každou výměnu jeho klesání. Nic
 není řečeno jen barvou, protože popisek pod obrázkem uvádí číslo odebrání, odebraný klíč, jeho pozici,
 počet zbylých klíčů a počty srovnání a výměn slovy a čísly. `steps` ve výsledku drží tytéž řádky jako
-data, takže čtečka obrazovky může řazení sledovat odebrání po odebrání. Posuvník Step se ovládá
+data, takže čtečka obrazovky může řazení sledovat odebrání po odebrání. Posuvník Krok se ovládá
 šipkami.
 
 ## Spuštění

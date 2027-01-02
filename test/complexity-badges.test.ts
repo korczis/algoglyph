@@ -21,6 +21,7 @@ describe('complexity badges', () => {
     expect(short('n log n in every case; extra space n')).toEqual(['every:n log n', 'space:n']);
     expect(short('n²/2 compares worst case')).toEqual(['worst:n²/2 compares']);
     expect(short('n²/2 compares average')).toEqual(['average:n²/2 compares']);
+    expect(short('n lg n compares on average, O(n²) in the worst case')).toEqual(['average:n lg n compares', 'worst:O(n²)']);
   });
 
   it('keeps a clause that names no case as one note, word for word', () => {
@@ -34,7 +35,7 @@ describe('complexity badges', () => {
     const words = (s: string) => s.replace(/[;,]/g, ' ').split(/\s+/).filter(Boolean);
     for (const e of ENTRIES.filter((x) => x.complexity)) {
       const shown = complexityBadges(e.complexity).flatMap((b) => [...words(b.bound), ...words(b.label)]);
-      for (const w of words(e.complexity).filter((w) => !['and', 'in', 'every', 'case', 'extra'].includes(w))) {
+      for (const w of words(e.complexity.replace('on average', 'average').replace('in the worst', 'worst')).filter((w) => !['and', 'in', 'every', 'case', 'extra'].includes(w))) {
         expect(shown, `${e.id}: "${e.complexity}"`).toContain(w === 'space' ? 'space' : w);
       }
     }

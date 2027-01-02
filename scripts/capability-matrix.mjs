@@ -18,11 +18,11 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
-import { entryTools, folderTools, judgeFolders, judgeTools, overCeilings, parseReasons, toolName, toolTargets, withOwed } from './lib/algorithm-tools.mjs';
+import { entryTools, folderTools, judgeFolders, judgeTools, labReasons, overCeilings, parseReasons, toolName, toolTargets, withOwed } from './lib/algorithm-tools.mjs';
 import { readOwed } from './lib/algo-complete.mjs';
 import { callableAt, callableOf, callableRefusal, defaultBase } from './lib/callable.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
-import { judgeLabs, labTools, typescriptOnly } from './lib/lab-tools.mjs';
+import { judgeLabs, labTools, liveMembers, typescriptOnly } from './lib/lab-tools.mjs';
 import { authoredText, loadConfig } from './lib/trunk-derived.mjs';
 import { silent } from './lib/inputs.mjs';
 import { folderGlobs, shippedBytes, shippedFiles } from './lib/shipped-bytes.mjs';
@@ -94,14 +94,15 @@ function labModel(model, capabilities) {
 
 /**
  * The tools that belong to no entry: their written reasons, and what is wrong with them
- * (config/tool-entry-reasons.txt).
+ * (config/tool-entry-reasons.txt); the reason of a lab's tool is derived (labReasons).
  */
 function toolModel(model, capabilities) {
   const file = cfg.rows.find((r) => r.kind === 'capabilities').reasons;
   const { reasons, errors } = parseReasons(read(join(ROOT, file)));
   const entries = new Set(model.entries.map((e) => e.id));
-  const judge = (caps, why) => judgeTools(caps, entries, why).map((e) => `${file}: ${e}`);
-  return { file, reasons, judge, capabilities, refusals: [...errors.map((e) => `${file} ${e}`), ...judge(capabilities, reasons)] };
+  const derived = labReasons(capabilities, (lab) => liveMembers(model, lab).map((e) => e.id));
+  const judge = (caps, why) => judgeTools(caps, entries, why, derived).map((e) => `${file}: ${e}`);
+  return { file, reasons, derived, judge, capabilities, refusals: [...errors.map((e) => `${file} ${e}`), ...judge(capabilities, reasons)] };
 }
 
 /** Sources of rows: each returns { id, kind, title, keys, entries, capability?, lab?, wing, bytes }. */
@@ -403,6 +404,7 @@ function negativeControl(m) {
     ['a tool with no entry and no reason', tm.judge(tm.capabilities, new Map([...tm.reasons].filter(([id]) => id !== loose))), `${loose} names no catalogue entry and has no reason`],
     ['a tool that only has the name of an entry', tm.judge(unlinked, tm.reasons), 'algoglyph.graph.dijkstra names no catalogue entry and has no reason'],
     ['a reason for a tool that names an entry', tm.judge(tm.capabilities, new Map([...tm.reasons, [linked, 'planted']])), `stale reason for ${linked}`],
+    ['a written reason for a tool that runs a lab', tm.judge(tm.capabilities, new Map([...tm.reasons, [[...tm.derived.keys()][0], 'each entry has its own tool']])), `stale reason for ${[...tm.derived.keys()][0]}: it runs a lab`],
     ['a reason for a tool that is not served', tm.judge(tm.capabilities, new Map([...tm.reasons, ['algoglyph.gone', 'planted']])), 'stale reason for algoglyph.gone'],
   ]) expect(got.some((e) => e.startsWith(`${tm.file}: ${want}`)), `${what} refused`, `${what} was not refused`);
   return wrong;
@@ -452,7 +454,7 @@ function main() {
   // every run prints why each folder without a tool has none
   for (const u of m.folders.uncovered) console.log(`coverage: mcp-tool  ${u.folder}: ${u.reason ?? 'NO REASON'}`);
   for (const [lab, reason] of m.labs.reasons) console.log(`coverage: lab       ${lab}: ${reason}`);
-  for (const [id, reason] of m.tools.reasons) console.log(`coverage: tool      ${id}: ${reason}`);
+  for (const [id, reason] of [...m.tools.reasons, ...m.tools.derived]) console.log(`coverage: tool      ${id}: ${reason}`);
   for (const e of [...folderRefusals(m.folders), ...m.labs.refusals, ...m.tools.refusals]) { console.error(`${CHECK ? 'FAIL' : 'WARN'} ${e}`); if (CHECK) bad++; }
   for (const [f, t] of Object.entries(outs)) {
     const p = join(ROOT, f);
