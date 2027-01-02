@@ -5,7 +5,7 @@
 // missing, in the page's; at 360 px the stage is as high as its picture; and from 360 to 1024 px
 // nothing in the top bar lies under another. Then the pages a phone reads (`PAGES`): the search is one
 // press away and finds, a list is a few screens long, an answer in JSON and a document in the IDE have
-// room, a paper starts with its title and breaks no name, and at 768 px every control still takes a
+// room, the first row of a JSON view stays one row in both languages and in a wider font, a paper starts with its title and breaks no name, and at 768 px every control still takes a
 // finger. What a picture writes stands inside it and not on itself (`DRAWN`), and what is read is 16 px.
 // Each judge is pure and refused a planted defect first.
 import { config as targets, judge as judgeTargets, sizes } from './audit-targets.mjs';
@@ -64,6 +64,61 @@ export function judgePages({ search, list, json, ide, diagram, paper, view }) {
   if (paper.title > ROOM.title * view) out.push(`a paper's title is ${paper.title} px down`);
   if (paper.broken.length) out.push(`a paper breaks the name ${paper.broken.join(', ')}`);
   return out;
+}
+
+/** How much wider than here a font of another system may be: a Linux runner set More on a row of its own. */
+export const WIDER = [1, 1.08];
+
+/** What is wrong with the first row of a JSON view on a phone: the modes and More stand on one row, 44 px each, no word cut. */
+export function judgeJsonBar(seen, font) {
+  const at = font === 1 ? '' : `, its font ${font} times as wide`;
+  if (seen.length !== 4) return [`the JSON view's first row has ${seen.length} buttons, not the three modes and More${at}`];
+  const out = []; const mid = (b) => (b.top + b.bottom) / 2;
+  const off = seen.filter((b) => Math.abs(mid(b) - mid(seen[0])) > 2);
+  if (off.length) out.push(`${off.map((b) => `"${b.name}"`).join(', ')} is not on the row of "${seen[0].name}"${at}`);
+  for (const b of seen) {
+    if (b.cut > 0) out.push(`"${b.name}" is ${b.cut} px wider than its button${at}`);
+    if (b.right - b.left < 43.5 || b.bottom - b.top < 43.5) out.push(`"${b.name}" is ${Math.round(b.right - b.left)}x${Math.round(b.bottom - b.top)} px, less than 44${at}`);
+  }
+  return [...out, ...overlaps(seen).map((o) => `the JSON view's buttons lie on one another: ${o}${at}`)];
+}
+
+/** The first row of one JSON view, its font made `font` times as wide. The words are measured, not the box: a flex button never scrolls. */
+const jsonBar = (view, font) => view.evaluate((root, k) => {
+  const own = [...root.querySelectorAll('[data-json-mode-btn], [data-json-act="more"]')].filter((e) => e.checkVisibility());
+  const was = own.map((e) => parseFloat(getComputedStyle(e).fontSize));
+  own.forEach((e, i) => { e.style.fontSize = `${was[i] * k}px`; });
+  const seen = own.map((e) => {
+    const { left, right, top, bottom } = e.getBoundingClientRect(); const r = document.createRange(); r.selectNodeContents(e);
+    const words = r.getBoundingClientRect();
+    return { name: e.textContent.trim(), left, right, top, bottom, cut: Math.ceil(Math.max(left - words.left, words.right - right, 0)) };
+  });
+  own.forEach((e) => { e.style.fontSize = ''; });
+  return seen;
+}, font);
+
+/** The JSON views a phone shows, in both languages: an answer of the landing and the request of a livebook cell. */
+export async function jsonBars({ context, base, label, page, fail, tool }) {
+  const p = await page(context, `${label} phone JSON`);
+  for (const lang of ['', 'cs/']) {
+    for (const [route, sel] of [['#/', '[data-lab-wire] [data-json-view]:visible'], [`#/book/cell/${tool}`, '[data-json-view]:visible']]) {
+      const where = `${label} phone ${lang}${route} JSON`;
+      await p.goto(`${base}${lang}${route}`, { waitUntil: 'load' });
+      if (route === '#/') await p.locator('#certified-labs').scrollIntoViewIfNeeded();
+      const view = p.locator(sel).first();
+      await view.waitFor({ timeout: 60000 });
+      for (const k of WIDER) {
+        // a cell draws its view again when it has run: a view taken off the page shows no button
+        let seen = await jsonBar(view, k);
+        for (let i = 0; i < 20 && !seen.length; i++) { await p.waitForTimeout(250); seen = await jsonBar(view, k); }
+        for (const f of judgeJsonBar(seen, k)) fail(where, f);
+      }
+    }
+  }
+  // the control: the row as it was, free to wrap, in a font that fills it
+  await p.addStyleTag({ content: '.ag-json-bar { display: flex !important; }' });
+  if (!judgeJsonBar(await jsonBar(p.locator('[data-json-view]:visible').first(), 1.5), 1.5).some((f) => f.includes('not on the row'))) fail('phone negative control', 'a More on a row of its own was not refused');
+  await p.close();
 }
 
 /** The controls of a bar that lie on one another. */
@@ -263,6 +318,7 @@ export async function auditPhone({ browser, base, theme, label, page, fail, axe,
   }
   await drawn.close();
   await reading({ context, base, label, page, fail, first });
+  await jsonBars({ context, base, label, page, fail, tool: 'algoglyph.dijkstra' });
   await context.close();
   const tablet = await open(768, 1024);
   const t = await page(tablet, `${label} tablet`);

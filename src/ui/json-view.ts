@@ -97,8 +97,8 @@ export class JsonView {
     this.mode = o.mode ?? storedMode();
     this.own = Boolean(o.mode);
     const tool = (act: string, label: string, extra: Record<string, string> = {}) => h('button', { type: 'button', class: TOOL, 'data-json-act': act, ...extra }, label);
-    const group = h('div', { class: 'inline-flex rounded-lg shadow-xs', role: 'group', 'aria-label': `${title}: show as` },
-      ...MODES.map((m) => h('button', { type: 'button', class: SEG, 'data-json-mode-btn': m, 'aria-pressed': 'false' }, MODE_LABEL[m])));
+    const group = h('div', { class: 'inline-flex max-sm:flex max-sm:min-w-0 rounded-lg shadow-xs', role: 'group', 'aria-label': `${title}: show as` },
+      ...MODES.map((m) => h('button', { type: 'button', class: `${SEG} max-sm:px-1.5`, 'data-json-mode-btn': m, 'aria-pressed': 'false' }, MODE_LABEL[m])));
     this.forPretty = h('span', { class: 'inline-flex gap-1' }, tool('fold', 'Fold all'), tool('unfold', 'Unfold all'));
     const search = h('input', {
       type: 'search', class: 'min-w-0 w-36 px-2 py-1 text-xs text-heading border border-gray rounded-lg bg-neutral-secondary-strong focus:ring-primary-500 focus:border-primary-500 placeholder-body-subtle',
@@ -107,11 +107,12 @@ export class JsonView {
     search.addEventListener('input', () => { this.query = search.value; this.renderTree(); });
     this.forTree = h('span', { class: 'inline-flex flex-wrap items-center gap-1' }, h('span', { class: 'text-xs text-body-strong' }, 'Depth'),
       ...[1, 2, 3, 0].map((d) => tool('depth', d ? String(d) : 'all', { 'data-depth': String(d), 'aria-label': d ? `Open ${d} level${d > 1 ? 's' : ''}` : 'Open all levels', 'aria-pressed': 'false' })), search);
-    // a phone's first row is the three modes; what else the view does opens under it
+    // a phone's first row is the three modes and More, in two columns, so no font and no language wraps
+    // it: the modes share what More leaves; what else the view does opens under them
     const restId = `json-rest-${++views}`;
     const more = h('button', { type: 'button', class: `${TOOL} ms-auto sm:hidden`, 'data-json-act': 'more', 'aria-expanded': 'false', 'aria-controls': restId }, 'More');
-    this.bar = h('div', { class: 'ag-json-bar flex flex-wrap items-center gap-1.5 px-2 py-1.5' }, group, more,
-      h('div', { id: restId, class: 'ag-json-rest flex flex-wrap items-center grow gap-1.5 max-sm:w-full' }, this.forPretty, this.forTree, h('span', { class: 'inline-flex flex-wrap gap-1 sm:ms-auto' }, tool('copypath', 'Copy path'), tool('copyjson', 'Copy JSON'), o.maximize === false ? null : tool('max', 'Maximize', { title: 'Open full screen (Escape closes)' }))));
+    this.bar = h('div', { class: 'ag-json-bar flex flex-wrap max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] items-center gap-1.5 px-2 py-1.5' }, group, more,
+      h('div', { id: restId, class: 'ag-json-rest flex flex-wrap items-center grow gap-1.5 max-sm:col-span-full' }, this.forPretty, this.forTree, h('span', { class: 'inline-flex flex-wrap gap-1 sm:ms-auto' }, tool('copypath', 'Copy path'), tool('copyjson', 'Copy JSON'), o.maximize === false ? null : tool('max', 'Maximize', { title: 'Open full screen (Escape closes)' }))));
     this.cmBox = h('div', { class: `ag-json-cm min-w-0 ${o.fill ? 'flex-1 min-h-0' : ''}` });
     this.treeBox = h('div', { class: `ag-json-tree min-w-0 overflow-auto px-1 py-1 font-mono text-xs ${o.fill ? 'flex-1 min-h-0' : ''}`, role: 'tree', 'aria-label': title, 'data-json-tree': '' });
     this.pathEl = h('span', { class: 'min-w-0 truncate', 'data-json-path': '' }, '$');
