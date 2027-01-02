@@ -59,7 +59,60 @@ pub struct LinearReceiver {
     error: f64,
     /// Under this mean square error the points are called held.
     held: f64,
+    /// Where the loop may come to rest beside the places, and what speaks for it.
+    rests: Vec<Rest>,
+    /// Symbols since the table was turned back from one.
+    since: u32,
     clock: Clock,
+}
+
+/// An angle at which the decisions hold a table that is turned by it. On rings of different numbers of
+/// points some fit again, each point on its neighbour's place, while the others, half way, pull the one
+/// way as hard as those pull the other: 32-APSK rests at 22.6 degrees, its outer sixteen on places.
+#[derive(Clone, Debug)]
+struct Rest {
+    /// The angle in turns, and the factor that turns a point back by it.
+    turn: f64,
+    back: C32,
+    /// By how much the points have lain nearer to the table turned back than as they are, added up and
+    /// never under 0: in units of the limit of the error.
+    sum: f64,
+}
+
+impl Rest {
+    /// Steps of half a degree; the nearest two angles of rest measured lie 5 degrees apart.
+    const STEPS: usize = 720;
+    /// A sum from which the table is turned back. By a place of rest the sum grows by about a half a
+    /// symbol, at the right places it falls. A choice: half of it turned back in noise of 20 dB, where
+    /// nothing was wrong, and twice as much left a carrier far off slipping for longer.
+    const ENOUGH: f64 = 30.0;
+    /// Mean errors, in limits, under which the points are looked at. A table that slides shows two and
+    /// more; one that stands by a place of rest that matters shows less than one and a half. Without this
+    /// a sliding table was turned back again and again, which drove a wide loop off the carrier.
+    const STANDS: f64 = 1.5;
+    /// Symbols after a turn back before a lock is called: until the mean error has forgotten all but a
+    /// twentieth of what it showed at the place of rest, three times the inverse of its weight. The width
+    /// of the carrier loop has no part in it. The points last handed out still stand beside their places.
+    const SHOWN: u32 = (3.0 / ERROR_WEIGHT) as u32;
+
+    /// Those of a table whose points are called held under the mean square error `held`.
+    ///
+    /// One with more than `STANDS` limits of error is left out: it is not called locked, and noise drives
+    /// the loop off it (the squares and crosses of QAM have such ones only). One with hardly any is a
+    /// symmetry, or as good as one: no error tells it from the right places.
+    fn of(table: &Constellation, held: f64) -> Vec<Self> {
+        // a table that fits itself after a part of a turn needs no look past it
+        let part = [4, 2, 1].into_iter().find(|&k| at_turn(table, 1.0 / f64::from(k)).1 < 1e-9).unwrap_or(1);
+        let steps = Self::STEPS / part as usize;
+        let seen: Vec<(f64, f64)> = (0..=steps).map(|i| at_turn(table, i as f64 / Self::STEPS as f64)).collect();
+        // behind it the loop is driven on, past it back
+        let holds = (0..steps).filter(|&i| seen[i].0 < 0.0 && seen[i + 1].0 >= 0.0);
+        holds.filter(|&i| (0.05 * held..Self::STANDS * held).contains(&seen[i].1.min(seen[i + 1].1))).map(|i| {
+            let turn = (i as f64 + 0.5) / Self::STEPS as f64;
+            let (s, c) = (TAU * turn).sin_cos();
+            Self { turn, back: C32::new(c as f32, -s as f32), sum: 0.0 }
+        }).collect()
+    }
 }
 
 /// Whether the instants looked at are the sender's: what stands at the symbols against what stands at
@@ -139,14 +192,38 @@ fn own_contrast(taps: &[f64], sps: f64) -> f64 {
     2.0 * (symbols - middles) / (symbols + middles)
 }
 
+/// Enough points of a large table, spread over it.
+fn some(table: &Constellation) -> impl Iterator<Item = &C32> {
+    let points = table.points();
+    points.iter().step_by(points.len().div_ceil(256))
+}
+
+/// The sine of the angle from the place `near` to the point `z`, less for a place close to 0: what
+/// drives the carrier loop.
+fn astray_by(z: C32, near: C32) -> f64 {
+    f64::from((z * near.conj()).im / near.norm_sqr().max(0.05)).clamp(-1.0, 1.0)
+}
+
+/// What the loop sees of a table that stands `turn` turns beside its places, without noise: the mean
+/// drive, and the mean square distance to the nearest place.
+fn at_turn(table: &Constellation, turn: f64) -> (f64, f64) {
+    let (s, c) = (TAU * turn).sin_cos();
+    let (mut drive, mut error, mut n) = (0.0, 0.0, 0.0);
+    for &p in some(table) {
+        let z = p * C32::new(c as f32, s as f32);
+        let near = table.point(table.nearest(z));
+        drive += astray_by(z, near);
+        error += f64::from((z - near).norm_sqr());
+        n += 1.0;
+    }
+    (drive / n, error / n)
+}
+
 /// The mean square distance to the nearest point of a table whose carrier turns freely, without noise.
 fn unheld(table: &Constellation) -> f64 {
     const TURNS: usize = 64;
-    let points = table.points();
-    // enough of a large table, spread over it
-    let some = points.iter().step_by(points.len().div_ceil(256));
     let (mut sum, mut n) = (0.0, 0.0);
-    for &p in some {
+    for &p in some(table) {
         for k in 0..TURNS {
             let (s, c) = (TAU * (k as f64 + 0.5) / TURNS as f64).sin_cos();
             let z = p * C32::new(c as f32, s as f32);
@@ -168,6 +245,9 @@ fn power(v: C32) -> f64 {
     f64::from(v.re).powi(2) + f64::from(v.im).powi(2)
 }
 
+/// The weight of a symbol in the mean square error.
+const ERROR_WEIGHT: f64 = 0.01;
+
 /// How far the symbol rate may lie from the nominal, as a share.
 const MOST_DRIFT: f64 = 0.01;
 
@@ -188,6 +268,9 @@ impl LinearReceiver {
         let sps = f64::from(spec.sps);
         let pulse = spec.pulse.taps(spec.sps);
         let taps: Vec<f32> = pulse.iter().map(|v| (v / sps) as f32).collect();
+        // half of what a freely turning table shows, and for a dense one a third of what a point
+        // anywhere between its neighbours has
+        let held = (0.5 * unheld(&spec.constellation)).min(0.35 / (spec.constellation.points().len() as f64 - 1.0).max(2.0));
         Ok(Self {
             table: spec.constellation.clone(),
             filter: Decimator::new(&taps, 1),
@@ -206,9 +289,9 @@ impl LinearReceiver {
             step: 0.0,
             turn: spec.turn / TAU,
             error: 1.0,
-            // half of what a freely turning table shows, and for a dense one a third of what a point
-            // anywhere between its neighbours has
-            held: (0.5 * unheld(&spec.constellation)).min(0.35 / (spec.constellation.points().len() as f64 - 1.0).max(2.0)),
+            held,
+            rests: Rest::of(&spec.constellation, held),
+            since: u32::MAX,
             clock: Clock::new(&pulse, sps),
         })
     }
@@ -251,11 +334,17 @@ impl LinearReceiver {
     /// the last symbol, or after the rate has changed. With a small roll-off or in noise it can be lost
     /// and come back while the points are good.
     ///
+    /// On rings (APSK) the carrier loop can come to rest beside the places with an error under the limit.
+    /// The receiver tries the table turned back from each such angle, turns it back when the points lie
+    /// nearer there, and says no while that is open and for 300 symbols after. What is left: 128-APSK turned
+    /// by 45 degrees and 256-APSK turned by 11.25 lie on places to within half a per cent, and 64-APSK of
+    /// rate 128/180 turned by 22.5 exactly, so those pass for symmetries.
+    ///
     /// It rather says no: in noise that makes a symbol in a hundred wrong, a receiver that holds may be
     /// told it does not. Nor is it a proof: a wrong turn by the table's own symmetry looks the same. A
     /// known word in the message settles both.
     pub fn locked(&self) -> bool {
-        self.error < self.held && self.clock.holds()
+        self.error < self.held && self.clock.holds() && self.since > Rest::SHOWN && self.rests.iter().all(|r| r.sum < Rest::ENOUGH / 2.0)
     }
 
     /// Append a point for each symbol, at the level and turn of the table.
@@ -294,6 +383,7 @@ impl LinearReceiver {
         self.power = 0.0;
         self.error = 1.0;
         self.clock.begin_again();
+        self.rests.iter_mut().for_each(|r| r.sum = 0.0);
     }
 
     /// Move the next instant by some samples; a step back never outweighs the half symbol after it.
@@ -332,14 +422,36 @@ impl LinearReceiver {
         let (s, c) = (TAU * (self.phase - (self.step + self.turn) / 2.0)).sin_cos();
         let m = C32::new((k * c) as f32, (-k * s) as f32) * self.middle;
         let astray = f64::from((m - self.table.point(self.table.nearest(m))).norm_sqr());
-        let d = z * near.conj();
-        let e = f64::from(d.im / near.norm_sqr().max(0.05)).clamp(-1.0, 1.0) / TAU;
+        let e = astray_by(z, near) / TAU;
         self.step = (self.step + self.carrier.1 * e).clamp(-0.25, 0.25);
         self.phase = (self.phase + self.step + self.turn + self.carrier.0 * e).rem_euclid(1.0);
         let error = f64::from((z - near).norm_sqr());
-        self.error += 0.01 * (error - self.error);
+        self.error += ERROR_WEIGHT * (error - self.error);
+        self.leave_a_rest(z, error);
         self.clock.see([error, astray], [now / self.power, power(self.middle) / self.power]);
         out.push(z);
+    }
+
+    /// Turn the table back if the points say that it stands at a place of rest beside its own. The
+    /// carrier's offset is right there too, and stays. While the mean error says that the table slides,
+    /// nothing is added up, and what was is forgotten.
+    fn leave_a_rest(&mut self, z: C32, error: f64) {
+        self.since = self.since.saturating_add(1);
+        if self.error > Rest::STANDS * self.held {
+            self.rests.iter_mut().for_each(|r| r.sum = 0.0);
+            return;
+        }
+        for r in &mut self.rests {
+            let z = z * r.back;
+            let there = f64::from((z - self.table.point(self.table.nearest(z))).norm_sqr());
+            r.sum = (r.sum + (error - there) / self.held).max(0.0);
+        }
+        let turn = self.rests.iter().find(|r| r.sum > Rest::ENOUGH).map(|r| r.turn);
+        if let Some(turn) = turn {
+            self.phase = (self.phase + turn).rem_euclid(1.0);
+            self.since = 0;
+            self.rests.iter_mut().for_each(|r| r.sum = 0.0);
+        }
     }
 }
 
@@ -569,7 +681,7 @@ mod tests {
     /// One signal: its sender at `times` the receiver's symbol rate, the carrier's `offset` in turns a
     /// symbol of the receiver, the noise, and what tells one from another. A sender without `data` says
     /// one symbol over and over.
-    #[derive(Clone, Copy)]
+    #[derive(Clone, Copy, Debug)]
     struct Air {
         times: f64,
         offset: f64,
@@ -581,14 +693,19 @@ mod tests {
     /// The loops of the live receivers.
     const LIVE_LOOPS: Loops = Loops { timing: 0.002, carrier: 0.01 };
 
+    /// The labels of its first `n` symbols, of a table of `m`.
+    fn said_by(air: Air, m: u32, n: usize) -> Vec<u32> {
+        let mut s = air.seed;
+        (0..n).map(|_| {
+            s = s.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            if air.data { (s >> 40) as u32 % m } else { m - 1 }
+        }).collect()
+    }
+
     /// So many symbols of the receiver of it, at a level of 1.
     fn sent(spec: &Linear, air: Air, symbols: usize) -> Vec<C32> {
         let m = spec.constellation.points().len() as u32;
-        let mut s = air.seed;
-        let labels: Vec<u32> = (0..(symbols as f64 * air.times) as usize).map(|_| {
-            s = s.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
-            if air.data { (s >> 40) as u32 % m } else { m - 1 }
-        }).collect();
+        let labels = said_by(air, m, (symbols as f64 * air.times) as usize);
         let mut x = received(spec, &labels, air.offset, 0.7 * (air.seed % 11) as f64, (air.times - 1.0) * 1e6, 1.0, 300.0);
         add_noise(&mut x, 10.0 * f64::from(spec.sps).log10() - air.es_n0, air.seed);
         x
@@ -602,7 +719,7 @@ mod tests {
         close: u32,
         locked: u32,
         /// Of the readings from symbol 3100 on, when every loop has settled: those whose error is small
-        /// enough and that are not locked.
+        /// enough and that are not locked, but for the wait after a table was turned back from a place of rest.
         dropped: u32,
         /// The first symbol after which the error is small enough, and the first that is locked.
         since: [Option<usize>; 2],
@@ -633,7 +750,7 @@ mod tests {
             if n > 1100 && n % 100 == 0 && now[0] {
                 says.close += 1;
                 says.locked += u32::from(now[1]);
-                says.dropped += u32::from(n > 3000 && !now[1]);
+                says.dropped += u32::from(n > 3000 && !now[1] && rx.since > Rest::SHOWN);
                 says.clock.push((rx.clock.error[0] / rx.clock.error[1], rx.clock.contrast() > rx.clock.least));
             }
         }
@@ -645,9 +762,9 @@ mod tests {
     }
 
     /// What is said of each of many, on five threads.
-    fn of_each<J: Sync>(jobs: &[J], says: impl Fn(&J) -> Says + Sync) -> Vec<Says> {
+    fn of_each<J: Sync, T: Clone + Default + Send>(jobs: &[J], says: impl Fn(&J) -> T + Sync) -> Vec<T> {
         let next = std::sync::atomic::AtomicUsize::new(0);
-        let said = std::sync::Mutex::new(vec![Says::default(); jobs.len()]);
+        let said = std::sync::Mutex::new(vec![T::default(); jobs.len()]);
         std::thread::scope(|s| {
             for _ in 0..5 {
                 s.spawn(|| while let Some((i, j)) = Some(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)).and_then(|i| Some((i, jobs.get(i)?))) {
@@ -802,6 +919,7 @@ mod tests {
 
     #[test]
     fn a_wrong_rate_of_every_row_is_refused_and_the_right_one_held() {
+        let mut late = Vec::new();
         // the narrowest roll-off a listener can choose, the usual one and the widest
         for (r, roll) in [0.1, 0.35, 0.5].into_iter().enumerate() {
             let mut readings = 0;
@@ -814,12 +932,20 @@ mod tests {
                 let right = hear(&spec, air(1.0), 5_000);
                 // once settled, no lock is lost that the error alone would have called
                 assert_eq!(right.dropped, 0, "{id}, roll-off {roll}");
+                // and where the table is turned back after that, it stood beside its places until then
+                let now = stood(&spec, LIVE_LOOPS, air(1.0), 0.0, true);
+                for &k in now.turns.iter().filter(|&&k| k > 60) {
+                    assert!(now.read[k - 1].1 && !now.read[k + 1].1, "{id}, roll-off {roll}: turned back from the right places");
+                    late.push((id, roll));
+                }
                 readings += right.locked;
             }
             // of 38 readings for each of 15 rows. A dense row settles late, or at the narrowest never,
             // since the cut of the pulse alone keeps its error too large
             assert!(readings > 300, "roll-off {roll}: {readings}");
         }
+        // one row of the 45
+        assert!(late.len() <= 1, "{late:?}");
     }
 
     /// While the loops still settle, neither: a rate a little off, over many beginnings.
@@ -1021,6 +1147,223 @@ mod tests {
         assert_eq!(why(Linear { sps: 1, ..ok.clone() }), Some(SyncError::Linear(LinearError::Pulse)));
         for l in [Loops { timing: 0.0, carrier: 0.01 }, Loops { timing: 0.01, carrier: f64::NAN }] {
             assert_eq!(LinearReceiver::new(&ok, l).err(), Some(SyncError::Loops));
+        }
+    }
+
+    /// How a run of a table stood: readings of fifty symbols each.
+    #[derive(Clone, Debug, Default)]
+    struct Stood {
+        /// Readings called locked, those of them that stood beside the places, and the first reading
+        /// from which on all stood right.
+        locked: u32,
+        beside: u32,
+        right_from: usize,
+        /// The last reading stood beside the places; it was called locked.
+        ends_beside: bool,
+        ends_locked: bool,
+        /// Readings with a turn back since the one before, and the carrier's offset at the end less the
+        /// sender's, in Hz at 4800 Bd.
+        turned: u32,
+        /// The places in `read` of those with one.
+        turns: Vec<usize>,
+        astray_hz: f64,
+        /// The first reading called locked that stood right.
+        first: Option<usize>,
+        /// Each reading: how far from a place it stood, in degrees, whether that is beside, and the word.
+        read: Vec<(f64, bool, bool)>,
+        points: Vec<C32>,
+    }
+
+    /// A signal begun at `begun` turns, heard by a receiver that looks for places of rest or, as it was
+    /// before it did, by one that does not. Where the points stand is read from what was sent.
+    fn stood(spec: &Linear, loops: Loops, air: Air, begun: f64, looks: bool) -> Stood {
+        const READ: usize = 50;
+        let n = 6_000;
+        let (s, c) = (TAU * begun).sin_cos();
+        let x: Vec<C32> = sent(spec, air, n).iter().map(|&v| v * C32::new(c as f32, s as f32)).collect();
+        let table = &spec.constellation;
+        let said: Vec<C32> = said_by(air, table.points().len() as u32, n).iter().map(|&l| table.point(l)).collect();
+        let mut rx = LinearReceiver::new(spec, loops).unwrap();
+        // what fits the table as well as its places do is a symmetry of it; a loop that follows an offset
+        // lags a little, so beside is what stands nearer to a place of rest than to its own
+        let part = [32, 16, 8, 4, 2, 1].into_iter().find(|&k| at_turn(table, 1.0 / f64::from(k)).1 < 0.05 * rx.held).unwrap();
+        let (whole, rest) = (360.0 / f64::from(part), rx.rests.first().map_or(16.0, |r| 360.0 * r.turn));
+        if !looks {
+            rx.rests.clear();
+        }
+        let (mut points, mut locked) = (Vec::new(), Vec::new());
+        let mut turned = 0;
+        for c in x.chunks(READ * spec.sps as usize) {
+            rx.process(c, &mut points);
+            let now = rx.since < READ as u32;
+            turned += u32::from(now);
+            locked.push((points.len(), rx.locked(), now));
+        }
+        // the points turned onto what was sent `lag` symbols before: their sum is long only at the right lag
+        let sum = |to: usize, lag: usize| (to - READ..to).fold(C32::default(), |a, i| a + points[i] * said[i - lag].conj());
+        let end = points.len().min(said.len());
+        let lag = (0..40).max_by(|&a, &b| {
+            let whole = |lag| (end / 2..end - READ).step_by(READ).map(|i| sum(i + READ, lag).norm_sqr()).sum::<f32>();
+            whole(a).total_cmp(&whole(b))
+        }).unwrap();
+        let mut r = Stood { turned, astray_hz: (rx.offset() - air.offset) * 4_800.0, ..Stood::default() };
+        for (k, (to, held, turned)) in locked.into_iter().enumerate().filter(|(_, (to, ..))| (READ + 40..=end).contains(to)) {
+            let turn = f64::from(sum(to, lag).arg()).to_degrees() / whole;
+            let by = (turn - turn.round()) * whole;
+            let beside = by.abs() > rest.min(whole / 2.0) / 2.0;
+            r.locked += u32::from(held);
+            r.beside += u32::from(held && beside);
+            r.first = r.first.or((held && !beside).then_some(k));
+            if turned {
+                r.turns.push(r.read.len());
+            }
+            r.read.push((by, beside, held));
+            if beside {
+                r.right_from = k + 1;
+            }
+            (r.ends_beside, r.ends_locked) = (beside, held);
+        }
+        r.points = points;
+        r
+    }
+
+    /// The runs of issue #229: 24 beginnings over a quarter of a turn without an offset, and for each
+    /// offset, in Hz at 4800 Bd to either side, four.
+    fn beginnings(seed: u64, es_n0: f64) -> Vec<(Air, f64)> {
+        let air = |hz: f64, k: u64| Air { times: 1.0, offset: hz / 4_800.0, es_n0, seed: seed + k, data: true };
+        let still = (0..24).map(|k| (air(0.0, k), k as f64 / 96.0));
+        let off = [5.0, 10.0, 15.0, 25.0].into_iter().flat_map(|hz| [hz, -hz]).enumerate();
+        still.chain(off.flat_map(|(i, hz)| (0..4).map(move |k| (air(hz, 100 + 4 * i as u64 + k), k as f64 / 16.0)))).collect()
+    }
+
+    fn rings(points: u32, code: &str) -> Linear {
+        Linear::new(super::super::dvb::apsk(points, code).unwrap(), Pulse::RootRaisedCosine { roll: 0.35, span: 8 }, 8)
+    }
+
+    #[test]
+    fn only_rings_have_a_place_of_rest_under_the_limit() {
+        let of = |t: &Constellation| -> Vec<f64> {
+            LinearReceiver::new(&Linear::new(t.clone(), RRC, 8), Loops::default()).unwrap().rests.iter().map(|r| 360.0 * r.turn).collect()
+        };
+        for m in [2, 4, 8, 16, 32, 64] {
+            assert!(of(&Constellation::psk(m, 0.3).unwrap()).is_empty(), "{m}-PSK");
+            assert!(of(&Constellation::ask(m, Levels::Bipolar).unwrap()).is_empty(), "{m} levels");
+        }
+        for m in [4, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096] {
+            assert!(of(&Constellation::qam(m).unwrap()).is_empty(), "{m}-QAM");
+        }
+        for (m, code) in super::super::dvb::every() {
+            let got = of(&super::super::dvb::apsk(m, code).unwrap());
+            let want: &[f64] = match m {
+                16 | 32 => &[22.6, 67.4],
+                _ => continue,
+            };
+            assert!(got.len() == 2 && got.iter().zip(want).all(|(a, b)| (a - b).abs() < 1.0), "{m} {code}: {got:?}");
+        }
+        // a turn that puts each point on another's place, or almost, is none
+        for (m, code, turn) in [(64, "128/180", 22.5), (128, "135/180", 45.0), (256, "116/180", 22.5)] {
+            let table = super::super::dvb::apsk(m, code).unwrap();
+            assert!(at_turn(&table, turn / 360.0).1 < 2e-5, "{m}");
+        }
+        // two rings alike but for an eighth of a turn and one point: no part of a turn fits
+        let odd = Constellation::from_points(&[(1.0, 0.0), (-1.0, 0.0), (0.0, 2.0), (0.0, -2.0), (3.0, 0.1), (-3.0, 0.0), (0.0, 4.0), (0.0, -4.1)]).unwrap();
+        assert!(of(&odd).iter().all(|t| (0.0..360.0).contains(t)));
+    }
+
+    /// Issue #229. Without the look for places of rest more than a third of these runs ends beside.
+    #[test]
+    fn rings_are_not_called_locked_beside_their_places() {
+        let jobs: Vec<_> = [300.0, 30.0, 25.0].into_iter().flat_map(|db| beginnings(70_001 + db as u64, db)).collect();
+        for (spec, worst) in [(rings(32, "3/4"), 40), (rings(32, "9/10"), 30), (rings(16, "2/3"), 1)] {
+            let loops = Loops { carrier: 0.01, ..LIVE_LOOPS };
+            let said = of_each(&jobs, |j| [true, false].map(|looks| stood(&spec, loops, j.0, j.1, looks)).to_vec());
+            for (pair, j) in said.iter().zip(&jobs) {
+                let now = &pair[0];
+                assert!(now.beside == 0, "{j:?}: {} of {} readings", now.beside, now.locked);
+                // from 10 Hz on this loop does not catch every offset in the time, and did not before
+                if j.0.offset.abs() * 4_800.0 < 7.0 {
+                    assert!(!now.ends_beside, "{j:?}");
+                }
+            }
+            let ends = [0, 1].map(|k| said.iter().filter(|p| p[k].ends_beside).count());
+            assert!(2 * ends[0] < ends[1], "{ends:?}");
+            let before = said.iter().filter(|p| p[1].beside > 0).count();
+            assert!(before >= worst, "{before} of {}", jobs.len());
+        }
+    }
+
+    /// Where the loop came to the places by itself it comes to the same ones now, though sooner or later:
+    /// while it settles the table may be turned once more.
+    #[test]
+    fn rings_that_stood_right_settle_on_the_same_points() {
+        let spec = rings(32, "3/4");
+        let mut same = 0;
+        for (k, es_n0) in [300.0, 30.0, 25.0].into_iter().enumerate() {
+            for begun in 0..8 {
+                let air = Air { times: 1.0, offset: 0.0, es_n0, seed: 90_210 + k as u64, data: true };
+                let [now, before] = [true, false].map(|looks| stood(&spec, LIVE_LOOPS, air, f64::from(begun) / 32.0, looks));
+                // not a bit changes unless the table is turned
+                assert!(now.turned > 0 || now.points == before.points, "{es_n0} dB, begun at {begun}");
+                if before.right_from > 40 {
+                    continue;
+                }
+                let (a, b) = (&now.points[4_000..], &before.points[4_000..]);
+                // by a quarter of a turn or more of them it may differ: the table looks the same
+                let near = |q: C32| a.iter().zip(b).all(|(&x, &y)| (x - y * q).norm_sqr() < 1e-6);
+                let quarters = [C32::new(1.0, 0.0), C32::new(0.0, 1.0), C32::new(-1.0, 0.0), C32::new(0.0, -1.0)];
+                assert!(quarters.into_iter().any(near), "{es_n0} dB, begun at {begun}");
+                same += 1;
+            }
+        }
+        assert!(same >= 5, "{same}");
+    }
+
+    /// Every table with rings and some without, as they were received before and are now.
+    #[test]
+    #[ignore = "a measurement of minutes: cargo test --release -p algoglyph-kernels --lib every_place_of_rest -- --ignored --nocapture"]
+    fn every_place_of_rest() {
+        let wave = |t: Result<Constellation, _>| Linear::new(t.unwrap(), Pulse::RootRaisedCosine { roll: 0.35, span: 8 }, 8);
+        let mut tables: Vec<(String, Linear)> = [16, 32, 64].map(|m| (format!("{m}-QAM"), wave(Constellation::qam(m)))).to_vec();
+        for (m, code) in [(16, "2/3"), (16, "9/10"), (32, "3/4"), (32, "5/6"), (32, "9/10"), (64, "128/180"), (64, "7/9"), (64, "132/180"), (128, "135/180"), (256, "116/180")] {
+            tables.push((format!("{m}-APSK {code}"), rings(m, code)));
+        }
+        println!("table | loop, per mille | noise, dB | runs | of them right at the end before, and of these never turned now | ended beside, before and now | with a reading locked beside | the same by over 8 degrees | never locked now of those locked and right before, and the reverse | locked at the end | of the runs right before: symbols to the first right lock, median and worst, before and now; how much later now, median and worst; runs more than 500 later, and sooner | ended beside at 0, 5, 10, 15, 25 Hz, before, now");
+        for (name, spec) in &tables {
+            let rests: Vec<String> = LinearReceiver::new(spec, LIVE_LOOPS).unwrap().rests.iter().map(|r| format!("{:.1}", 360.0 * r.turn)).collect();
+            println!("{name}: rests at {rests:?}");
+            for carrier in [0.01, 0.025, 0.05] {
+                for db in [300.0, 30.0, 25.0, 20.0] {
+                    // where a count is small, more of them
+                    let rounds = if (name.starts_with("16-APSK") && carrier == 0.01) || name.starts_with("32-APSK 3/4") { 8 } else { 1 };
+                    let jobs: Vec<_> = (0..rounds).flat_map(|k| beginnings(first_seed() + 1_000 * db as u64 + 1_000_000 * k, db)).collect();
+                    let said = of_each(&jobs, |j| {
+                        let pair = [false, true].map(|looks| stood(spec, Loops { carrier, ..LIVE_LOOPS }, j.0, j.1, looks));
+                        pair.map(|p| Stood { points: Vec::new(), ..p }).to_vec()
+                    });
+                    let both = |what: fn(&Stood) -> bool| [0, 1].map(|k| said.iter().filter(|s| what(&s[k])).count());
+                    let ends = |mut v: Vec<i64>| {
+                        v.sort_unstable();
+                        (v.get(v.len() / 2).copied().unwrap_or(-1), v.last().copied().unwrap_or(-1))
+                    };
+                    let right = || said.iter().filter(|s| !s[0].ends_beside).filter_map(|s| Some((s[0].first? as i64 * 50, s[1].first.map_or(6_000, |n| n as i64 * 50))));
+                    let first = [ends(right().map(|f| f.0).collect()), ends(right().map(|f| f.1).collect()), ends(right().map(|f| f.1 - f.0).collect())];
+                    let over = [0, 1].map(|k| said.iter().filter(|s| s[k].read.iter().any(|r| r.2 && r.0.abs() > 8.0)).count());
+                    let held = |s: &Stood| !s.ends_beside && s.first.is_some();
+                    let lost: Vec<_> = said.iter().zip(&jobs).filter(|(s, _)| held(&s[0]) && s[1].first.is_none()).collect();
+                    let won = said.iter().filter(|s| s[0].first.is_none() && held(&s[1])).count();
+                    for (s, j) in &lost {
+                        println!("  lost: {:.0} Hz, begun at {:.3}: locked at {:?} before; now {} readings with a turn back, the carrier {:.1} Hz astray, {:.1} degrees at the end", j.0.offset * 4_800.0, j.1, s[0].first.map(|n| 50 * n), s[1].turned, s[1].astray_hz, s[1].read.last().unwrap().0);
+                    }
+                    let far = [right().filter(|f| f.1 > f.0 + 500).count(), right().filter(|f| f.0 > f.1 + 500).count()];
+                    let at = [0, 1].map(|k| [0.0, 5.0, 10.0, 15.0, 25.0].map(|hz: f64| said.iter().zip(&jobs).filter(|(s, j)| s[k].ends_beside && (j.0.offset.abs() * 4_800.0 - hz).abs() < 0.1).count()));
+                    for (s, j) in said.iter().zip(&jobs).filter(|(s, _)| rounds > 1 && s[0].beside + s[1].beside > 0) {
+                        let some: Vec<_> = s[0].read.iter().zip(&s[1].read).enumerate().filter(|(_, (a, b))| (a.1 && a.2) || (b.1 && b.2)).map(|(k, (a, b))| (50 * k, a, b)).collect();
+                        println!("  {:.0} Hz, begun at {}: symbol, before, now (degrees, beside, locked): {some:?}", j.0.offset * 4_800.0, j.1);
+                    }
+                    let never = [said.iter().filter(|s| !s[0].ends_beside).count(), said.iter().filter(|s| !s[0].ends_beside && s[1].turned == 0).count()];
+                    println!("{name} | {} | {db} | {} | {never:?} | {:?} | {:?} | {over:?} | [{}, {won}] | {:?} | {first:?} {far:?} | {at:?}", carrier * 1e3, jobs.len(), both(|s| s.ends_beside), both(|s| s.beside > 0), lost.len(), both(|s| s.ends_locked));
+                }
+            }
         }
     }
 }
