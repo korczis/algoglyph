@@ -39,6 +39,9 @@ four lines are left, and nothing is marked. Put it back and add 12000 to `raster
 that raster, and again there is no row. Empty `rasters`, take 288000 out again and add 95000 instead: five lines
 are there, two of them on one place, and that is still four places.
 
+The picture of the plate is another test: its strangers can bend the answer. With its own settings the spacing found
+is within half a kilohertz of the one sent for 397 of the seeds 1 to 400, and up to 0.7 kHz off for the other three.
+
 ```json input
 {"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[]}
 ```

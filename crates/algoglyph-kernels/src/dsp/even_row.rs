@@ -60,7 +60,7 @@ const MOST: usize = 64;
 /// Looks a mean reaches back.
 const MEMORY: u32 = 100;
 
-/// How far `x` is from the nearest place of a row that starts at `from`, Hz.
+/// How far `x` is from the nearest place of a row that starts at `from`, Hz; `d`, above 0, is its spacing.
 pub fn off(from: i64, d: i64, x: i64) -> i64 {
     let r = (x - from).rem_euclid(d);
     r.min(d - r)
@@ -94,9 +94,10 @@ fn near((from, d): (i64, i64), tol: i64, xs: &[i64]) -> Vec<Mark> {
 fn full(row: &[Mark]) -> bool {
     FULL.1 * row.len() as i64 >= FULL.0 * (row[row.len() - 1].k - row[0].k + 1)
 }
-/// Whether lines stand as channels of a raster do, all shifted alike by the radio's own error.
+/// Whether lines stand as channels of a raster do, all shifted alike by the radio's own error. A raster of nothing, or
+/// less, has no channels.
 fn on_raster(r: i64, tol: i64, xs: &[i64]) -> bool {
-    xs.iter().all(|x| off(xs[0], r, *x) <= tol)
+    r > 0 && xs.iter().all(|x| off(xs[0], r, *x) <= tol)
 }
 /// The places a row of this spacing has to take `among` so many lines: chance makes longer rows of more lines.
 fn needed(d: i64, tol: i64, among: usize) -> usize {
@@ -104,9 +105,19 @@ fn needed(d: i64, tol: i64, among: usize) -> usize {
     if d >= FAR * tol { LINES.max(crowd) } else { CLOSE_LINES.max(crowd + 1) }
 }
 /// Whether lines, each on a place of its own, are a row: enough for one `among` so many, few places empty, no raster.
-fn is_row(d: i64, tol: i64, rasters: &[i64], row: &[Mark], among: usize) -> bool {
+fn holds(d: i64, tol: i64, rasters: &[i64], row: &[Mark], among: usize) -> bool {
     let at: Vec<i64> = row.iter().map(|m| m.x).collect();
     at.len() >= needed(d, tol, among) && full(row) && !rasters.iter().any(|r| on_raster(*r, tol, &at))
+}
+/// Whether `xs`, lowest first, are a row of this spacing, `among` so many lines in view: enough places taken, few of them
+/// empty, and no raster. The places are counted from the first line; several lines on one take it once.
+pub fn is_row(d: i64, tol: i64, rasters: &[i64], xs: &[i64], among: usize) -> bool {
+    if d < 1 || xs.is_empty() {
+        return false;
+    }
+    let mut row: Vec<Mark> = xs.iter().map(|x| Mark { k: (x - xs[0] + tol).div_euclid(d), x: *x }).collect();
+    row.dedup_by_key(|m| m.k);
+    holds(d, tol, rasters, &row, among)
 }
 /// The nearest whole number to `a / b`, for `b` above 0; a half goes up.
 fn nearest(a: i128, b: i128) -> i128 {
@@ -129,7 +140,7 @@ fn through(row: &[Mark]) -> Option<(i64, i64)> {
 }
 /// The fullest row the search meets among `xs`, lowest first and no two alike: its spacing and its lines, one to a
 /// place; of two as full, the wider. `tol` is how far a line may stand from its place; the least is 1 Hz, and a display
-/// whose bins are narrower than 0.4 Hz asks for less. `rasters` are spacings of channels, which make no row. Two lines
+/// whose bins are narrower than 0.4 Hz asks for less. `rasters` are spacings of channels, which make no row; one of 0 or less is passed over. Two lines
 /// and the steps between them suggest a spacing: the lines from the one to the other take enough of its places. Two with
 /// fewer between them than the best row has are passed over, so a row of a line more can be missed.
 pub fn find(xs: &[i64], tol: i64, rasters: &[i64]) -> Option<(i64, Vec<i64>)> {
@@ -158,7 +169,7 @@ pub fn find(xs: &[i64], tol: i64, rasters: &[i64]) -> Option<(i64, Vec<i64>)> {
                 let Some(last) = through(&near(first, tol, xs)) else { continue };
                 let (d, row) = (last.1, near(last, tol, xs));
                 let better = best.as_ref().is_none_or(|(was, at)| (row.len(), d) > (at.len(), *was));
-                if better && is_row(d, tol, rasters, &row, xs.len()) {
+                if better && holds(d, tol, rasters, &row, xs.len()) {
                     best = Some((d, row.iter().map(|m| m.x).collect()));
                 }
             }
@@ -315,6 +326,19 @@ mod tests {
             }
         }
 
+        /// The reference cases of the package, which its Rhai, its oracle and its Lean model answer too.
+        #[test]
+        fn the_cases_of_the_package() {
+            let all: Value = serde_json::from_str(include_str!("../../../../algorithms/evenly-spaced-lines/cases.json")).expect("cases");
+            let all = all["cases"].as_array().unwrap();
+            assert!(all.len() > 15);
+            for c in all {
+                let (q, want) = (&c["input"], &c["expect"]);
+                let (spacing, at) = find(&list(&q["lines"]), n(&q["tolerance"]), &list(&q["rasters"])).unwrap_or_default();
+                assert_eq!((spacing, at), (n(&want["spacing"]), list(&want["at"])), "{}", c["id"]);
+            }
+        }
+
         /// The floor under each of 1024 bins: straight between the `floors` of a case, -60 dBFS where it has none.
         fn under(c: &Value) -> Vec<f32> {
             let points: Vec<f32> = c["floors"].as_array().map_or(vec![-60.0; 2], |p| p.iter().map(|v| n(v) as f32).collect());
@@ -369,10 +393,15 @@ mod tests {
     #[test]
     fn what_stands_on_a_place_and_what_is_a_row() {
         assert_eq!([103, 98, 120].map(|x| off(100, 10, x)), [3, 2, 0]);
-        let on = |d: i64, xs: &[i64]| xs.iter().map(|x| Mark { k: x / d, x: *x }).collect::<Vec<_>>();
-        let five = on(100, &[0, 100, 200, 300, 400]);
+        let five = [0, 100, 200, 300, 400];
         assert!(is_row(100, 3, &[], &five, 5) && !is_row(100, 3, &[50], &five, 5) && !is_row(100, 3, &[], &five, 7));
-        assert!(!is_row(50, 3, &[], &on(50, &[0, 50, 100, 150, 200]), 5), "close places ask for seven");
+        assert!(!is_row(50, 3, &[], &[0, 50, 100, 150, 200], 5), "close places ask for seven");
+        assert!(is_row(100, 3, &[], &[7, 105, 207, 309, 507], 5) && !is_row(100, 3, &[], &[7, 107, 207, 307, 607], 5), "one place in five");
+        assert!(!is_row(100, 3, &[], &[0, 1, 100, 200, 300], 5), "two lines on one place take it once");
+        assert!(!is_row(0, 3, &[], &five, 5) && !is_row(100, 3, &[], &[], 0));
+        // a raster of nothing has no channels
+        assert!(is_row(100, 3, &[0, -50], &five, 5));
+        assert_eq!(find(&five, 3, &[0]), Some((100, five.to_vec())));
     }
 
     #[test]

@@ -7,8 +7,21 @@
     {"id":"the-first-line-loses-too-many","input":{"lines":[-1,35,69,107,148],"tolerance":2,"rasters":[]}},
     {"id":"too-few-in-reach-after-trimming","input":{"lines":[0,15,29,42,58,72,141,153],"tolerance":1,"rasters":[]}},
     {"id":"a-lesser-row-after-the-best","input":{"lines":[-3,72,140,209,277,343],"tolerance":3,"rasters":[]}},
-    {"id":"a-fraction","input":{"lines":[0,29,31.5,60,90,120],"tolerance":1,"rasters":[]},"refused":"the lines are whole numbers, and -0 is not one"},
-    {"id":"nought-below-nought","input":{"lines":[-0,29,31,60,90,120],"tolerance":1,"rasters":[]},"refused":"the lines are whole numbers, and -0 is not one"},
+    {"id":"a-fraction","input":{"lines":[0,29,31.5,60,90,120],"tolerance":1,"rasters":[]},"refused":"lines must be at most 42 whole numbers within ±1e10, lowest first, no two alike and none of them -0"},
+    {"id":"nought-below-nought","input":{"lines":[-0,29,31,60,90,120],"tolerance":1,"rasters":[]},"refused":"lines must be at most 42 whole numbers within ±1e10, lowest first, no two alike and none of them -0"},
+    {"id":"from-the-highest-down","input":{"lines":[480000,288000,192000,96000,0],"tolerance":3000,"rasters":[]},"refused":"lines must be at most 42 whole numbers within ±1e10, lowest first, no two alike and none of them -0"},
+    {"id":"two-lines-alike","input":{"lines":[0,96000,96000,192000,288000,384000],"tolerance":3000,"rasters":[]},"refused":"lines must be at most 42 whole numbers within ±1e10, lowest first, no two alike and none of them -0"},
+    {"id":"a-line-out-of-range","input":{"lines":[0,96000,192000,288000,480000,10000000001],"tolerance":3000,"rasters":[]},"refused":"lines must be at most 42 whole numbers within ±1e10, lowest first, no two alike and none of them -0"},
+    {"id":"a-line-too-many","input":{"lines":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42],"tolerance":3000,"rasters":[]},"refused":"lines must be at most 42 whole numbers within ±1e10, lowest first, no two alike and none of them -0"},
+    {"id":"no-tolerance","input":{"lines":[0,96000,192000,288000,480000],"tolerance":0,"rasters":[]},"refused":"tolerance must be a whole number from 1 to 1e6"},
+    {"id":"a-tolerance-too-wide","input":{"lines":[0,96000,192000,288000,480000],"tolerance":1000001,"rasters":[]},"refused":"tolerance must be a whole number from 1 to 1e6"},
+    {"id":"a-raster-refused-1","input":{"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[1]},"refused":"rasters must be at most 8 whole numbers, each at least four tolerances and at most 1e10"},
+    {"id":"a-raster-refused-2","input":{"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[6000]},"refused":"rasters must be at most 8 whole numbers, each at least four tolerances and at most 1e10"},
+    {"id":"a-raster-refused-3","input":{"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[-5000]},"refused":"rasters must be at most 8 whole numbers, each at least four tolerances and at most 1e10"},
+    {"id":"a-raster-refused-4","input":{"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[0]},"refused":"rasters must be at most 8 whole numbers, each at least four tolerances and at most 1e10"},
+    {"id":"a-raster-refused-5","input":{"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[12500.5]},"refused":"rasters must be at most 8 whole numbers, each at least four tolerances and at most 1e10"},
+    {"id":"a-raster-refused-6","input":{"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[10000000001]},"refused":"rasters must be at most 8 whole numbers, each at least four tolerances and at most 1e10"},
+    {"id":"a-raster-too-many","input":{"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[20000,20000,20000,20000,20000,20000,20000,20000,20000]},"refused":"rasters must be at most 8 whole numbers, each at least four tolerances and at most 1e10"},
     {"id":"a-single-line","input":{"lines":[150000000],"tolerance":2930,"rasters":[12500]}}
   ],
   "lies": [
@@ -27,6 +40,8 @@
     {"id":"channels-called-a-row","input":{"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[12000]},"set":{"/spacing":96000,"/places":6,"/at":[0,96000,192000,288000,480000],"/steps":[{"from":0,"to":480000,"spacing":96000,"start":0,"at":[0,96000,192000,288000,480000]}]}},
     {"id":"a-place-counted-twice","input":{"lines":[1,98,99,100,498],"tolerance":2,"rasters":[]},"set":{"/spacing":100,"/places":5,"/at":[1,98,99,100,498],"/steps":[{"from":1,"to":498,"spacing":100,"start":0,"at":[1,98,99,100,498]}]}},
     {"id":"a-start-below-the-first-line","input":{"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[]},"set":{"/start":-96000,"/places":7,"/steps/0/start":-96000}},
+    {"id":"no-row-where-there-is-one","input":{"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[]},"set":{"/spacing":0,"/places":0,"/at":[],"/steps":[]}},
+    {"id":"a-nearer-line-left-out","input":{"lines":[0,95000,96500,192000,288000,384000],"tolerance":3000,"rasters":[]},"set":{"/at/1":95000,"/steps/0/at/1":95000}},
     {"id":"a-row-of-four","input":{"lines":[0,96000,192000,288000],"tolerance":3000,"rasters":[]},"set":{"/spacing":96000,"/places":4,"/at":[0,96000,192000,288000],"/steps":[{"from":0,"to":288000,"spacing":96000,"start":0,"at":[0,96000,192000,288000]}]}}
   ]
 }

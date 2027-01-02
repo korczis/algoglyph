@@ -27,7 +27,7 @@ translates:
   motivation: "sha256:47b4675c742b39ed"
   steps: "sha256:00c80060f8836d15"
   complexity-interpretation: "sha256:00e772b5a502febb"
-  experiment: "sha256:847e9479cc7eaff9"
+  experiment: "sha256:a2d03955c02cc871"
   teaching: "sha256:0c13dbf95d3b6c0a"
   accessibility: "sha256:f837d0df22af55e0"
   objective.two-lines-suggest-a-row: "sha256:fca30f179e3e76a4"
@@ -136,6 +136,9 @@ níže. Pět čar stojí na šesti místech po 96 kHz; páté místo je prázdn�
 znovu: zbudou čtyři čáry a neoznačí se nic. Vrať ji a přidej 12000 do `rasters`: každá čára je teď kanálem
 toho rastru a řada zase není žádná. Vyprázdni `rasters`, vyndej znovu 288000 a přidej místo ní 95000: čar je
 pět, dvě z nich na jednom místě, a to jsou pořád jen čtyři místa.
+
+Druhá zkouška je obraz stránky: cizí čáry v něm mohou výsledek ohnout. S výchozím nastavením je nalezený rozestup
+do půl kilohertzu od vyslaného u 397 ze semínek 1 až 400 a u zbylých tří nejvýš 0,7 kHz vedle.
 
 ```json input
 {"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[]}

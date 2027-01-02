@@ -93,6 +93,9 @@ four lines are left, and nothing is marked. Put it back and add 12000 to `raster
 that raster, and again there is no row. Empty `rasters`, take 288000 out again and add 95000 instead: five lines
 are there, two of them on one place, and that is still four places.
 
+The picture of the plate is another test: its strangers can bend the answer. With its own settings the spacing found
+is within half a kilohertz of the one sent for 397 of the seeds 1 to 400, and up to 0.7 kHz off for the other three.
+
 ```json input
 {"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[]}
 ```
@@ -142,11 +145,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:84f72ee543d50905736fea917d27867b5e5575fade2afefba6cdcaa5e114d2d9` |
+| Contract | version 1, `sha256:87b10eacf1fcbccc60f557bb485a61f5d1a9269294bb28bd5085ce50683ec7ed` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/evenly-spaced-lines/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:bcefdbe42503629684625b68533107d075ca80aaae3aa0c0b0bfa3647054b02a` |
+| Package | `sha256:589fdf59e6f533a546bcfbea38158b4c73b66f4f2a3db30a4d2e2951f8b605d6` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

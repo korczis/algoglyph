@@ -93,6 +93,9 @@ znovu: zbudou čtyři čáry a neoznačí se nic. Vrať ji a přidej 12000 do `r
 toho rastru a řada zase není žádná. Vyprázdni `rasters`, vyndej znovu 288000 a přidej místo ní 95000: čar je
 pět, dvě z nich na jednom místě, a to jsou pořád jen čtyři místa.
 
+Druhá zkouška je obraz stránky: cizí čáry v něm mohou výsledek ohnout. S výchozím nastavením je nalezený rozestup
+do půl kilohertzu od vyslaného u 397 ze semínek 1 až 400 a u zbylých tří nejvýš 0,7 kHz vedle.
+
 ```json input
 {"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[]}
 ```
@@ -142,11 +145,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:84f72ee543d50905736fea917d27867b5e5575fade2afefba6cdcaa5e114d2d9` |
+| Kontrakt | verze 1, `sha256:87b10eacf1fcbccc60f557bb485a61f5d1a9269294bb28bd5085ce50683ec7ed` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/evenly-spaced-lines/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:bcefdbe42503629684625b68533107d075ca80aaae3aa0c0b0bfa3647054b02a` |
+| Balíček | `sha256:589fdf59e6f533a546bcfbea38158b4c73b66f4f2a3db30a4d2e2951f8b605d6` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

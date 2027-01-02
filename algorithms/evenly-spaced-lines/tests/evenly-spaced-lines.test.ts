@@ -102,7 +102,7 @@ describe(`${ID} (algorithm.rhai)`, () => {
       expect(rowsOf(search(q.lines, q.tolerance, q.rasters))).toEqual(rowsOf(out.steps));
     }
     // without the guard the script reads the first line of an empty row
-    const open = mutate(text('algorithm.rhai'), [{ find: 'if count < 5 {', replace: 'if count < 0 {' }]);
+    const open = mutate(text('algorithm.rhai'), [{ find: 'if row.at.len() < 5 { () } else { row }', replace: 'row' }]);
     const stopped = await judged(open, EMPTIED);
     expect(stopped.status).not.toBe('ok');
     expect(stopped.message).toMatch(/array is empty/);
@@ -314,6 +314,12 @@ describe(`${ID}: the plate`, () => {
     expect(seen.tracks.filter((t) => t.n >= READINGS)).toEqual([]);
     expect(seen.looks).toBe(READINGS + 1);
   });
+
+  it('finds the spacing it sent within half a kilohertz for 397 of the seeds 1 to 400, and never 0.7 kHz off', () => {
+    const miss = Array.from({ length: 400 }, (_, k) => { const v = last({}, k + 1); return Math.abs(parseFloat(read(v, 'Spacing found')) - parseFloat(read(v, 'Spacing sent'))); });
+    expect(miss.filter((d) => d <= 0.5)).toHaveLength(397);
+    expect(Math.max(...miss)).toBeLessThan(0.7);
+  }, 60_000);
 
   it('finds the row it sent, for other seeds too, and none where there is none', () => {
     for (const seed of [1, 2, 3]) {

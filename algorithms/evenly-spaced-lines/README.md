@@ -71,6 +71,7 @@ algorithm:
     - A row whose lines all stand within the tolerance of some places can be missed, when the straight line, rounded to whole hertz, puts one at the edge of the tolerance outside it.
     - A raster is measured from the first line of the row. Channels that are off by more than half the tolerance can be marked as a row, as -1, 31, 60, 90 and 120 Hz are on a raster of 30 Hz with a tolerance of 1 Hz.
     - Of several lines on one place only the nearest is marked; the others are left out, though they may belong to the row.
+    - The script's own check refuses a row with a nearer line left out, and an empty answer where as many lines in a row as are needed at least show one. Any other wrong empty answer passes it; the oracle of the page and of the certificate repeats the whole search.
     - Strange lines can pull the answer to another spacing that fits them as well, half the true one for instance.
     - At most 42 lines, so that one request stays within what the browser allows; the kernel in Rust has no such limit.
 experiments:
@@ -92,11 +93,11 @@ experiments:
     observe: They stand as evenly as any, and nothing is marked.
 claims:
   - id: spacing-within-a-bin
-    statement: The spacing found is within half a kilohertz of the one sent, though the display shows each line only to within a bin of 2.34 kHz.
+    statement: With the seed 4242 the spacing found is within half a kilohertz of the one sent, though the display shows each line only to within a bin of 2.34 kHz; of the seeds 1 to 400 it is so for 397.
     readout: Spacing found
     expect: { against: Spacing sent, tolerance: 0.5 }
   - id: seldom-by-chance
-    statement: Of 400 bands with twelve random lines each, no more than one has a row.
+    statement: With the seed 4242, of 400 bands with twelve random lines each no more than one has a row.
     readout: Random bands with a row
     expect: { value: 0.125, tolerance: 0.125 }
     setup:
@@ -148,7 +149,7 @@ A switched power supply, the kind in every charger, puts a comb of false carrier
 
 **How often chance makes one.** The tests throw 400 bands of 2 MHz with twelve random lines each, a tolerance of 2441 Hz and the rasters of 10, 12.5, 25 and 100 kHz, and count the bands in which a row is marked. There is none. With five places enough, however many lines are in view, there are 2. To see how rare the false rows are, the plate's own search goes through 40,000 such bands and finds 9. The seeds are fixed, so the counts are the same on every run. It matters here that a place counts once: five lines crowded on three places are no row, though there are five of them.
 
-**What it does not know.** Even spacing says nothing about the cause. Stations on a raster nobody named are marked, and a supply that happens to run at 100 kHz in a band with channels of 25 kHz is not. The search can also miss a longer row: it passes over two lines with fewer between them than the best row has so far, though a row may reach beyond both. Nor does it find every row whose lines stand within the tolerance of some places. Five lines at 0, 31, 61, 89 and 120 Hz are each within 1 Hz of places 30 Hz apart, yet with a tolerance of 1 Hz none is marked: the first straight line starts at 1 instead of 0, and the line at 89 falls out. The tests hold one case of a longer row missed, seventeen lines of which it marks nine where ten would do. A search for such cases found one in 56,000 random bands.
+**What it does not know.** Even spacing says nothing about the cause. Stations on a raster nobody named are marked, and a supply that happens to run at 100 kHz in a band with channels of 25 kHz is not. The search can also miss a longer row: it passes over two lines with fewer between them than the best row has so far, though a row may reach beyond both. Nor does it find every row whose lines stand within the tolerance of some places. Five lines at 0, 31, 61, 89 and 120 Hz are each within 1 Hz of places 30 Hz apart, yet with a tolerance of 1 Hz none is marked: the first straight line starts at 1 instead of 0, and the line at 89 falls out. The tests hold one case of a longer row missed, seventeen lines of which it marks nine where ten would do. A search for such cases found one in 56,000 random bands. Strangers can also bend the spacing: with the picture's own settings it is within half a kilohertz of the one sent for 397 of the seeds 1 to 400, and for the other three up to 0.7 kHz off.
 
 **How large the numbers get.** Lines may stand anywhere within 10 GHz of zero and off their places by up to a megahertz. The script's whole numbers have 64 bits and hold every product at those ends. The plate has only the 53 bits of a double; it fits how far each line is from where the first guess puts it, not where it stands, and so stays below 4·10¹⁵ and loses no hertz. The tests compare the two at the far ends.
 

@@ -188,16 +188,54 @@ fn is_row(d, tol, rasters, at, places, n) {
     true
 }
 
+/// A whole number of a range; -0 is read as one with a fraction.
+fn whole(v, low, high) {
+    type_of(v) == "i64" && v >= low && v <= high
+}
+
+/// Refuses what the contract does, in its words: without it lines out of order would be answered with "no row".
+fn refuse(input) {
+    let ordered = input.lines.len() <= 42;
+    let before = -10000000001;
+    for x in input.lines {
+        ordered = ordered && whole(x, before + 1, 10000000000);
+        before = x;
+    }
+    if !ordered {
+        throw "lines must be at most 42 whole numbers within ±1e10, lowest first, no two alike and none of them -0";
+    }
+    let tol = input.tolerance;
+    if !whole(tol, 1, 1000000) {
+        throw "tolerance must be a whole number from 1 to 1e6";
+    }
+    if input.rasters.len() > 8 || input.rasters.some(|r| !whole(r, 4 * tol, 10000000000)) {
+        throw "rasters must be at most 8 whole numbers, each at least four tolerances and at most 1e10";
+    }
+}
+
+/// The row a guess leads to: a straight line through its lines, one more without the strangers of the first, and the
+/// lines on the places of that; or nothing, when one of the three is left with few.
+fn settle(row, tol, xs) {
+    for reading in 0..2 {
+        let line = through(row);
+        if line == () {
+            return ();
+        }
+        row = near(line[0], line[1], tol, xs);
+        row.start = line[0];
+        row.spacing = line[1];
+    }
+    // the second straight line can leave few lines on places, or none
+    if row.at.len() < 5 { () } else { row }
+}
+
 fn run(input) {
+    refuse(input);
     let tol = input.tolerance;
     let n = input.lines.len();
     let zero = if n == 0 { 0 } else { input.lines[0] };
     let xs = [];
     for x in input.lines {
-        // -0 is read as a number with a fraction too
-        if type_of(x) != "i64" {
-            throw "the lines are whole numbers, and -0 is not one";
-        }
         xs.push(x - zero);
     }
     let spacing = 0;
@@ -240,22 +278,12 @@ fn run(input) {
                     continue;
                 }
                 tried[key] = true;
-                let line = through(row);
-                if line == () {
+                row = settle(row, tol, xs);
+                if row == () {
                     continue;
                 }
-                // once more, without the strangers of the first time
-                line = through(near(line[0], line[1], tol, xs));
-                if line == () {
-                    continue;
-                }
-                let d = line[1];
-                row = near(line[0], d, tol, xs);
+                let d = row.spacing;
                 let count = row.at.len();
-                // the second straight line can leave few lines on places, or none
-                if count < 5 {
-                    continue;
-                }
                 if count < best || count == best && d <= spacing {
                     continue;
                 }
@@ -265,7 +293,7 @@ fn run(input) {
                     best = count;
                     places = span;
                     // the place under the first line
-                    let start = row.at[0] + tol - (row.at[0] - line[0] + d + tol) % d;
+                    let start = row.at[0] + tol - (row.at[0] - row.start + d + tol) % d;
                     let at = [];
                     for x in row.at {
                         at.push(x + zero);
@@ -285,24 +313,67 @@ fn run(input) {
     }
 }
 
-/// How many places the lines span, when they are given ones in order, each on a later place than the one before,
-/// the first on the place at `start`, and a row of this spacing; else 0.
+/// How many places a row takes up, when `at` are the lines nearest to its places, one to a place and none left out
+/// from the first on, which is on the place at `start`, and they are a row of this spacing; else 0.
 fn spans(input, d, start, at) {
-    let k = 0;
-    let places = 0;
     let tol = input.tolerance;
+    if d <= 2 * tol || at.len() == 0 || abs(at[0] - start) > tol {
+        return 0;
+    }
+    let nearest = [];
+    let place = -1;
+    let far = 0;
     for x in input.lines {
-        if k < at.len() && at[k] == x {
-            k += 1;
-            let up = x - start + tol;
-            // the first line on the first place, and every other on a later one than the last
-            if d < 1 || up < 0 || up % d > 2 * tol || up / d < places || k == 1 && up / d > 0 {
-                return 0;
+        let up = x - start + tol;
+        let off = abs(up % d - tol);
+        if up < 0 || off > tol {
+            continue;
+        }
+        if up / d == place {
+            if off < far {
+                nearest[nearest.len() - 1] = x;
+                far = off;
             }
-            places = up / d + 1;
+        } else if nearest.len() < at.len() {
+            nearest.push(x);
+            place = up / d;
+            far = off;
+        } else {
+            break;
         }
     }
-    if k > 0 && k == at.len() && is_row(d, tol, input.rasters, at, places, input.lines.len()) { places } else { 0 }
+    if nearest == at && is_row(d, tol, input.rasters, at, place + 1, input.lines.len()) { place + 1 } else { 0 }
+}
+
+/// Whether "no row" is wrong at first sight. From each line on, as many as a row needs at least suggest one, by the
+/// steps of the search itself, so that no right answer is refused. A row with a stranger among all of these is not
+/// seen: only the whole search again would tell.
+fn overlooked(input) {
+    let tol = input.tolerance;
+    let n = input.lines.len();
+    let some = crowd(n);
+    let zero = input.lines.get(0) ?? 0;
+    let xs = input.lines.map(|x| x - zero);
+    for i in 0..n - some + 1 {
+        let from = xs[i];
+        let span = xs[i + some - 1] - from;
+        let ups = xs.extract(i + 1, some - 1).map(|x| x - from + 2 * tol);
+        for m in some - 1..5 * some / 4 {
+            if span < 9 * tol * m {
+                break;
+            }
+            let guess = (2 * span + m) / (2 * m);
+            let taken = max(some, (4 * m + 8) / 5);
+            if taken > some || !few_spare(ups, guess, 4 * tol, 0, (span + 2 * tol) / guess + 1 - taken) {
+                continue;
+            }
+            let row = settle(near(from % guess, guess, 2 * tol, xs), tol, xs);
+            if row != () && is_row(row.spacing, tol, input.rasters, row.at, row.ks[row.ks.len() - 1] - row.ks[0] + 1, n) {
+                return true;
+            }
+        }
+    }
+    false
 }
 
 fn check(input, output) {
@@ -319,6 +390,9 @@ fn check(input, output) {
             return false;
         }
         best = step;
+    }
+    if output.steps.len() == 0 && overlooked(input) {
+        return false;
     }
     output.spacing == best.spacing && output.start == best.start && output.at == best.at && output.places == places
 }
