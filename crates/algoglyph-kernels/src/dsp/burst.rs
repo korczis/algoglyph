@@ -14,11 +14,14 @@
 //!    pulse as long as it was; the crossing is placed between samples.
 //!
 //! What keeps to one level (a carrier, frequency keying, a voice) is refused, and a carrier that
-//! stays becomes part of the noise its bin is known by: that noise at most doubles in a second.
+//! stays becomes part of the noise its bin is known by: that noise at most doubles in a second,
+//! unless the noise about it is judged risen.
 //!
 //! Noise itself may rise at once: a stream may begin with something quieter than the band that
 //! follows, and a gain may be turned up. Where most bins stand over their noise and none stands out
-//! of the rest, it is the noise that rose, and it is learnt anew within [`SETTLED_S`].
+//! of the rest, frame after frame, it is the noise that rose, and it is learnt anew within
+//! [`SETTLED_S`]: each bin there then has at least the level of those about it, and no bin is raised
+//! higher than that. Noise that looks so only now and then is followed slowly.
 //!
 //! The stream is worked through in frames counted from its first sample, so it gives the same
 //! bursts cut into pieces of any length.
@@ -44,7 +47,9 @@ pub const APART_HZ: f64 = 75_000.0;
 /// has no two levels.
 pub const OPENS_DB: f64 = 13.0;
 /// From this long after the noise rose, in seconds, bursts are received as they were before, and the
-/// risen noise is taken for none.
+/// risen noise is taken for none. It holds for noise that shows it rose in two of three frames: over
+/// half the bins about a place at twice their noise, and none at ten times the rest. A level that
+/// every other frame falls back from is not learnt anew, but followed as it was before.
 pub const SETTLED_S: f64 = 0.2;
 
 /// For how long noise that rose is watched before it is learnt anew, in seconds.
@@ -110,7 +115,9 @@ pub struct Watched {
     /// Each frame's power in the bin about the frequency that stands out most, a carrier of full
     /// scale being 1.
     pub levels: Vec<f32>,
-    /// The power at which that bin opens a burst; infinite while the noise is still learnt.
+    /// The power at which that bin stands out in that frame, as the receiver judged it; infinite while
+    /// the noise is still learnt. Standing out opens a burst only where no stronger bin splatters, no
+    /// open place is near and one is free.
     pub opens: Vec<f32>,
     /// Seconds from the stream's first sample to the first amplitude, and between two.
     pub from_s: f64,
@@ -327,9 +334,9 @@ impl BurstReceiver {
         let size = self.window.len();
         self.look();
         self.swing();
-        self.see();
         self.begin();
         self.settle();
+        self.see();
         for i in (0..self.open.len()).rev() {
             let hz = self.open[i].hz;
             let heard = self.heard(hz, APART_HZ / 4.0, self.opens);
@@ -1257,6 +1264,71 @@ mod tests {
         }
         let whole = after(RATE, &[], -110.0, SETTLED_S, 4, |iq| stepped(iq, 20_000)).0;
         assert!(whole >= 6, "{whole} of 8");
+    }
+
+    /// Frames of a click each, as high as `each` says, over what `under` gives.
+    fn clicked(each: impl Iterator<Item = f32>, under: impl Fn(usize) -> C32) -> Vec<C32> {
+        let mut s = 88_172_645_463_325_252u64;
+        let frame = |a: f32| {
+            s ^= s << 13;
+            s ^= s >> 7;
+            s ^= s << 17;
+            let mut f: Vec<C32> = (0..64).map(&under).collect();
+            f[32].im += if s & 1 == 0 { a } else { -a };
+            f
+        };
+        each.flat_map(frame).collect()
+    }
+
+    /// A carrier that does not stand out of the noise about it is no peak: when that noise is learnt
+    /// anew its bin rises with the others, to their level and no higher. An offset hinders nothing.
+    #[test]
+    fn noise_learnt_anew_raises_a_carrier_to_the_level_about_it_and_no_higher() {
+        let under = |n: usize| {
+            let (re, im) = [(1.0, 0.0), (0.0, 1.0), (-1.0, 0.0), (0.0, -1.0)][n % 4];
+            C32 { re: 0.125 + re / 64.0, im: im / 64.0 }
+        };
+        let iq = clicked([1.0 / 64.0; 16].into_iter().chain([0.25; 196]), under);
+        let mut r = BurstReceiver::new(250_000).unwrap();
+        let (last, k) = (iq.len() - 64, 48);
+        r.process(&iq[..last]);
+        let before = r.noise[k];
+        r.process(&iq[last..]);
+        let mut about = r.lately[r.neighbours(k)].to_vec();
+        let level = median(&mut about);
+        assert!(r.noise[k] > 100.0 * before, "{before} to {}", r.noise[k]);
+        assert!((r.noise[k] / level - 1.0).abs() < 2e-3, "{} of {level}", r.noise[k]);
+        assert!(r.power[k] > 4.0 * r.noise[k]);
+    }
+
+    /// What falls back every other frame never shows its noise risen in a row: it is not learnt anew.
+    #[test]
+    fn noise_that_rises_every_other_frame_is_not_learnt_anew() {
+        let high = (0..782).map(|i| if i % 2 == 0 { 0.25 } else { 3.0 / 128.0 });
+        let iq = clicked([1.0 / 64.0; 16].into_iter().chain(high), |_| C32::default());
+        let mut r = BurstReceiver::new(250_000).unwrap();
+        let (mut most, mut was) = (1f32, f32::INFINITY);
+        for frame in iq.chunks(64) {
+            r.process(frame);
+            most = most.max(r.noise[48] / was);
+            was = r.noise[48];
+        }
+        // in no frame more than the noise's own way to what it follows
+        assert!(most < 1.5, "{most}");
+        assert!(r.risen.iter().all(|&n| n <= 1));
+    }
+
+    /// The level that is watched is the one the frame was judged by, also where that frame taught it:
+    /// here the noise begins afresh in the second frame after silence.
+    #[test]
+    fn the_level_watched_is_the_one_a_burst_would_have_opened_at() {
+        let iq = clicked([0.0; 16].into_iter().chain([1.0 / 64.0, 0.25]), |_| C32::default());
+        let mut r = BurstReceiver::new(250_000).unwrap();
+        r.watch(62_500.0);
+        r.process(&iq);
+        let w = r.watched().unwrap();
+        assert_eq!((w.levels.len(), r.counts().opened), (18, 0));
+        assert!(w.levels[17] > 0.0 && w.levels[17] < w.opens[17], "{} of {}", w.levels[17], w.opens[17]);
     }
 
     /// The noise known under a carrier at most doubles in a second, whether the carrier came with the

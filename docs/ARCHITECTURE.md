@@ -313,9 +313,12 @@ keyed transmitters on the air with `synth::Keyers` and receives the band with
 `burst::BurstReceiver`, which finds each burst by a short FFT against every bin's own noise, mixes
 its carrier to zero from two frames before, and cuts the amplitude halfway between its two levels.
 The noise known under a sender at most doubles in a second, so one that stays is not soon taken for
-noise. When the noise itself rises, as after a quiet start of the stream, it is learnt anew within
-0.2 s (`burst::SETTLED_S`): most bins of a neighbourhood then stand over their noise and none out of the rest.
-`proofs/burst-centre/` proves which bins open a burst and when the noise may be learnt anew.
+noise, unless the noise about it is judged risen. That is so, as after a quiet start of the stream, when
+most bins of a neighbourhood stand over their noise and none out of the rest, the middle of the band
+apart: the noise is then learnt anew, within 0.2 s (`burst::SETTLED_S`) where two of three frames show it,
+and a bin in it, a weak carrier's too, rises at once to the level about it and no higher. Noise that
+every other frame falls back from is not learnt anew. `proofs/burst-centre/` proves, of a model in whole
+numbers, which bins open a burst, when the noise is learnt anew and what is then written.
 How far a bin must stand out is the caller's (`opens_db`), and `watch_hz` gives back what the
 receiver saw at one frequency: its level and the level that opens it frame by frame, and the envelope.
 It gives pulses and gaps, never what they mean: that is the caller's (waveglass reads them by its
