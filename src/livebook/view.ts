@@ -635,11 +635,11 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
         head, ...sec.blocks.map((b) => (b.type === 'markdown' ? prose(b.text) : cellView(b))));
     };
     const approvalButton = (sec: Section) => {
-      const b = h('button', { type: 'button', class: `${PILL} ${s.approved.has(sec.id) ? BADGE.evaluated : BADGE.stale}`, 'data-approve': sec.id }, s.approved.has(sec.id) ? 'Approved in this tab' : `Approve: ${sec.step!.approval}`);
+      const b = h('button', { type: 'button', class: `${PILL} touch:min-h-11 ${s.approved.has(sec.id) ? BADGE.evaluated : BADGE.stale}`, 'data-approve': sec.id }, s.approved.has(sec.id) ? 'Approved in this tab' : `Approve: ${sec.step!.approval}`);
       b.addEventListener('click', () => {
         if (!s.trusted) return;
         s.approve(sec.id);
-        b.className = `${PILL} ${BADGE.evaluated}`;
+        b.className = `${PILL} touch:min-h-11 ${BADGE.evaluated}`;
         b.textContent = 'Approved in this tab';
       });
       return b;
