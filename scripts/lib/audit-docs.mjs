@@ -49,7 +49,7 @@ export function judgeDoc({ sel, names, self, each = false }) {
     }
   }
   const prose = [...blocks.values()].join('\n');
-  const raw = [[/^\s*#{1,6}\s+\S/m, 'a heading'], [/^\s*(```|~~~)/m, 'a fence'], [/\[[^\]\n]+\]\([^)\s]+\)/, 'a link'], [/\*\*[^*\n]+\*\*/, 'a strong span']];
+  const raw = [[/^\s*#{1,6}[ \t]+\S/m, 'a heading'], [/^\s*(```|~~~)/m, 'a fence'], [/\[[^\]\n]+\]\([^)\s]+\)/, 'a link'], [/\*\*[^*\n]+\*\*/, 'a strong span']];
   for (const [re, what] of raw) {
     const m = re.exec(prose);
     if (m) out.push({ check: 'raw-markdown', what: `${what} left as Markdown: ${JSON.stringify(m[0].trim().slice(0, 60))}` });
@@ -149,11 +149,11 @@ export const PLANTED = [
   { check: 'unlinked-name', body: '<h1>Quicksort</h1><p>Faster than Heapsort on average.</p>' },
   { check: 'unlinked-name', body: '<h1>Quicksort</h1><p>Called as <code>algoglyph_heapsort</code>.</p>' },
   // a decision has a page of its own: a link to its file elsewhere is not it
-  { check: 'unlinked-name', body: '<h1>Quicksort</h1><p>As <a href="https://github.com/korczis/algoglyph/blob/main/.ai/repo/adrs/0019.md">ADR 0019</a> asks.</p>' },
+  { check: 'unlinked-name', body: '<h1>Quicksort</h1><p>ADR 0019 asks for it (<a href="https://github.com/korczis/algoglyph/blob/main/.ai/repo/adrs/0019.md">the file</a>).</p>' },
   // a second block of the same document, as a livebook's prose is
   { check: 'raw-markdown', body: '<h1>Quicksort</h1></article><article data-doc>~~~\nfn run() {}\n~~~' },
 ];
-const CLEAN = '<h1>Quicksort</h1><p>Faster than <a href="#/p/heapsort">Heapsort</a>, as <a href="./docs/adr/0019/">ADR 0019</a> asks; <code>**x**</code>, called as <a href="#/mcp?tool=algoglyph_heapsort"><code>algoglyph_heapsort</code></a>.</p>'
+const CLEAN = '<h1>Quicksort</h1><table><tr><th>#</th><th>Slice</th></tr></table><p>Faster than <a href="#/p/heapsort">Heapsort</a>, as <a href="./docs/adr/0019/">ADR 0019</a> asks; <code>**x**</code>, called as <a href="#/mcp?tool=algoglyph_heapsort"><code>algoglyph_heapsort</code></a>.</p>'
   + '<figure data-mermaid="drawn"><svg></svg></figure><figure id="eq-1" data-formula="set"><math><mi>a</mi></math></figure>';
 
 /** Each planted defect is refused by its check, and the clean page by none. */

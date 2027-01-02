@@ -140,7 +140,8 @@ export class SchemaEditor {
     this.status.textContent = {
       plain: this.name ? `No usable input schema for ${this.name}: a plain JSON editor, nothing suggested or checked.` : '',
       unread: 'Not JSON yet: checked against the input schema once it parses.',
-      refused: `The input schema of ${this.name} refuses ${found.length === 1 ? '1 value' : `${found.length}${found.length === MAX_PROBLEMS ? ' or more' : ''} values`}:`,
+      refused: found.length === 1 ? `The input schema of ${this.name} refuses 1 value:`
+        : `The input schema of ${this.name} refuses ${`${found.length}${found.length === MAX_PROBLEMS ? ' or more' : ''} values`}:`,
       accepted: `Fits the input schema of ${this.name}.`,
     }[state];
     this.list.replaceChildren(...found.map((x, i) => h('li', {}, h('button', {

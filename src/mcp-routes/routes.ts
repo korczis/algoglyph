@@ -172,14 +172,16 @@ export function indexPage(card: ServerCard, tools: readonly McpTool[], { css = '
   const w = INDEX_WORDS[lang];
   const dir = lang === 'en' ? '' : `${lang}/`;
   const up = lang === 'en' ? '../' : '../../';
+  // below sm a tool's three cells stand under each other; the roles are written out, because a table laid
+  // out as blocks loses its own
   const cell = (en: string) => {
     const to = lang === 'en' ? undefined : words(en);
-    return `<td class="px-4 py-3"${lang === 'en' || to ? '' : ' lang="en"'}>${esc(to ?? en)}</td>`;
+    return `<td role="cell" class="px-4 max-sm:block max-sm:pt-1 max-sm:break-words sm:py-3"${lang === 'en' || to ? '' : ' lang="en"'}>${esc(to ?? en)}</td>`;
   };
   const alternates = [['en', ''], ['cs', 'cs/'], ['x-default', '']].map(([l, d]) => `<link rel="alternate" hreflang="${l}" href="${esc(card.site)}${d}mcp/">`).join('\n');
   const languages = [['en', ''], ['cs', 'cs/']].map(([l, d]) => `<a class="btn-segment min-h-11" href="${up}${d}mcp/" hreflang="${l}" lang="${l}" data-lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('');
-  const rows = tools.map((t) => `<tr class="bg-neutral-primary-medium border-b border-default-medium">`
-    + `<th scope="row" class="px-4 py-3 font-mono text-xs font-medium text-heading whitespace-nowrap"><a class="link-tap underline" href="${up}mcp/tools/${esc(t.name)}.json">${esc(t.name)}</a></th>`
+  const rows = tools.map((t) => `<tr role="row" class="max-sm:block max-sm:py-3 max-sm:[&>td:nth-child(2)]:font-medium max-sm:[&>td:nth-child(2)]:text-heading bg-neutral-primary-medium border-b border-default-medium">`
+    + `<th scope="row" role="rowheader" class="px-4 font-mono text-xs font-medium text-heading max-sm:block max-sm:break-all sm:py-3 sm:whitespace-nowrap"><a class="link-tap underline" href="${up}mcp/tools/${esc(t.name)}.json">${esc(t.name)}</a></th>`
     + `${cell(t.title)}${cell(t.description)}</tr>`).join('\n');
   return `<!doctype html>
 <html lang="${lang}" class="dark">
@@ -205,10 +207,10 @@ ${css ? `<link rel="stylesheet" href="${up}${esc(css)}">` : ''}
 ${code(card.transports.stdio.install, lang)}
 </section>
 <div class="relative overflow-x-auto bg-neutral-primary-medium rounded-lg shadow">
-<table class="w-full text-sm text-left text-body">
-<caption class="p-4 text-lg font-semibold text-left text-heading">${w.count(card.tools.count)}</caption>
-<thead class="text-xs text-body-strong uppercase bg-neutral-secondary-strong"><tr><th scope="col" class="px-4 py-3">${w.tool}</th><th scope="col" class="px-4 py-3">${w.name}</th><th scope="col" class="px-4 py-3">${w.description}</th></tr></thead>
-<tbody>
+<table role="table" class="w-full text-sm text-left text-body max-sm:block">
+<caption class="max-sm:block p-4 text-lg font-semibold text-left text-heading">${w.count(card.tools.count)}</caption>
+<thead role="rowgroup" class="max-sm:sr-only text-xs text-body-strong uppercase bg-neutral-secondary-strong"><tr role="row"><th scope="col" role="columnheader" class="px-4 py-3">${w.tool}</th><th scope="col" role="columnheader" class="px-4 py-3">${w.name}</th><th scope="col" role="columnheader" class="px-4 py-3">${w.description}</th></tr></thead>
+<tbody role="rowgroup" class="max-sm:block">
 ${rows}
 </tbody>
 </table>

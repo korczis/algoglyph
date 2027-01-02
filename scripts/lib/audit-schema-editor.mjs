@@ -545,7 +545,13 @@ export async function auditCells({ page, base, where, fail, axe, overflow, touch
   await overflow(p, `${where} call`);
   await shot?.(p, 'cell-call');
   await p.keyboard.press('Escape');
-  const own = await rhai(p, 'pathfinding_compare(#{ heuristic: ');
+  // a comment and a quoted name are read past; inside a comment, or in a map no call takes, no value is offered
+  for (const quiet of ['pathfinding_compare(#{ heuristic: // ', 'let r = #{ heuristic: ']) {
+    const given = (await rhai(p, quiet, 1500)).filter((o) => values.includes(o));
+    if (given.length) fail(where, `after ${quiet} a Rhai cell offers ${given}`);
+    await p.keyboard.press('Escape');
+  }
+  const own = await rhai(p, 'pathfinding_compare(#{ /* the guess */ "heuristic": ');
   if (JSON.stringify([...own].sort()) !== JSON.stringify([...values].sort())) fail(where, `a Rhai call's heuristic is offered as ${own}`);
   await p.keyboard.press('Escape');
   await type(p, script, 'euclid_gcd(#{ a: 12, b: 18 })');

@@ -208,6 +208,7 @@ texts:
   "No usable input schema for {0}: a plain JSON editor, nothing suggested or checked.": "Pro {0} není použitelné schéma vstupu: obyčejný editor JSON, nic se nenabízí ani nekontroluje."
   "Not JSON yet: checked against the input schema once it parses.": "Zatím to není JSON: podle schématu vstupu se ověří, až půjde přečíst."
   "The input schema of {0} refuses {1}:": "Schéma vstupu {0} odmítá {1}:"
+  "The input schema of {0} refuses 1 value:": "Schéma vstupu {0} odmítá 1 hodnotu:"
   "{0} or more values": "{0} nebo více hodnot"
   Fits the input schema of {0}.: Odpovídá schématu vstupu {0}.
   "Comes from {0}: what stands here is replaced.": "Pochází z {0}: co tu stojí, se nahradí."
